@@ -138,3 +138,21 @@ body[data-tab=teach] #teachp[hidden]{display:block}
 .qr-slp[hidden],.qr-toast[hidden]{display:none}
 .qr-toast{position:fixed;bottom:84px;right:12px;left:12px;max-width:420px;margin:0 auto;z-index:40;padding:12px 16px;border-radius:14px;background:#143c33;color:#fff;text-align:center;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .qr-fontrow{grid-template-columns:1fr}.qr-fsr .qr-chip{min-width:44px;min-height:44px}
+
+/* r5 */
+.qr-tabs{gap:2px;padding-left:4px;padding-right:4px}.qr-tabs button{font-size:11px;min-width:0}
+.qr-sum{cursor:pointer;list-style:none}.qr-sum::-webkit-details-marker{display:none}.qr-sum::after{content:" ▾";font-size:14px}
+details#quiz[open]>.qr-sum{margin-bottom:10px}
+.qr-foot2{text-align:center;margin:0 0 12px}
+.qr-h2b{margin-top:22px}
+.qr-plnew{display:flex;gap:8px;align-items:flex-start}.qr-plnew .qr-search{margin-bottom:0;flex:1}
+.qr-pl{border:1px solid var(--ds-hairline);border-radius:16px;padding:12px;margin:10px 0;background:var(--qr-card)}.qr-pl.is-on{border-color:var(--qr-green)}
+.qr-pl-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qr-pl-it{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--ds-hairline);padding:6px 0}.qr-pl-n{flex:1;min-width:0}
+.qr-pl-b{display:flex;gap:4px}.qr-pl-b .qr-mini{padding:0;min-width:44px}
+.qr-sheet{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.qr-sheet-i{width:100%;max-width:560px;box-sizing:border-box;background:var(--qr-card,#fff);color:var(--ds-ink);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+.qr-bar{height:12px;border-radius:6px;background:var(--qr-soft);overflow:hidden;margin:8px 0}.qr-bar i{display:block;height:100%;background:var(--qr-green);border-radius:6px}
+.qr-dk{border-bottom:1px solid var(--ds-hairline);padding:12px 0}.qr-dk.is-done{opacity:.55}.qr-dk .qr-ay-t{font-size:calc(var(--qr-fs,26px) * .85)}
+.qr-pre{display:inline-flex;align-items:center;gap:6px}.qr-dot{width:16px;height:16px;border-radius:50%;border:1px solid rgba(128,128,128,.5);display:inline-block}
+.qr-col{width:100%;height:48px;padding:2px;border-radius:12px;border:1px solid var(--ds-hairline);background:transparent}
