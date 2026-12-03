@@ -125,3 +125,16 @@ body[data-tab=teach] #teachp[hidden]{display:block}
 .qr-tabs button{font-size:12px;padding:0 2px}
 #favbtn[style*="none"]{display:none}
 .qr-head{padding-top:64px!important}.qr-sleep{top:10px}.qr-theme{top:10px}
+
+.qr-ay-t{font-family:var(--qr-ff,"Amiri","Scheherazade New","Noto Naskh Arabic",serif);font-size:var(--qr-fs,26px);line-height:2.1}
+.qr-ay-no{font-size:.75em}
+.qr-fsr{display:flex;align-items:center;gap:8px}.qr-fsr input{flex:1;min-width:0;accent-color:var(--qr-green)}.qr-fsl{min-width:28px;text-align:center;font-weight:700}
+.qr-fontrow{margin-bottom:12px}
+.qr-rep{display:grid;gap:8px;margin:10px 0}
+.qr-dlb{background:transparent;border:1px solid var(--qr-green);border-radius:22px;padding:0 16px;cursor:pointer;font:inherit;font-weight:600}
+.qr-sbab{border:1px solid var(--qr-gold)}
+.qr-src{margin-top:8px;font-size:13px;opacity:.7}
+.qr-slp{position:fixed;top:64px;right:12px;left:12px;max-width:420px;margin:0 auto;z-index:30;padding:14px;border-radius:18px;background:var(--qr-card);border:1px solid var(--qr-gold);box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.qr-slp[hidden],.qr-toast[hidden]{display:none}
+.qr-toast{position:fixed;bottom:84px;right:12px;left:12px;max-width:420px;margin:0 auto;z-index:40;padding:12px 16px;border-radius:14px;background:#143c33;color:#fff;text-align:center;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.qr-fontrow{grid-template-columns:1fr}.qr-fsr .qr-chip{min-width:44px;min-height:44px}
