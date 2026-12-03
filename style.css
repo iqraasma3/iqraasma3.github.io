@@ -103,3 +103,25 @@ html[data-theme=dark] .qr-chip.qr-go{background:#2f8a73}
 .qr-hit mark{background:#f6e3a8;color:#251f21;border-radius:4px;padding:0 2px}
 html[data-theme=dark] .qr-hit mark{background:#6b5a22;color:#fff}
 #qres{margin-bottom:8px}
+
+/* tabs */
+.qr{padding-bottom:96px}
+.qr-off{display:none!important}
+.qr-pick{margin:0}
+.qr-tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#fffefb;border-top:1px solid var(--ds-hairline);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+.qr-tabs button{flex:1;max-width:200px;min-height:56px;border:0;border-radius:14px;background:transparent;color:var(--ds-ink-2);font:inherit;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.qr-tabs button span{font-size:20px;line-height:1}
+.qr-tabs button[aria-current=page]{background:#e7efe9;color:#1f5b4d;font-weight:700}
+html[data-theme=dark] .qr-tabs{background:#161e1a;box-shadow:none}
+html[data-theme=dark] .qr-tabs button[aria-current=page]{background:#1d3a31;color:#9fe0cb}
+body[data-tab=read] #teachp,body[data-tab=read] #teachbtn{display:none!important}
+body[data-tab=teach] #teachbtn,body[data-tab=teach] #playall,body[data-tab=teach] #alltf{display:none}
+body[data-tab=teach] #teachp[hidden]{display:block}
+#rclose{display:none}
+
+.qr-sleep{position:absolute;top:12px;right:12px;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px;cursor:pointer}
+.qr-mk{display:flex;gap:8px;margin:8px 0}.qr-mk .qr-chip:first-child{flex:1;text-align:right}
+.qr-ans{margin-top:10px;padding:14px;border-radius:14px;background:var(--qr-soft);font-size:22px;line-height:2}
+.qr-tabs button{font-size:12px;padding:0 2px}
+#favbtn[style*="none"]{display:none}
+.qr-head{padding-top:64px!important}.qr-sleep{top:10px}.qr-theme{top:10px}
