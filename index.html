@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اسمع القرآن | تلاوات القرآن الكريم كاملة بأصوات كبار القرّاء</title>
-<meta name="description" content="استمع إلى القرآن الكريم كاملاً (١١٤ سورة) بأصوات مشاري العفاسي وعبد الباسط والحصري والمنشاوي والمعيقلي والسديس وغيرهم. بحث سريع وتحميل وكمّل من حيث وقفت.">
+<meta name="description" content="استمع إلى القرآن الكريم كاملاً (١١٤ سورة) بأصوات مشاري العفاسي وعبد الباسط والحصري والمنشاوي والمعيقلي والسديس وغيرهم. وقراءة مع تفسير، وبحث بالكلمة، واستماع آية آية، ووضع المعلم لحفظ الأطفال.">
 <link rel="canonical" href="https://iqraasma3.github.io/">
 <meta property="og:title" content="اسمع القرآن"><meta property="og:type" content="website"><meta property="og:locale" content="ar_AR">
 <meta property="og:description" content="تلاوات القرآن الكريم كاملة بأصوات كبار القرّاء">
@@ -18,9 +18,11 @@
 <header class="qr-head"><button type="button" class="qr-theme" id="theme" aria-label="تبديل الوضع الليلي"></button><div class="qr-bismillah" aria-hidden="true">بسم الله الرحمن الرحيم</div><h1 class="qr-title">اسمع القرآن</h1><p class="qr-sub" id="sub"></p></header>
 <section class="qr-player" id="player" aria-label="المشغّل"><audio id="audio" preload="none"></audio><div id="pbody"><p class="qr-idle">اختار سورة من تحت عشان تبدأ التشغيل.</p></div></section>
 <div id="resume"></div>
+<section class="qr-sec" id="reader" aria-label="قراءة السورة" hidden></section>
+<section aria-label="بحث في القرآن"><div class="qr-row-h"><h2 class="qr-h2">بحث في القرآن بالكلمة</h2></div><input class="qr-search" id="qsearch" type="search" inputmode="search" placeholder="اكتب كلمة من القرآن، مثل: الصبر" aria-label="بحث بالكلمة في آيات القرآن"><div class="qr-row-h"><span class="qr-count" id="qcount" role="status" aria-live="polite"></span><button type="button" class="qr-chip" id="qwhole" aria-pressed="false">كلمة كاملة</button></div><div id="qres"></div><div class="qr-morewrap"><button type="button" class="qr-chip" id="qmore" hidden>عرض المزيد</button></div></section>
 <section aria-label="القرّاء"><div class="qr-row-h"><h2 class="qr-h2">القرّاء</h2><button type="button" class="qr-chip" id="favbtn" aria-pressed="false"></button></div><input class="qr-search" id="rsearch" type="search" placeholder="ابحث عن قارئ" aria-label="بحث عن قارئ"><p class="qr-empty" id="favempty" hidden>لسه مفيش قرّاء في المفضلة. دوس على القلب جنب أي قارئ.</p><div class="qr-reciters" id="reciters"></div><p class="qr-empty" id="rnone" hidden>مفيش قارئ بالاسم ده.</p><div class="qr-morewrap"><button type="button" class="qr-chip" id="more" hidden></button></div></section>
 <section aria-label="السور"><div class="qr-row-h"><h2 class="qr-h2" id="surahTitle"></h2><span class="qr-count" id="count"></span></div><input class="qr-search" id="search" type="search" inputmode="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="بحث عن سورة"><p class="qr-note" id="note" hidden></p><p class="qr-empty" id="none" hidden>مفيش سورة بالاسم ده.</p><div class="qr-grid" id="grid"></div></section>
-<footer class="qr-foot">الصوت من <a href="https://mp3quran.net" target="_blank" rel="noopener">mp3quran.net</a>. الموقع لا يجمع أي بيانات: المفضلة وآخر مكان وقفت عنده محفوظين على جهازك بس.</footer>
+<footer class="qr-foot">صوت السور من <a href="https://mp3quran.net" target="_blank" rel="noopener">mp3quran.net</a>، وصوت الآيات من <a href="https://everyayah.com" target="_blank" rel="noopener">everyayah.com</a>، ونص القرآن والتفاسير من <a href="https://alquran.cloud" target="_blank" rel="noopener">alquran.cloud</a>. الموقع لا يجمع أي بيانات: المفضلة وآخر مكان وقفت عنده محفوظين على جهازك بس.</footer>
 </main>
 <script src="data.js"></script>
 <script src="app.js"></script>
