@@ -34,7 +34,7 @@
 </main>
 <nav class="qr-tabs" id="tabs" aria-label="التنقل"><button type="button" data-tab="listen" aria-current="page"><span aria-hidden="true">🎧</span>استماع</button><button type="button" data-tab="read"><span aria-hidden="true">📖</span>قراءة</button><button type="button" data-tab="search"><span aria-hidden="true">🔎</span>بحث</button><button type="button" data-tab="fav"><span aria-hidden="true">♥</span>المفضلة</button><button type="button" data-tab="wird"><span aria-hidden="true">📿</span>ورد</button><button type="button" data-tab="look"><span aria-hidden="true">🎨</span>الشكل</button></nav>
 <script src="data.js"></script>
-<script src="adhkar.js"></script><script src="app.js"></script><script src="extra.js"></script>
+<script src="adhkar.js"></script><script src="app.js"></script><script src="extra.js"></script><script src="share.js"></script>
 <script>(function(){var B='<div class="qr-tf-h">الدعم الفني</div><div class="qr-actions"><button type="button" class="qr-chip" data-sup="فيسبوك">فيسبوك</button><button type="button" class="qr-chip" data-sup="تيك توك">تيك توك</button></div>';
 function add(){var l=document.getElementById("look");if(l&&l.querySelector("[data-lk]")&&!l.querySelector("[data-sup]")){var d=document.createElement("div");d.className="qr-supp-in";d.innerHTML=B;l.appendChild(d)}}
 document.addEventListener("DOMContentLoaded",function(){var l=document.getElementById("look");if(l){add();new MutationObserver(add).observe(l,{childList:true})}});
