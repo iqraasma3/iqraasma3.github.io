@@ -73,7 +73,7 @@ function onFile(ev){
 }
 function build(){
   var host=$('morebody');if(!host||$('bksec'))return;
-  var st=document.createElement('style');
+  if(!$('bkstyle')){var st=document.createElement('style');st.id='bkstyle';
   st.textContent='#bksec{margin:0 0 14px}#bksec .qr-note{margin:6px 0 10px}'
   +'#bkcode,#bkpaste{width:100%;box-sizing:border-box;min-height:74px;border-radius:14px;border:1px solid var(--g-brd,rgba(20,26,36,.12));background:var(--g-bg,rgba(255,255,255,.5));color:var(--ink,#141a24);font-family:monospace;font-size:11px;padding:10px;direction:ltr;text-align:left;resize:vertical}'
   +'#bksec .qr-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}'
@@ -85,7 +85,7 @@ function build(){
   +'#bkconfirm .qr-actions{margin-top:14px;display:flex;gap:8px}'
   +'#bktoast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--surf,#1a202a);color:var(--ink,#e9eef6);border:1px solid var(--line,#2b3543);padding:10px 18px;border-radius:99px;font-size:13.5px;opacity:0;pointer-events:none;transition:all .25s;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:86%;text-align:center}'
   +'#bktoast.on{opacity:1;transform:translateX(-50%) translateY(0)}';
-  document.head.appendChild(st);
+  document.head.appendChild(st);}
   var d=document.createElement('div');
   d.className='qr-sec';
   d.id='bksec';
@@ -99,19 +99,17 @@ function build(){
   +'<div class="qr-actions"><button type="button" class="qr-chip qr-go" id="bkgo">استرجاع من الكود</button><button type="button" class="qr-chip" id="bkpick">اختيار ملف النسخة</button></div>'
   +'<input type="file" id="bkfile" accept=".json,application/json,text/plain" hidden>';
   host.insertBefore(d,host.firstChild);
-  var cf=document.createElement('div');
+  if(!$('bkconfirm')){var cf=document.createElement('div');
   cf.id='bkconfirm';cf.hidden=true;
   cf.innerHTML='<div class="bksheet"><div class="bkt">تأكيد الاسترجاع</div><p id="bkmsg"></p><div class="qr-actions"><button type="button" class="qr-chip qr-go" id="bkyes">استرجاع</button><button type="button" class="qr-chip" id="bkno">إلغاء</button></div></div>';
-  document.body.appendChild(cf);
-  var ts=document.createElement('div');ts.id='bktoast';ts.setAttribute('role','status');document.body.appendChild(ts);
+  document.body.appendChild(cf);}
+  if(!$('bktoast')){var ts=document.createElement('div');ts.id='bktoast';ts.setAttribute('role','status');document.body.appendChild(ts);}
   $('bkdl').onclick=download;
   $('bkcopy').onclick=function(){var b=$('bkcode');b.hidden=false;showCode()};
   $('bkgo').onclick=function(){startRestore($('bkpaste').value)};
   $('bkpick').onclick=pickFile;
   $('bkfile').addEventListener('change',onFile);
 }
-var tries=0;
-function boot(){if(build.done)return;var h=$('morebody');if(h){build();build.done=true}else if(tries++<40)setTimeout(boot,250)}
+function boot(){build();setTimeout(build,800);setInterval(build,1500);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-setTimeout(boot,600);setTimeout(boot,1800);
 })();
