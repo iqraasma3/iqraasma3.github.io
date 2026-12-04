@@ -391,7 +391,8 @@ function qGo(){try{const q=new URLSearchParams(location.search),s=+q.get('s')||0
  else{setTab('listen',true);play(ok?r:reciterId,s);setTimeout(()=>{const c=document.querySelector('#grid [data-s="'+s+'"]');if(c){c.classList.add('qr-pulse');c.scrollIntoView({block:'center',behavior:'smooth'})}},400)}
  try{history.replaceState(null,'',location.pathname)}catch(e){}
  return true}catch(e){return false}}
-if(!hashGo()&&!qGo()){const st=store.get('quran-tab.v1','listen');setTab(TABS.includes(st)&&!['fav','wird','more'].includes(st)?st:'listen',true)}
+function qHas(){try{const s=+new URLSearchParams(location.search).get('s')||0;return !!s&&!!sur(s)}catch(e){return false}}
+if(!hashGo()){if(qHas()){setTimeout(()=>{try{qGo()}catch(e){}},60)}else{const st=store.get('quran-tab.v1','listen');setTab(TABS.includes(st)&&!['fav','wird','more'].includes(st)?st:'listen',true)}}
 
 /* ===== تثبيت التطبيق ===== */
 let dip=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
