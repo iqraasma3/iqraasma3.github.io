@@ -90,7 +90,7 @@ const nq=s=>s.replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g,'').replace(/[
 const aFolder=()=>(arec(ayR||(arec(reciterId)?reciterId:'alafasy'))||arec('alafasy'))[2];
 const ayUrl=(f,s,n)=>EV+f+'/'+pad(s)+pad(n)+'.mp3';
 function stopAyah(keepStat){ay.pause();clearTimeout(tmr);ap=null;if(!keepStat)tm=null;mark()}
-function playAyah(s,n,mode,folder){if(mode==='one'||mode==='all')ayLeft=ayRep;if(!audio.paused)audio.pause();clearTimeout(tmr);ap={s,n,mode};const rt=(mode==='teach'&&tm&&tm.kind==='kids')?1:spd;ay.defaultPlaybackRate=rt;ay.src=ayUrl(folder||aFolder(),s,n);mediaAyah(s,n);ay.playbackRate=rt;ay.play().catch(()=>{});mark()}
+function playAyah(s,n,mode,folder){if(mode==='one'||mode==='all')ayLeft=ayRep;if(!audio.paused)audio.pause();clearTimeout(tmr);ap={s,n,mode};const rt=(mode==='teach'&&tm&&tm.kind==='kids')?1:spd;ay.defaultPlaybackRate=rt;ay.src=ayUrl(folder||aFolder(),s,n);mediaAyah(s,n);ay.playbackRate=rt;ay.play().catch(()=>{});mark();if(mode==='one'||mode==='all')focusAy(n)}
 function mark(){document.querySelectorAll('[data-ap],[data-sp]').forEach(b=>{let s,n;if(b.dataset.ap){s=rd&&rd.s;n=+b.dataset.ap}else{[s,n]=b.dataset.sp.split(':').map(Number)}const on=ap&&ap.s===s&&ap.n===n&&!ay.paused;b.setAttribute('aria-pressed',!!on);if(b.classList.contains('qr-ico')){if(b.dataset.ap)b.innerHTML=ico(on?'pause':'play')}else{b.textContent=on?'❚❚ إيقاف':'▶ استمع'}});
 document.querySelectorAll('.qr-ay').forEach(a=>{a.classList.toggle('is-on',!!(rd&&ap&&ap.s===rd.s&&+a.dataset.n===ap.n))});
 const st=$('tstat');if(st){st.textContent=tm?tm.msg||'':''}const pa=$('playall');if(pa)pa.textContent=(ap&&ap.mode==='all'&&!ay.paused)?'❚❚ إيقاف':'▶ تشغيل الآيات بالترتيب'}
