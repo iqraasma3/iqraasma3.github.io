@@ -404,3 +404,20 @@ html[data-theme=dark] .qr-hd-t{text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .qr-soonbox p{margin:0;font-size:13px;color:var(--ink2);line-height:1.8}
 
 .qr-hlist .qr-mt b{line-height:1.9;font-size:14px;font-weight:600;display:block}.qr-hlist .qr-mt span{margin-top:7px}
+/* ---------- motion: حركة القوائم والأقسام ---------- */
+@keyframes qrIn{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes qrTab{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.qr-card,.qr-rec,.qr-mcard,.qr-resume,.qr-hit,.qr-pl,.qr-mk,.qr-mhead{animation:qrIn .32s cubic-bezier(.22,.75,.3,1) both}
+.qr-ay:nth-child(-n+8){animation:qrIn .3s cubic-bezier(.22,.75,.3,1) both}
+[data-tabs]:not(.qr-off){animation:qrTab .26s ease both}
+.qr-card:nth-child(2),.qr-rec:nth-child(2),.qr-mcard:nth-child(2){animation-delay:14ms}
+.qr-card:nth-child(3),.qr-rec:nth-child(3),.qr-mcard:nth-child(3){animation-delay:28ms}
+.qr-card:nth-child(4),.qr-rec:nth-child(4),.qr-mcard:nth-child(4){animation-delay:42ms}
+.qr-card:nth-child(5),.qr-rec:nth-child(5),.qr-mcard:nth-child(5){animation-delay:56ms}
+.qr-card:nth-child(6),.qr-rec:nth-child(6),.qr-mcard:nth-child(6){animation-delay:70ms}
+.qr-card:nth-child(n+7),.qr-rec:nth-child(n+7),.qr-mcard:nth-child(n+7){animation-delay:84ms}
+.qr-card,.qr-rec,.qr-chip,.qr-resume,.qr-mcard{transition:transform .14s ease}
+.qr-card:active,.qr-rec:active,.qr-mcard:active,.qr-resume:active,.qr-chip:active{transform:scale(.972)}
+#tabs button:active{transform:scale(.9)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
