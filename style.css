@@ -430,19 +430,20 @@ html[data-theme=dark] .qr-hd-t{text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .qr-card:active,.qr-rec:active,.qr-mcard:active,.qr-resume:active,.qr-chip:active{transform:scale(.972)}
 #tabs button:active{transform:scale(.9)}
 /* ---------- المشغّل المصغّر ---------- */
-.qr-mini{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:8px;padding:9px 10px 11px;border-radius:16px;background:color-mix(in srgb,var(--surf) 90%,transparent);border:1px solid var(--g-brd);box-shadow:0 12px 28px rgba(10,16,28,.24);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transform:translateY(140%);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.3,1),opacity .2s}
-.qr-mini.is-on{transform:none;opacity:1;pointer-events:auto}
-.qr-mini-main{flex:1;display:grid;text-align:right;background:none;border:0;color:inherit;font:inherit;padding:2px 4px;min-width:0}
-.qr-mini-t{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qr-mini-s{font-size:11px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qr-mini-pp{width:38px;height:38px;border-radius:50%;border:1px solid var(--g-brd);background:var(--accSoft);color:var(--acc);font-size:14px;flex:none}
-.qr-mini-wave{display:flex;align-items:flex-end;gap:2px;height:18px;flex:none}
-.qr-mini-wave i{width:3px;height:100%;border-radius:2px;background:var(--acc);transform:scaleY(.25);transform-origin:bottom;animation:qrWave 1s ease-in-out infinite;animation-play-state:paused;opacity:.7}
-.qr-mini.is-play .qr-mini-wave i{animation-play-state:running}
-.qr-mini-wave i:nth-child(2){animation-delay:.15s}.qr-mini-wave i:nth-child(3){animation-delay:.3s}.qr-mini-wave i:nth-child(4){animation-delay:.45s}.qr-mini-wave i:nth-child(5){animation-delay:.6s}
+.qr-mp{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:8px;padding:9px 10px 11px;border-radius:16px;background:color-mix(in srgb,var(--surf) 90%,transparent);border:1px solid var(--g-brd);box-shadow:0 12px 28px rgba(10,16,28,.24);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transform:translateY(140%);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.3,1),opacity .2s}
+.qr-mp.is-on{transform:none;opacity:1;pointer-events:auto}
+.qr-mp-main{flex:1;display:grid;text-align:right;background:none;border:0;color:inherit;font:inherit;padding:2px 4px;min-width:0}
+.qr-mp-t{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qr-mp-s{font-size:11px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qr-mp-pp{width:38px;height:38px;border-radius:50%;border:1px solid var(--g-brd);background:var(--accSoft);color:var(--acc);font-size:14px;flex:none}
+.qr-mp-wave{display:flex;align-items:flex-end;gap:2px;height:18px;flex:none}
+.qr-mp-wave i{width:3px;height:100%;border-radius:2px;background:var(--acc);transform:scaleY(.25);transform-origin:bottom;animation:qrWave 1s ease-in-out infinite;animation-play-state:paused;opacity:.7}
+.qr-mp.is-play .qr-mp-wave i{animation-play-state:running}
+.qr-mp-wave i:nth-child(2){animation-delay:.15s}.qr-mp-wave i:nth-child(3){animation-delay:.3s}.qr-mp-wave i:nth-child(4){animation-delay:.45s}.qr-mp-wave i:nth-child(5){animation-delay:.6s}
 @keyframes qrWave{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
-.qr-mini-bar{position:absolute;left:10px;right:10px;bottom:4px;height:2px;background:color-mix(in srgb,var(--ink) 12%,transparent);border-radius:2px;overflow:hidden}
-.qr-mini-bar b{display:block;height:100%;background:var(--acc);transform-origin:right;transform:scaleX(0)}
+.qr-mp-bar{position:absolute;left:10px;right:10px;bottom:4px;height:2px;background:color-mix(in srgb,var(--ink) 12%,transparent);border-radius:2px;overflow:hidden}
+.qr-mp-bar b{display:block;height:100%;background:var(--acc);transform-origin:right;transform:scaleX(0)}
+
 /* ---------- وضع ليلي أوضح ---------- */
 html[data-theme=dark]{--ink:#f0f4fa;--ink2:#a6b0c2;--ink3:#8a94a6;--line:#2b3543;--line2:#232c39}
 
