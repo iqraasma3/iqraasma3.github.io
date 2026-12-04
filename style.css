@@ -1,3 +1,8 @@
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url('1-font-amiri-400.woff2') format('woff2')}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url('2-font-amiri-700.woff2') format('woff2')}
+@font-face{font-family:'Amiri Quran';font-style:normal;font-weight:400;font-display:swap;src:url('3-font-amiriquran-400.woff2') format('woff2')}
+@font-face{font-family:'Scheherazade New';font-style:normal;font-weight:400;font-display:swap;src:url('4-scheherazadenew-400.woff2') format('woff2')}
+@font-face{font-family:'Scheherazade New';font-style:normal;font-weight:700;font-display:swap;src:url('5-scheherazadenew-700.woff2') format('woff2')}
 /* ============================================================
    اسمع القرآن — design system "ليلي كحلي" (navy cards)
    كل الأسطح بطاقات، الأزرار أيقونات دائرية، والألوان من متغيّرات
