@@ -359,3 +359,5 @@ html[data-theme=dark] body{
 /* النص يفضل حاد وغامق فوق الزجاج */
 html[data-theme=dark] .qr-ay-t,html[data-theme=dark] .qr-bsm,html[data-theme=dark] .qr-hit-t{text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .qr-ay-t{color:var(--ink)}
+
+.qr-div{height:1px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin:14px 0 4px}

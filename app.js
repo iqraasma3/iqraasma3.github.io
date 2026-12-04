@@ -167,7 +167,7 @@ $('qmore').onclick=()=>{qlim+=30;renderQ(nq($('qsearch').value))};
 $('qres').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.sp){const [s,n]=t.dataset.sp.split(':').map(Number);if(ap&&ap.s===s&&ap.n===n&&!ay.paused)stopAyah();else{tm=null;playAyah(s,n,'one')}}else if(t.dataset.go){const [s,n]=t.dataset.go.split(':').map(Number);openReader(s,n)}});
 
 /* ===== شريط التبويبات ===== */
-const TABS=['listen','read','search','fav','wird','look'];let tab='listen',lastSur=store.get('quran-last-surah.v1',1);
+const TABS=['listen','read','search','fav','wird','more'];let tab='listen',lastSur=store.get('quran-last-surah.v1',1);
 if(!sur(lastSur))lastSur=1;
 $('rsur').innerHTML=S.map(s=>`<option value="${s.id}">${ar(s.id)}. ${esc(s.name)}</option>`).join('');
 function setTab(t,noScroll){if(!TABS.includes(t))t='listen';tab=t;document.body.dataset.tab=t;
@@ -245,7 +245,7 @@ const i=f+Math.floor(Math.random()*(t-f));qz={s:rd.s,i};stopAyah();$('qzans').hi
 $('qzshow').onclick=()=>{if(!qz||!rd||rd.s!==qz.s)return;const a=rd.ayahs.find(x=>x.n===qz.i+1);if(!a)return;const b=$('qzans');b.hidden=false;b.innerHTML='<span class="qr-ay-no">﴿'+ar(a.n)+'﴾</span> '+esc(a.t);$('qzstat').textContent='هذه هي الآية التالية. اسمعها وراجع.';playAyah(rd.s,a.n,'quiz',HUS);focusAy(a.n)};
 /* ===== رابط آية ===== */
 function hashGo(){const m=location.hash.match(/^#ayah=(\d+):(\d+)$/);if(m&&sur(+m[1])){setTab('read',true);openReader(+m[1],+m[2]);return true}const th=location.hash.slice(1);if(TABS.includes(th)){setTab(th,true);return true}return false}
-if(!hashGo()){const st=store.get('quran-tab.v1','listen');setTab(TABS.includes(st)&&!['fav','wird','look'].includes(st)?st:'listen',true)}
+if(!hashGo()){const st=store.get('quran-tab.v1','listen');setTab(TABS.includes(st)&&!['fav','wird','more'].includes(st)?st:'listen',true)}
 
 /* ===== تثبيت التطبيق ===== */
 let dip=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -393,10 +393,10 @@ try{await Promise.all(['./','index.html','style.css','app.js','data.js','adhkar.
 toast('تم التحديث ✓ جاري إعادة التشغيل…',true);setTimeout(()=>location.reload(),600)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-upd]'))updateApp()});
 /* ---- التبويبات الجديدة ---- */
-const _setTab=setTab;setTab=function(t,ns){_setTab(t,ns);if(t==='fav')renderPl();else if(t==='wird'){renderKh();renderDk()}else if(t==='look')renderLook()};
+const _setTab=setTab;setTab=function(t,ns){_setTab(t,ns);if(t==='fav')renderPl();else if(t==='wird'){renderKh();renderDk()}else if(t==='more')renderLook()};
 if(!TABS.includes(tab)){setTab('listen',true)}
 applyLook();renderPl();renderKh();renderDk();renderLook();
-if(tab==='fav'||tab==='wird'||tab==='look')_setTab(tab,true);
+if(tab==='fav'||tab==='wird'||tab==='more')_setTab(tab,true);
 renderAll();
 })();
 
