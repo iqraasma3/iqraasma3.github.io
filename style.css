@@ -476,3 +476,13 @@ html[data-theme=dark]{--ink:#f0f4fa;--ink2:#a6b0c2;--ink3:#8a94a6;--line:#2b3543
 .qr-mp-pp svg{width:16px;height:16px;display:block}
 
 .qr-btn.qr-play{background:var(--acc);color:var(--accInk);border:0}
+
+/* تثبيت القراء وخانات الحروف */
+.qr-sec-h{display:flex;align-items:center;gap:10px;margin:16px 4px 8px;font-size:12.5px;font-weight:700;color:var(--acc)}
+.qr-sec-h::after{content:'';flex:1;height:1px;background:linear-gradient(to left,var(--line),transparent)}
+.qr-sec-h svg{width:16px;height:16px}
+.qr-pin{width:44px;min-height:54px;border:0;background:none;color:var(--ink3);display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.qr-pin svg{width:17px;height:17px;display:block}
+.qr-pin.is-on{color:var(--acc)}
+.qr-pin.is-on svg{fill:currentColor}
+.qr-pin.qr-pulse{animation:qrPop .5s cubic-bezier(.2,.8,.3,1)}
