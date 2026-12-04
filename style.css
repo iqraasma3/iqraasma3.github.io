@@ -474,3 +474,5 @@ html[data-theme=dark]{--ink:#f0f4fa;--ink2:#a6b0c2;--ink3:#8a94a6;--line:#2b3543
 .qr-mp-b svg{width:15px;height:15px;display:block}
 .qr-mp-pp{display:grid;place-items:center;padding:0}
 .qr-mp-pp svg{width:16px;height:16px;display:block}
+
+.qr-btn.qr-play{background:var(--acc);color:var(--accInk);border:0}
