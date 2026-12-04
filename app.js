@@ -182,7 +182,7 @@ function uniLoad(){
 function uniSearchNow(q){
  const k=nq(q),had=[],shr=[];
  for(const f of UNI.files){
-  const arr=(window.MP||{})[f]||[];
+  const arr=(window.MP||{})[f]||(window.MP||{})[f.replace(/^\d+-/,'')]||[];
   const bk=f.indexOf('bukhari')>-1?'bukhari':'muslim';
   for(let i=0;i<arr.length;i++){const it=arr[i];if(nq(it[1]).indexOf(k)>-1){had.push({b:bk,n:it[0],t:it[1]});if(had.length>=300)break}}
  }
