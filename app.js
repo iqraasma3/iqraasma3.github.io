@@ -223,6 +223,8 @@ $('qwhole').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.
 $('qmore').onclick=()=>{qlim+=30;renderQ(nq($('qsearch').value))};
 $('qres').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.sp){const [s,n]=t.dataset.sp.split(':').map(Number);if(ap&&ap.s===s&&ap.n===n&&!ay.paused)stopAyah();else{tm=null;playAyah(s,n,'one')}}else if(t.dataset.go){const [s,n]=t.dataset.go.split(':').map(Number);openReader(s,n)}});
 
+/* ---- تمييز الآية أثناء التلاوة ---- */
+(function(){const st=document.createElement('style');st.id='followcss';st.textContent='.qr-ay{transition:background .25s,border-color .25s,box-shadow .25s}.qr-ay.is-on{background:color-mix(in srgb,var(--gold,#d9b45a) 16%,transparent);border-color:var(--gold,#d9b45a);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold,#d9b45a) 45%,transparent)}.qr-ay.is-on .qr-ay-t{color:var(--gold,#d9b45a)}';document.head.appendChild(st)})();
 /* ---- تحميل السورة للاستماع أوفلاين ---- */
 const OK_OFF='quran-offline.v1',OAC='qr-audio-v1';
 const OFF={busy:null,pct:0};
