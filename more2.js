@@ -137,7 +137,8 @@ function mistCss() {
     hisn: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4 4.6 6.2v5.4c0 4.4 3.1 7.6 7.4 9 4.3-1.4 7.4-4.6 7.4-9V6.2z"/><path d="M9.2 12.1l2 2 3.6-3.8"/></svg>',
     ext: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14.5V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7.5A1.5 1.5 0 0 1 5 6h4.5"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8a1 1 0 0 0 0-1.6l-10-6.8c-.7-.5-1.6 0-1.6.8z"/></svg>',
-    stop: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>'
+    stop: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>',
+    paus: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5.4" width="3.6" height="13.2" rx="1.3"/><rect x="13.4" y="5.4" width="3.6" height="13.2" rx="1.3"/></svg>'
   };
 
   /* ---------- rows ---------- */
@@ -187,6 +188,7 @@ function mistCss() {
     document.body.style.overflow = '';
     stopRadio();
     stopAyah();
+    stopOff();
   }
 
   /* ---------- radio ---------- */
@@ -575,13 +577,46 @@ function mistCss() {
       html += '<p class="qr-dlsum" style="margin:0 0 10px">محمّل للاستخدام بدون نت: ' + ar(items.length) + ' سورة' + (total ? ' · ' + mbTxt(total) : '') + '</p>';
       for (var j = 0; j < items.length; j++) {
         var it = items[j];
-        html += '<div class="qr-fv-item"><div class="qr-fv-main" style="cursor:default"><span class="qr-fv-t">' + esc(it.su) +
-          '<span class="qr-fv-s">' + esc(it.rec) + (it.size ? ' · ' + mbTxt(it.size) : '') + '</span></span></div>' +
+        html += '<div class="qr-fv-item"><button type="button" class="qr-fv-main" data-offplay="' + it.url + '">' +
+          '<span class="qr-off-ic" aria-hidden="true">' + IC.play + '</span>' +
+          '<span class="qr-fv-t">' + esc(it.su) + '<span class="qr-fv-s">' + esc(it.rec) + (it.size ? ' · ' + mbTxt(it.size) : '') + '</span></span></button>' +
           '<button type="button" class="qr-fv-x" data-offdel="' + it.url + '">\u00d7</button></div>';
       }
       html += '<button type="button" class="qr-fv-add" data-offclear="1" style="border-style:solid;color:#b3261e;border-color:color-mix(in srgb,#b3261e 35%,transparent)">امسح كل التحميلات</button>';
     }
     b.innerHTML = html;
+  }
+
+
+  var oA = null, oKey = '';
+  function paintOff() {
+    var rows = document.querySelectorAll('#m2off-body [data-offplay]');
+    for (var i = 0; i < rows.length; i++) {
+      var u = rows[i].getAttribute('data-offplay');
+      var ic = rows[i].querySelector('.qr-off-ic');
+      if (ic) ic.innerHTML = (oA && oKey === u && !oA.paused) ? IC.paus : IC.play;
+    }
+  }
+  function stopOff() {
+    if (oA) { try { oA.pause(); } catch (e) {} }
+    oKey = ''; paintOff();
+  }
+  async function offPlay(u) {
+    if (oA && oKey === u) { if (oA.paused) { oA.play(); } else { oA.pause(); } paintOff(); return; }
+    try { if (window.__m2stopApp) window.__m2stopApp(); } catch (e) {}
+    stopAyah();
+    try {
+      var c = await caches.open(AUDIO_CACHE);
+      var r = await c.match(u);
+      if (!r) { dlShow('النسخة المحفوظة مش موجودة. نزّلها تاني.', null, '<button type="button" data-dlx="1">تمام</button>'); return; }
+      var b = await r.blob();
+      if (oA) { try { oA.pause(); URL.revokeObjectURL(oA.src); } catch (e) {} }
+      oA = new Audio(URL.createObjectURL(b));
+      oKey = u;
+      oA.addEventListener('ended', function () { oKey = ''; paintOff(); });
+      oA.play();
+      paintOff();
+    } catch (e) { dlShow('مش قادر أشغّل النسخة المحفوظة.', null, '<button type="button" data-dlx="1">تمام</button>'); }
   }
 
   function mount() {
@@ -611,6 +646,8 @@ function mistCss() {
     if (dgo) { e.preventDefault(); var dgs = dgo.getAttribute('data-dlgo').split(':'); dlGo(dgs[0], dgs[1]); return; }
     if (e.target.closest('[data-m2fav]')) { e.preventDefault(); if (open('m2fav')) favBody(); return; }
     if (e.target.closest('[data-m2off]')) { e.preventDefault(); if (open('m2off')) offBody(); return; }
+    var offPb = e.target.closest('[data-offplay]');
+    if (offPb) { e.preventDefault(); offPlay(offPb.getAttribute('data-offplay')); return; }
     var offDel = e.target.closest('[data-offdel]');
     if (offDel) { e.preventDefault(); dlDel(offDel.getAttribute('data-offdel')); setTimeout(offBody, 500); return; }
     var offClr = e.target.closest('[data-offclear]');
