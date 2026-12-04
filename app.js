@@ -21,7 +21,7 @@ $('pbody').innerHTML=`<div class="qr-now"><span class="qr-avatar qr-avatar-lg">$
 <div class="qr-actions"><button type="button" class="qr-chip" id="autob" aria-pressed="${autoRec}">🔀 قارئ مختلف لكل سورة</button><select class="qr-sel" id="autosrc" aria-label="مصدر القرّاء"><option value="all"${autoSrc==='all'?' selected':''}>من كل القرّاء</option><option value="fav"${autoSrc==='fav'?' selected':''}>من المفضلة</option></select><button type="button" class="qr-chip" id="pladd">＋ أضف لقائمة</button></div><button type="button" class="qr-dl qr-dlb" id="dlp">⬇ تحميل السورة (MP3)</button><p class="qr-err" id="err" role="alert" hidden></p>`;
 $('seek').oninput=e=>{audio.currentTime=+e.target.value};$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
 $('back').onclick=()=>{audio.currentTime=Math.max(0,audio.currentTime-15)};$('fwd').onclick=()=>{audio.currentTime=Math.min(audio.duration||0,audio.currentTime+15)};
-$('pp').onclick=toggle;$('dlp').onclick=()=>downloadSurah(cur.reciter,cur.surah);$('rep').onchange=e=>{const v=+e.target.value;if(v===-1){$('repn').hidden=false;setRep(+$('repn').value||1)}else{$('repn').hidden=true;setRep(v)}};$('repn').oninput=e=>{setRep(Math.max(1,Math.min(99,+e.target.value||1)))};updRep();mediaMeta();syncPP();if(audio.duration)onMeta()}
+$('pp').onclick=toggle;$('dlp').onclick=()=>{if(window.__m2dlStart)window.__m2dlStart(cur.reciter,cur.surah);else downloadSurah(cur.reciter,cur.surah)};$('rep').onchange=e=>{const v=+e.target.value;if(v===-1){$('repn').hidden=false;setRep(+$('repn').value||1)}else{$('repn').hidden=true;setRep(v)}};$('repn').oninput=e=>{setRep(Math.max(1,Math.min(99,+e.target.value||1)))};updRep();mediaMeta();syncPP();if(audio.duration)onMeta();if(window.__m2dlMark)window.__m2dlMark('dlp',cur.reciter,cur.surah)}
 function toggle(){if(!cur)return;if(audio.paused)audio.play().catch(()=>{});else audio.pause()}
 function syncPP(){const b=$('pp');if(b){b.textContent=audio.paused?'▶':'❚❚';b.setAttribute('aria-label',audio.paused?'تشغيل':'إيقاف مؤقت')}renderGrid()}
 function onMeta(){const k=$('seek');if(!k)return;k.max=audio.duration||0;$('td').textContent=fmt(audio.duration);if(pendingSeek){audio.currentTime=pendingSeek;pendingSeek=0}}
@@ -239,7 +239,7 @@ function offPaint(){
  if(OFF.busy===k){btn.disabled=true;btn.textContent='⏳ بينزّل… '+ar(OFF.pct)+'%';note.textContent='سيب الصفحة مفتوحة لحد ما يخلص.';return}
  btn.disabled=false;
  if(cur){btn.textContent='✓ متاحة أوفلاين · '+mb(cur.b)+' ميجا';note.textContent='دوس عشان تمسح التحميل.'}
- else{btn.textContent='⬇ تحميل السورة للاستماع أوفلاين';note.textContent=rd.ayahs?'الحجم تقريبًا '+mb(rd.ayahs.length*42000)+' ميجا':' '}
+ else{btn.textContent='⬇ تحميل السورة للاستماع أوفلاين';note.textContent='الحجم يظهر قبل التحميل.'}
 }
 async function offDl(){
  if(!rd||!rd.ayahs)return;
