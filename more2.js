@@ -489,7 +489,7 @@ function mistCss() {
     try { var hr = await fetch(u, { method: 'HEAD', cache: 'no-store' }); if (hr && hr.ok) headSz = +hr.headers.get('content-length') || 0; } catch (e4) {}
     var free = await dlFree();
     var szTxt = 'حجم السورة: ' + (headSz ? mbTxt(headSz) : 'مش معروف دلوقتي') + '.';
-    var freeTxt = free == null ? '' : ' · المتاح على جهازك: ' + mbTxt(free) + '.';
+    var freeTxt = free == null ? '' : ' · تقدير مساحة متاحة للموقع: ' + mbTxt(free) + '.';
     dlShow('\u062a\u062d\u0645\u064a\u0644 \u0633\u0648\u0631\u0629 ' + su.name + ' \u0628\u0635\u0648\u062a ' + r.name + ' \u0644\u0644\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0628\u062f\u0648\u0646 \u0646\u062a.' + szTxt + freeTxt, null, '<button type="button" class="pri" data-dlgo="' + rid + ':' + sid + '">\u0643\u0645\u0651\u0644</button><button type="button" data-dlx="1">\u0625\u0644\u063a\u0627\u0621</button>');
   }
   async function dlGo(rid, sid) {
