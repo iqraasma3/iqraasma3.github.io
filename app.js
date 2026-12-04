@@ -81,7 +81,7 @@ function applyFont(){const el=document.documentElement;el.style.setProperty('--q
 applyFont();
 let ayR=store.get('quran-ayah-reciter.v1',null),tfId=store.get('quran-tafsir.v1','ar.muyassar'),spd=store.get('quran-speed.v1',1);
 if(!arec(ayR))ayR=null;if(!TF.some(t=>t[0]===tfId))tfId='ar.muyassar';
-const ay=new Audio();ay.preload='auto';
+const ay=new Audio();ay.preload='auto';var ayRep=+store.get('quran-ayrep.v1',0)||0,ayLeft=0;
 let rd=null,ap=null,tm=null,tmr=0,Q=null,qlim=30,qres=[];
 const jc={};
 function getJ(u){if(!jc[u])jc[u]=fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).catch(e=>{delete jc[u];throw e});return jc[u]}
@@ -90,11 +90,11 @@ const nq=s=>s.replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g,'').replace(/[
 const aFolder=()=>(arec(ayR||(arec(reciterId)?reciterId:'alafasy'))||arec('alafasy'))[2];
 const ayUrl=(f,s,n)=>EV+f+'/'+pad(s)+pad(n)+'.mp3';
 function stopAyah(keepStat){ay.pause();clearTimeout(tmr);ap=null;if(!keepStat)tm=null;mark()}
-function playAyah(s,n,mode,folder){if(!audio.paused)audio.pause();clearTimeout(tmr);ap={s,n,mode};const rt=(mode==='teach'&&tm&&tm.kind==='kids')?1:spd;ay.defaultPlaybackRate=rt;ay.src=ayUrl(folder||aFolder(),s,n);mediaAyah(s,n);ay.playbackRate=rt;ay.play().catch(()=>{});mark()}
+function playAyah(s,n,mode,folder){if(mode==='one'||mode==='all')ayLeft=ayRep;if(!audio.paused)audio.pause();clearTimeout(tmr);ap={s,n,mode};const rt=(mode==='teach'&&tm&&tm.kind==='kids')?1:spd;ay.defaultPlaybackRate=rt;ay.src=ayUrl(folder||aFolder(),s,n);mediaAyah(s,n);ay.playbackRate=rt;ay.play().catch(()=>{});mark()}
 function mark(){document.querySelectorAll('[data-ap],[data-sp]').forEach(b=>{let s,n;if(b.dataset.ap){s=rd&&rd.s;n=+b.dataset.ap}else{[s,n]=b.dataset.sp.split(':').map(Number)}const on=ap&&ap.s===s&&ap.n===n&&!ay.paused;b.setAttribute('aria-pressed',!!on);if(b.classList.contains('qr-ico')){if(b.dataset.ap)b.innerHTML=ico(on?'pause':'play')}else{b.textContent=on?'❚❚ إيقاف':'▶ استمع'}});
 document.querySelectorAll('.qr-ay').forEach(a=>{a.classList.toggle('is-on',!!(rd&&ap&&ap.s===rd.s&&+a.dataset.n===ap.n))});
 const st=$('tstat');if(st){st.textContent=tm?tm.msg||'':''}const pa=$('playall');if(pa)pa.textContent=(ap&&ap.mode==='all'&&!ay.paused)?'❚❚ إيقاف':'▶ تشغيل الآيات بالترتيب'}
-ay.addEventListener('ended',()=>{if(!ap)return;const {s,n,mode}=ap;if(mode==='one'){ap=null;mark();return}
+ay.addEventListener('ended',()=>{if(!ap)return;const {s,n,mode}=ap;if((mode==='one'||mode==='all')&&ayRep!==0&&ayLeft!==0&&!plRun){if(ayLeft>0)ayLeft--;ay.currentTime=0;ay.play().catch(function(){});return}if(mode==='one'){ap=null;mark();return}
 const last=rd&&rd.s===s?rd.ayahs.length:0;
 if(mode==='all'){if(n<last){playAyah(s,n+1,'all');focusAy(n+1)}else{ap=null;mark()}return}
 if(mode==='teach'&&tm){if(tm.kind==='kids')return teachNext();tm.msg='ردد الآن بعد الشيخ…';mark();const gap=((ay.duration||4)/ay.playbackRate)*1200+1200;tmr=setTimeout(teachNext,gap)}});
@@ -118,6 +118,7 @@ el.innerHTML=`<div class="qr-row-h"><h2 class="qr-h2">قراءة سورة ${esc(
 <label class="qr-lab">السرعة<select class="qr-sel" id="spd"><option value="1"${spd===1?' selected':''}>عادية</option><option value="0.75"${spd===0.75?' selected':''}>بطيئة ٠٫٧٥×</option><option value="0.6"${spd===0.6?' selected':''}>أبطأ ٠٫٦×</option></select></label></div>
 <div class="qr-tools qr-fontrow"><div class="qr-lab">حجم الخط<div class="qr-fsr"><button type="button" class="qr-chip" id="fsm" aria-label="تصغير الخط">أ−</button><input type="range" id="fsr" min="18" max="64" step="2" value="${fs}" aria-label="حجم الخط"><button type="button" class="qr-chip" id="fsp" aria-label="تكبير الخط">أ+</button><span class="qr-fsl" id="fslab">${ar(fs)}</span></div></div><label class="qr-lab">نوع الخط<select class="qr-sel" id="ffsel">${FF.map(x=>`<option value="${x[0]}"${x[0]===ff?' selected':''}>${esc(x[1])}</option>`).join('')}</select></label></div>
 <div class="qr-actions"><button type="button" class="qr-chip" id="playall">▶ تشغيل الآيات بالترتيب</button><button type="button" class="qr-chip" id="alltf" aria-pressed="false">عرض التفسير لكل الآيات</button></div>
+<div class="qr-tools"><label class="qr-lab">تكرار كل آية (للحفظ)<select class="qr-sel" id="ayrep" aria-label="تكرار الآية">${selOpts([[0,"بدون تكرار"],[2,"٣ مرات"],[4,"٥ مرات"],[9,"١٠ مرات"],[-1,"بلا نهاية"]],ayRep)}</select></label></div>
 <div id="roff" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0"><button type="button" class="qr-chip" id="dlbtn">⬇ تحميل السورة للاستماع أوفلاين</button><span class="qr-fsl" id="dlnote"></span></div>
 <p class="qr-note qr-hint">المس أي آية عشان تظهر أدواتها، واضغط مطوّل على أي أيقونة عشان تعرف وظيفتها.</p>
 
@@ -150,7 +151,7 @@ if(t.id==='fsm'){setFs(fs-2);return}if(t.id==='fsp'){setFs(fs+2);return}
 if(t.id==='tstop'){stopAyah();const st=$('tstat');if(st)st.textContent='';return}});
 function setFs(v){fs=Math.max(18,Math.min(64,v));store.set('quran-fs.v1',fs);applyFont();const r=document.getElementById('fsr');if(r)r.value=fs}
 $('reader').addEventListener('input',e=>{if(e.target.id==='fsr')setFs(+e.target.value)});
-$('reader').addEventListener('change',e=>{const t=e.target;if(t.id==='ffsel'){ff=t.value;store.set('quran-ff.v1',ff);applyFont();return}if(t.id==='ayrec'){ayR=t.value;store.set('quran-ayah-reciter.v1',ayR);offPaint()}
+$('reader').addEventListener('change',e=>{const t=e.target;if(t.id==='ayrep'){ayRep=+t.value;ayLeft=ayRep;store.set('quran-ayrep.v1',ayRep);toast(ayRep===0?'من غير تكرار للآيات.':(ayRep<0?'الآية هتتكرر لحد ما توقفها.':'كل آية هتتشغّل '+ar(ayRep+1)+' مرات.'));return}if(t.id==='ffsel'){ff=t.value;store.set('quran-ff.v1',ff);applyFont();return}if(t.id==='ayrec'){ayR=t.value;store.set('quran-ayah-reciter.v1',ayR);offPaint()}
 else if(t.id==='spd'){spd=+t.value;store.set('quran-speed.v1',spd);if(!(tm&&tm.kind==='kids'))ay.playbackRate=spd}
 else if(t.id==='tfsel'){tfId=t.value;store.set('quran-tafsir.v1',tfId);if(rd){Object.keys(rd.open).forEach(n=>showTf(+n))}}});
 $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-rd]');if(b){e.stopPropagation();openReader(+b.dataset.rd)}},true);
@@ -776,7 +777,7 @@ function fsBar(){
 function moreBody(){
  if(moreView.v==='hub'){
   return '<div class="qr-row-h"><h2 class="qr-h2">المزيد</h2></div>'+
-   '<div class="qr-mgrid">'+mRow(MORE_TODAY,'data-ms',1)+'</div>'+
+   '<div class="qr-mgrid">'+mRow(MORE_TODAY,'data-ms',1)+'</div>'+mResume()+
    '<div class="qr-tf-h">المكتبة الإسلامية</div>'+
    '<div class="qr-mgrid">'+MORE_GROUPS.map(function(g){return mRow(g,'data-mg')}).join('')+'</div>'}
  const g=MORE_GROUPS.filter(function(x){return x.id===moreView.g})[0]||MORE_GROUPS[0];
@@ -806,7 +807,7 @@ function moreBody(){
  if(s.id==='sahaba')return head+saList();
  if(s.id==='bukhari'||s.id==='muslim'){if(!bookMeta(s.id))return head+qSoon('بيتم تجهيز الكتاب');bView.b=s.id;if(!BOOKS[s.id].started){BOOKS[s.id].started=1;bView.page=0;bView.q=''}return head+bookList(s.id)}
  return head+'<div class="qr-soonbox"><b>'+s.t+'</b><p>'+s.d+'</p><p style="margin-top:10px">القسم لسه بيتجهز، وهيتفتح بمصادره أول ما يخلص.</p></div>'}
-function renderMore(){const b=document.getElementById('morebody'),lk=document.getElementById('morelook');
+function renderMore(){try{mSaveLast()}catch(_){}const b=document.getElementById('morebody'),lk=document.getElementById('morelook');
  if(!b)return;b.innerHTML=moreBody();fsApply();if(lk)lk.hidden=moreView.v!=='hub';
  if(bSearchFocus){const bi=document.getElementById('bsearch');if(bi){bi.focus();try{bi.setSelectionRange(bi.value.length,bi.value.length)}catch(_){}}}}
 (function(){
@@ -926,6 +927,25 @@ function lxView(){var v=moreView.v;
   if(e.target.id==='lsearch'){LX.q=e.target.value;LX.lim=40;var r=document.getElementById('lresults');if(r)r.innerHTML=lxRows(lxCur())}
   if(e.target.id==='asearch'){LX.aq=e.target.value;var a=document.getElementById('aresults');if(a)a.innerHTML=asmaRows()}});
 })();
+
+/* ---- resume in المزيد (books, hadith, library, asma) ---- */
+var MRES_OK={bk:1,lbk:1,n40:1,prop:1,sah:1,asmaone:1,item:1};
+function mLabel(v){try{
+ if(v.v==='bk'){var m=bookMeta(v.b);return (m?m.name:'الكتاب')+' — حديث '+ar(v.n)}
+ if(v.v==='lbk'){var b=lxBook(v.s),c=b&&b.ch[v.i];return b?b.t+(c?' — '+c[0]:''):''}
+ if(v.v==='n40')return 'الأربعون النووية — حديث '+ar(v.n);
+ if(v.v==='asmaone'){var a=(LX.asma||[]).filter(function(x){return x.i===v.n})[0];return 'أسماء الله الحسنى — '+(a?a.n:ar(v.n))}
+ if(v.v==='prop'){var p=((MOREQASAS.prophets||[]).filter(function(x){return x.id===v.p})[0]||{}).t;return p?'قصص الأنبياء — '+p:''}
+ if(v.v==='sah'){var q=((MORESAHABA.sahaba||[]).filter(function(x){return x.id===v.s2})[0]||{}).t;return q?'قصص الصحابة — '+q:''}
+ if(v.v==='item'){var h=(window.MORE_DATA&&MORE_DATA.hadith&&MORE_DATA.hadith.items||[]).filter(function(x){return x.id===v.h})[0];return h?'الأحاديث — '+String(h.t).slice(0,60):''}
+ }catch(e){}return ''}
+function mSaveLast(){if(!MRES_OK[moreView.v])return;var l=mLabel(moreView);if(!l)return;try{localStorage.setItem('more-last.v1',JSON.stringify({mv:moreView,l:l}))}catch(e){}}
+function mLast(){try{var o=JSON.parse(localStorage.getItem('more-last.v1')||'null');return o&&o.mv&&o.l?o:null}catch(e){return null}}
+function mResume(){var o=mLast();if(!o)return '';return '<button type="button" class="qr-resume" data-mres="1"><span class="qr-resume-k">كمّل من حيث وقفت</span><span class="qr-resume-v">'+esc(o.l)+'</span></button>'}
+(function(){var ms=document.getElementById('moresec');if(!ms)return;
+ ms.addEventListener('click',function(e){var r=e.target.closest('[data-mres]');if(!r)return;var o=mLast();if(!o)return;e.stopImmediatePropagation();
+  moreView=o.mv;if(moreView.v==='bk'){var st=BOOKS[moreView.b];if(st&&!st.started)st.started=1;bookEnsure(moreView.b,moreView.n,renderMore)}
+  renderMore();window.scrollTo({top:0})},true)})();
 
 })();
 
