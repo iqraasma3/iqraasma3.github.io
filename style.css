@@ -166,7 +166,8 @@ button{cursor:pointer}
 .qr-rec.is-on{border-color:var(--acc);background:var(--accSoft)}
 .qr-rec-main{flex:1;display:flex;align-items:center;gap:10px;padding:9px 11px;min-height:54px;
   background:none;border:0;text-align:right;color:inherit}
-.qr-rec-name{font-weight:600;font-size:14px}
+.qr-rec-name{font-weight:600;font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr-rec-n{white-space:nowrap;flex-shrink:0}
 .qr-heart{width:44px;min-height:54px;border:0;background:none;font-size:18px;color:var(--red)}
 
 /* ---------- search ---------- */
