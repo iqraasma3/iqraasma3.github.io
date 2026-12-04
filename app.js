@@ -635,11 +635,13 @@ function bookItem(id,n){
 
 /* ---- font size control (A- / A+) for reading surfaces ---- */
 var FS_STEPS=[13,15,17.5,20];
-var fsState={hadith:store.get('more-fs-hadith.v1',1),qisas:store.get('more-fs-qisas.v1',1)};
+function fsGet(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function fsPut(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var fsState={hadith:fsGet('more-fs-hadith.v1',1),qisas:fsGet('more-fs-qisas.v1',1)};
 function fsKey(){return (moreView&&moreView.g==='qisas')?'qisas':'hadith'}
 function fsNow(){var k=fsKey(),v=fsState[k];if(!(v>=0&&v<FS_STEPS.length))v=1;return v}
 function fsApply(){var el=document.getElementById('moresec');if(el)el.setAttribute('data-fs',String(fsNow()))}
-function fsSet(d){var k=fsKey(),v=fsNow()+d;if(v<0)v=0;if(v>FS_STEPS.length-1)v=FS_STEPS.length-1;fsState[k]=v;try{store.set('more-fs-'+k+'.v1',v)}catch(e){}fsApply()}
+function fsSet(d){var k=fsKey(),v=fsNow()+d;if(v<0)v=0;if(v>FS_STEPS.length-1)v=FS_STEPS.length-1;fsState[k]=v;fsPut('more-fs-'+k+'.v1',v);fsApply()}
 function fsBar(){
  var v=fsNow(),lbl=['أصغر','صغير','كبير','أكبر'][v]||'صغير';
  return '<div class="qr-fsbar" role="group" aria-label="تكبير الخط">'+
