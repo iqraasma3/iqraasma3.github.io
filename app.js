@@ -855,10 +855,6 @@ function renderMore(){const b=document.getElementById('morebody'),lk=document.ge
  },true);
  if(document.body.dataset.tab==='more')renderMore();
 })();
-})();
-
-try{if(window.__splashDone)window.__splashDone()}catch(e){}
-
 /* ---- library / sira / asma (sourced text, loaded on demand) ---- */
 var LXF={sira_ibn_hisham:['6-lib-sira_ibn_hisham-1.json','7-lib-sira_ibn_hisham-2.json','8-lib-sira_ibn_hisham-3.json'],zad_almaad:['9-lib-zad_almaad-1.json','10-lib-zad_almaad-2.json','11-lib-zad_almaad-3.json','12-lib-zad_almaad-4.json','13-lib-zad_almaad-5.json'],kalim_tayyib:['3-lib-kalim_tayyib-1.json'],wabil_sayyib:['4-lib-wabil_sayyib-1.json'],adhkar_nawawi:['5-lib-adhkar_nawawi-1.json']};
 var LX={idx:null,run:0,err:0,parts:{},q:'',lim:40,cl:6000,asma:null,arun:0,aerr:0,aq:''};
@@ -930,3 +926,7 @@ function lxView(){var v=moreView.v;
   if(e.target.id==='lsearch'){LX.q=e.target.value;LX.lim=40;var r=document.getElementById('lresults');if(r)r.innerHTML=lxRows(lxCur())}
   if(e.target.id==='asearch'){LX.aq=e.target.value;var a=document.getElementById('aresults');if(a)a.innerHTML=asmaRows()}});
 })();
+
+})();
+
+try{if(window.__splashDone)window.__splashDone()}catch(e){}
