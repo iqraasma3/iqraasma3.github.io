@@ -624,13 +624,19 @@ function mistCss() {
     }
   }
   function offPlay(u) {
-    var info = offMeta(u);
-    if (!info || !window.__m2playApp) return;
+    var info = u.indexOf('://') > -1 ? offMeta(u) : (function () { var p = u.split(':'); return { rid: p[0], sid: +p[1] }; })();
+    if (!info) return;
+    if (u.indexOf('://') < 0) { u = surUrl(info.rid, info.sid); }
     var a = document.getElementById('audio');
     if (a && a.src && a.src.indexOf(u) > -1 && !a.paused) { a.pause(); paintOff(); return; }
     oCur = info;
-    window.__m2playApp(info.rid, info.sid);
-    setTimeout(paintOff, 400);
+    var chip = document.querySelector('#reciters [data-r="' + info.rid + '"]');
+    if (chip && chip.getAttribute('aria-pressed') !== 'true') { chip.click(); }
+    setTimeout(function () {
+      var card = document.querySelector('#grid [data-s="' + info.sid + '"]');
+      if (card) card.click();
+      setTimeout(paintOff, 500);
+    }, 300);
   }
   function hookAudio() {
     var a = document.getElementById('audio');
@@ -639,7 +645,7 @@ function mistCss() {
     a.addEventListener('play', function () { paintOff(); });
     a.addEventListener('pause', function () { paintOff(); });
     a.addEventListener('ended', function () {
-      if (oRep && oCur) { try { window.__m2playApp(oCur.rid, oCur.sid); } catch (e) {} }
+      if (oRep && oCur) { offPlay(oCur.rid + ':' + oCur.sid); }
       else { paintOff(); }
     });
   }
