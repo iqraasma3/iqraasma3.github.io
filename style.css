@@ -443,6 +443,9 @@ html[data-theme=dark] .qr-hd-t{text-shadow:0 1px 3px rgba(0,0,0,.45)}
 @keyframes qrWave{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
 .qr-mini-bar{position:absolute;left:10px;right:10px;bottom:4px;height:2px;background:color-mix(in srgb,var(--ink) 12%,transparent);border-radius:2px;overflow:hidden}
 .qr-mini-bar b{display:block;height:100%;background:var(--acc);transform-origin:right;transform:scaleX(0)}
+/* ---------- وضع ليلي أوضح ---------- */
+html[data-theme=dark]{--ink:#f0f4fa;--ink2:#a6b0c2;--ink3:#8a94a6;--line:#2b3543;--line2:#232c39}
+
 
 /* ---------- نبض القلب وملء التحميل ---------- */
 @keyframes qrPop{0%{transform:scale(1)}38%{transform:scale(1.4)}100%{transform:scale(1)}}
