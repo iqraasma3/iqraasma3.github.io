@@ -408,7 +408,7 @@ function mistCss() {
     return r.server + ('00' + sid).slice(-3) + '.mp3';
   }
   function curRid() { var b = document.querySelector('#reciters [data-r][aria-pressed="true"]'); return b ? b.getAttribute('data-r') : 'alafasy'; }
-  function mbTxt(n) { var mb = n / 1048576; return (mb >= 10 ? Math.round(mb) : mb.toFixed(1)).replace('.', '\u066b') + ' \u0645.\u0628'; }
+  function mbTxt(n) { var mb = n / 1048576; return String(mb >= 10 ? Math.round(mb) : mb.toFixed(1)).replace('.', '\u066b') + ' \u0645.\u0628'; }
   function dlCss() {
     if (document.getElementById('m2dl-css')) return;
     var st = document.createElement('style'); st.id = 'm2dl-css';
