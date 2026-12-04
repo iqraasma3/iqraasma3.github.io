@@ -886,7 +886,7 @@ function lxChapter(){var s=moreView.s,i=moreView.i;lxEnsureIdx();if(LX.err)retur
  var row=part[i-b.st[k]];if(!row)return lxFail();var txt=row[1]||'',shown=lxCut(txt,LX.cl),more=shown.length<txt.length;
  var body=shown.split(/\n+/).map(function(p){return p.trim()?'<p>'+esc(p)+'</p>':''}).join('');
  var nav='<div class="qr-lnav">'+(i>0?'<button type="button" class="qr-chip" data-lc="'+(i-1)+'" data-ls="'+s+'">‹ السابق</button>':'<span></span>')+(i<b.ch.length-1?'<button type="button" class="qr-chip" data-lc="'+(i+1)+'" data-ls="'+s+'">التالي ›</button>':'<span></span>')+'</div>';
- return fsBar()+'<div class="qr-hd"><div class="qr-hd-t qr-lbody"><b>'+esc(ch[0])+'</b>'+(row[0]?'<div class="qr-note">'+esc(row[0])+'</div>':'')+body+'</div>'+
+ return fsBar()+'<div class="qr-hd"><div class="qr-hd-t qr-lbody"><b>'+esc(ch[0])+'</b>'+(row[0]?'<div class="qr-note">الجزء/الصفحة: '+esc(row[0])+'</div>':'')+'<div class="qr-note">النص بالصفحات كما في الطبعة. العنوان من فهرس المكتبة الشاملة وممكن يبدأ في وسط الصفحة، فأول الصفحة ممكن يكون من الموضع اللي قبله.</div>'+body+'</div>'+
   (more?'<button type="button" class="qr-chip" id="lcmore">كمّل القراءة</button>':'')+lxSrc(b)+'</div>'+nav}
 function asmaEnsure(){if(LX.asma||LX.arun)return;LX.arun=1;lxJson('1-asma.json',function(j){LX.asma=j;LX.arun=0;LX.aerr=0;renderMore()},function(){LX.arun=0;LX.aerr=1;renderMore()})}
 function asmaRows(){var q=mhNorm(LX.aq.trim()),out=[];(LX.asma||[]).forEach(function(a){if(q&&mhNorm(a.n+' '+a.m).indexOf(q)<0)return;
