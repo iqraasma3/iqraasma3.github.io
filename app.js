@@ -362,7 +362,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;renderInstal
 addEventListener('appinstalled',()=>{dip=null;renderInstall();toast('تم تثبيت التطبيق ✓')});
 renderInstall();
 /* ===== الإصدار ٥: قوائم التشغيل، الورد، الأذكار، قارئ تلقائي، الشكل، التحديث ===== */
-const APP_V='r7';
+const APP_V='r8';
 const AYC=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
 const AYT=AYC.reduce((a,b)=>a+b,0),CUM=[];AYC.reduce((a,c,i)=>(CUM[i]=a+c),0);
 function g2sn(g){let i=0;while(i<113&&CUM[i]<g)i++;return{s:i+1,n:g-(i?CUM[i-1]:0)}}
@@ -555,7 +555,7 @@ const MORE_GROUPS=[
    {id:'fatawa',t:'موسوعة الفتاوى',d:'فتاوى مصنفة حسب الموضوع مع مصادرها',ic:'scale'}]}
 ];
 const MORE_TODAY={id:'today',t:'حديث اليوم',d:'حديث صحيح مع شرحه ومصدره',ic:'sun'};
-const MORE_READY={today:1,hadithenc:1,t40:1,sharh:1,anbiya:1,sahaba:1,bukhari:1,muslim:1};
+const MORE_READY={asma:1,libbooks:1,sira:1,today:1,hadithenc:1,t40:1,sharh:1,anbiya:1,sahaba:1,bukhari:1,muslim:1};
 let moreView={v:'hub'};
 const mIcon=id=>'<span class="qr-mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(MI[id]||MI.book)+'</svg></span>';
 const mBack=()=>'<button type="button" class="qr-ico" id="mback" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+MI.back+'</svg></button>';
@@ -784,6 +784,7 @@ function moreBody(){
   return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+g.t+'</h2></div>'+
    '<p class="qr-note">'+g.d+'</p>'+
    '<div class="qr-mgrid">'+g.items.map(function(it){return mRow(it,'data-ms')}).join('')+'</div>'}
+ if(moreView.v==='asmaone'||moreView.v==='lbl'||moreView.v==='lbk')return lxView();
  if(moreView.v==='item'){const h=(window.MORE_DATA?.hadith?.items||[]).find(h=>h.id===moreView.h);return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">الحديث وشرحه</h2></div>'+fsBar()+hView(h)}
  if(moreView.v==='prop')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+esc(((MOREQASAS.prophets||[]).filter(function(x){return x.id===moreView.p})[0]||{}).t||'قصة')+'</h2></div>'+fsBar()+qaOne(moreView.p);
  if(moreView.v==='sah')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+esc(((MORESAHABA.sahaba||[]).filter(function(x){return x.id===moreView.s2})[0]||{}).t||'ترجمة')+'</h2></div>'+fsBar()+saOne(moreView.s2);
@@ -793,6 +794,11 @@ function moreBody(){
  if(moreView.v==='today')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">حديث اليوم</h2></div>'+fsBar()+hView();
  const s=g.items.filter(function(x){return x.id===moreView.s})[0]||g.items[0];
  const head='<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+s.t+'</h2></div>';
+ if(s.id==='asma')return head+asmaList();
+ if(s.id==='libbooks')return head+lbBooks();
+ if(s.id==='sira')return head+lxList('sira_ibn_hisham',true);
+ if(s.id==='shamail')return head+'<div class="qr-soonbox"><b>شمائل الرسول ﷺ</b><p>لسه ما لقيتش نص كتاب الشمائل المحمدية متاح للتحميل بمصدر موثّق، ومش هكتبه من الذاكرة. هيتفتح أول ما يتوفر نصه بمصدره.</p></div>';
+ if(s.id==='fatawa')return head+'<div class="qr-soonbox"><b>موسوعة الفتاوى</b><p>لسه ما لقيتش مجموعة فتاوى مصنّفة بالموضوع ومصرّح بإعادة نشرها بمصدرها، ومش هكتب فتاوى من الذاكرة. هتتفتح أول ما يتوفر مصدر موثّق.</p></div>';
  if(s.id==='hadithenc')return head+mhList();
  if(s.id==='t40')return head+n40List();
  if(s.id==='sharh')return head+shList();
@@ -852,3 +858,75 @@ function renderMore(){const b=document.getElementById('morebody'),lk=document.ge
 })();
 
 try{if(window.__splashDone)window.__splashDone()}catch(e){}
+
+/* ---- library / sira / asma (sourced text, loaded on demand) ---- */
+var LXF={sira_ibn_hisham:['6-lib-sira_ibn_hisham-1.json','7-lib-sira_ibn_hisham-2.json','8-lib-sira_ibn_hisham-3.json'],zad_almaad:['9-lib-zad_almaad-1.json','10-lib-zad_almaad-2.json','11-lib-zad_almaad-3.json','12-lib-zad_almaad-4.json','13-lib-zad_almaad-5.json'],kalim_tayyib:['3-lib-kalim_tayyib-1.json'],wabil_sayyib:['4-lib-wabil_sayyib-1.json'],adhkar_nawawi:['5-lib-adhkar_nawawi-1.json']};
+var LX={idx:null,run:0,err:0,parts:{},q:'',lim:40,cl:6000,asma:null,arun:0,aerr:0,aq:''};
+function lxJson(f,ok,bad){fetch(f+'?v=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(ok).catch(bad)}
+function lxEnsureIdx(){if(LX.idx||LX.run)return;LX.run=1;lxJson('2-lib-index.json',function(j){LX.idx=j;LX.run=0;LX.err=0;renderMore()},function(){LX.run=0;LX.err=1;renderMore()})}
+function lxBook(s){return (LX.idx||[]).filter(function(b){return b.s===s})[0]}
+function lxPart(s,k){var key=s+':'+k;if(LX.parts[key])return LX.parts[key];if(LX['r'+key])return null;LX['r'+key]=1;
+ lxJson(LXF[s][k],function(j){LX.parts[key]=j.c;LX['r'+key]=0;renderMore()},function(){LX['r'+key]=0;LX['e'+key]=1;renderMore()});return null}
+function lxLoading(t){return '<div class="qr-soonbox"><b>'+t+'</b><p>بيتم تحميل النص من المصدر…</p></div>'}
+function lxFail(){return '<div class="qr-soonbox"><b>تعذّر التحميل</b><p>اتأكد من الاتصال وجرّب تاني.</p></div>'}
+function lxCur(){return moreView.v==='lbl'?moreView.s:'sira_ibn_hisham'}
+function lxRows(s){var b=lxBook(s);if(!b)return '';var q=mhNorm(LX.q.trim()),out=[],total=0;
+ for(var i=0;i<b.ch.length;i++){var t=b.ch[i][0];if(q&&mhNorm(t).indexOf(q)<0)continue;total++;
+  if(out.length<LX.lim)out.push('<button type="button" class="qr-mcard qr-hlist" data-lc="'+i+'" data-ls="'+s+'"><span class="qr-mt"><b>'+esc(t)+'</b></span></button>')}
+ return (q?'<p class="qr-note" role="status">'+ar(total)+' نتيجة</p>':'')+(out.length?'<div class="qr-mgrid">'+out.join('')+'</div>':'<p class="qr-empty">مفيش عنوان مطابق.</p>')+
+  (total>out.length?'<button type="button" class="qr-chip" id="lmore">عرض المزيد ('+ar(Math.min(40,total-out.length))+' من '+ar(total-out.length)+')</button>':'')}
+function lxSrc(b){return '<div class="qr-hd-src">المصدر: '+esc(b.t)+' — '+esc(b.a)+'<br>'+(b.ed?'الطبعة: '+esc(b.ed)+'<br>':'')+'<a href="'+esc(b.u)+'" target="_blank" rel="noopener">المكتبة الشاملة — '+esc(b.u.replace('https://',''))+' ↗</a><br>'+esc(b.lic)+'<br>النص من مكتبة «يوسف» المفتوحة: <a href="https://huggingface.co/datasets/Ahm20/yousuf-library" target="_blank" rel="noopener">huggingface.co/datasets/Ahm20/yousuf-library ↗</a></div>'}
+function lxList(s,isSira){lxEnsureIdx();if(LX.err)return lxFail();var b=lxBook(s);if(!b)return lxLoading(isSira?'السيرة النبوية':'الكتاب');
+ return '<p class="qr-note">'+esc(b.t)+' — '+esc(b.a)+'. '+ar(b.ch.length)+' عنوانًا. العناوين من فهرس المكتبة الشاملة.</p>'+
+  '<input class="qr-search" id="lsearch" type="search" aria-label="ابحث في العناوين" placeholder="ابحث في عناوين الكتاب" value="'+esc(LX.q)+'">'+
+  '<div id="lresults">'+lxRows(s)+'</div>'+lxSrc(b)}
+function lbBooks(){lxEnsureIdx();if(LX.err)return lxFail();if(!LX.idx)return lxLoading('المكتبة الإسلامية');
+ var rows=LX.idx.filter(function(b){return b.s!=='sira_ibn_hisham'}).map(function(b){return '<button type="button" class="qr-mcard qr-hlist" data-lb="'+b.s+'"><span class="qr-mt"><b>'+esc(b.t)+'</b><span>'+esc(b.a)+' — '+ar(b.ch.length)+' عنوانًا</span></span></button>'}).join('');
+ return '<p class="qr-note">كتب كاملة بالنص من المكتبة الشاملة، مع مصدر كل كتاب وطبعته.</p><div class="qr-mgrid">'+rows+'</div>'}
+function lxCut(t,n){if(t.length<=n)return t;var k=t.indexOf('\n',n);return k<0?t:t.slice(0,k)}
+function lxChapter(){var s=moreView.s,i=moreView.i;lxEnsureIdx();if(LX.err)return lxFail();var b=lxBook(s);if(!b)return lxLoading('الكتاب');
+ var ch=b.ch[i];if(!ch)return lxFail();var k=ch[1],part=lxPart(s,k);
+ if(!part)return LX['e'+s+':'+k]?lxFail():lxLoading(ch[0]);
+ var row=part[i-b.st[k]];if(!row)return lxFail();var txt=row[1]||'',shown=lxCut(txt,LX.cl),more=shown.length<txt.length;
+ var body=shown.split(/\n+/).map(function(p){return p.trim()?'<p>'+esc(p)+'</p>':''}).join('');
+ var nav='<div class="qr-lnav">'+(i>0?'<button type="button" class="qr-chip" data-lc="'+(i-1)+'" data-ls="'+s+'">‹ السابق</button>':'<span></span>')+(i<b.ch.length-1?'<button type="button" class="qr-chip" data-lc="'+(i+1)+'" data-ls="'+s+'">التالي ›</button>':'<span></span>')+'</div>';
+ return fsBar()+'<div class="qr-hd"><div class="qr-hd-t qr-lbody"><b>'+esc(ch[0])+'</b>'+(row[0]?'<div class="qr-note">'+esc(row[0])+'</div>':'')+body+'</div>'+
+  (more?'<button type="button" class="qr-chip" id="lcmore">كمّل القراءة</button>':'')+lxSrc(b)+'</div>'+nav}
+function asmaEnsure(){if(LX.asma||LX.arun)return;LX.arun=1;lxJson('1-asma.json',function(j){LX.asma=j;LX.arun=0;LX.aerr=0;renderMore()},function(){LX.arun=0;LX.aerr=1;renderMore()})}
+function asmaRows(){var q=mhNorm(LX.aq.trim()),out=[];(LX.asma||[]).forEach(function(a){if(q&&mhNorm(a.n+' '+a.m).indexOf(q)<0)return;
+ out.push('<button type="button" class="qr-mcard qr-hlist" data-an="'+a.i+'"><span class="qr-mt"><b>'+ar(a.i)+'. '+esc(a.n)+'</b><span>'+esc(a.m)+'</span></span></button>')});
+ return out.length?'<div class="qr-mgrid">'+out.join('')+'</div>':'<p class="qr-empty">مفيش اسم مطابق.</p>'}
+function asmaList(){asmaEnsure();if(LX.aerr)return lxFail();if(!LX.asma)return lxLoading('أسماء الله الحسنى');
+ return '<p class="qr-note">٩٩ اسمًا بمعانيها وشرحها وأدلتها من الكتاب والسنة. المصدر: «شرح أسماء الله الحسنى في ضوء الكتاب والسنة» للدكتور سعيد بن علي بن وهف القحطاني.</p>'+
+  '<input class="qr-search" id="asearch" type="search" aria-label="ابحث في الأسماء" placeholder="ابحث في الأسماء ومعانيها" value="'+esc(LX.aq)+'"><div id="aresults">'+asmaRows()+'</div>'}
+function asmaOne(){asmaEnsure();if(LX.aerr)return lxFail();if(!LX.asma)return lxLoading('الاسم');
+ var a=LX.asma.filter(function(x){return x.i===moreView.n})[0];if(!a)return lxFail();
+ var ev=function(arr,h){return arr.length?'<div class="qr-tf-h">'+h+'</div>'+arr.map(function(q){return '<p>'+esc(q[0])+'<br><span class="qr-note">'+esc(q[1])+'</span></p>'}).join(''):''};
+ var ex=a.e.split(/\n+/).map(function(p){return p.trim()?'<p>'+esc(p)+'</p>':''}).join('');
+ return fsBar()+'<div class="qr-hd"><div class="qr-hd-t"><b>'+esc(a.n)+'</b></div><div class="qr-note">'+esc(a.m)+'</div>'+
+  '<div class="qr-hd-e">'+ex+ev(a.q,'من القرآن')+ev(a.h,'من السنة')+
+  (a.st.length?'<div class="qr-tf-h">أقوال أهل العلم</div><p>'+a.st.map(esc).join('، ')+'</p>':'')+
+  (a.r.length?'<div class="qr-tf-h">أسماء مرتبطة</div><p>'+a.r.map(esc).join('، ')+'</p>':'')+'</div>'+
+  '<div class="qr-hd-src">المصدر: شرح أسماء الله الحسنى في ضوء الكتاب والسنة — د. سعيد بن علي بن وهف القحطاني، ص '+ar(a.p)+(a.so.length?'<br>'+a.so.map(esc).join('<br>'):'')+
+  '<br><a href="'+esc(a.u)+'" target="_blank" rel="noopener">المكتبة الشاملة ↗</a><br>قاعدة البيانات المفتوحة: <a href="https://github.com/rn0x/Names_Of_Allah_Json" target="_blank" rel="noopener">github.com/rn0x/Names_Of_Allah_Json ↗</a> (MIT)</div></div>'}
+function lxView(){var v=moreView.v;
+ if(v==='asmaone')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">الاسم وشرحه</h2></div>'+asmaOne();
+ if(v==='lbl'){var b=lxBook(moreView.s);return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+esc(b?b.t:'الكتاب')+'</h2></div>'+lxList(moreView.s)}
+ var b2=lxBook(moreView.s);return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+esc(b2?b2.t:'الكتاب')+'</h2></div>'+lxChapter()}
+(function(){var st=document.createElement('style');st.textContent='.qr-lbody p,.qr-hd-e p{margin:0 0 .8em}.qr-lnav{display:flex;justify-content:space-between;gap:8px;margin:12px 0}.qr-lbody{white-space:normal}';document.head.appendChild(st);
+ var ms=document.getElementById('moresec');if(!ms)return;
+ ms.addEventListener('click',function(e){
+  var an=e.target.closest('[data-an]');if(an){moreView={v:'asmaone',n:+an.dataset.an};renderMore();window.scrollTo({top:0});return}
+  var lb=e.target.closest('[data-lb]');if(lb){LX.q='';LX.lim=40;moreView={v:'lbl',s:lb.dataset.lb};renderMore();window.scrollTo({top:0});return}
+  var lc=e.target.closest('[data-lc]');if(lc){var bv=moreView.v==='lbk'?moreView.bv:Object.assign({},moreView);LX.cl=6000;moreView={v:'lbk',s:lc.dataset.ls,i:+lc.dataset.lc,bv:bv};renderMore();window.scrollTo({top:0});return}
+  if(e.target.closest('#lmore')){LX.lim+=40;var r=document.getElementById('lresults');if(r)r.innerHTML=lxRows(lxCur());return}
+  if(e.target.closest('#lcmore')){LX.cl+=6000;renderMore();return}
+  var bk=e.target.closest('#mback');if(!bk)return;
+  if(moreView.v==='lbk'){e.stopImmediatePropagation();moreView=moreView.bv||{v:'hub'};renderMore();window.scrollTo({top:0});return}
+  if(moreView.v==='lbl'){e.stopImmediatePropagation();moreView={v:'sec',g:'library',s:'libbooks'};renderMore();window.scrollTo({top:0});return}
+  if(moreView.v==='asmaone'){e.stopImmediatePropagation();moreView={v:'sec',g:'library',s:'asma'};renderMore();window.scrollTo({top:0});return}
+ },true);
+ ms.addEventListener('input',function(e){
+  if(e.target.id==='lsearch'){LX.q=e.target.value;LX.lim=40;var r=document.getElementById('lresults');if(r)r.innerHTML=lxRows(lxCur())}
+  if(e.target.id==='asearch'){LX.aq=e.target.value;var a=document.getElementById('aresults');if(a)a.innerHTML=asmaRows()}});
+})();
