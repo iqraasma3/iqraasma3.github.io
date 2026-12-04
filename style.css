@@ -23,8 +23,8 @@
 html[data-theme=dark]{
   color-scheme:dark;
   --bg:#10141b; --bg2:#0c1016; --surf:#1a202a; --surf2:#161d26;
-  --line:#262e3a; --line2:#1f2733;
-  --ink:#e9eef6; --ink2:#8b95a6; --ink3:#6d7788;
+  --line:#2b3543; --line2:#232c39;
+  --ink:#eef3fa; --ink2:#a6b0c2; --ink3:#8a94a6;
   --acc:#7ea6f0; --accSoft:#1c2634; --accInk:#0e141d;
   --gold:#d3b070; --red:#ff8a93;
   --sh-1:0 1px 2px rgba(0,0,0,.35);
