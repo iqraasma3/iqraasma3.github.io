@@ -450,7 +450,7 @@ const MORE_GROUPS=[
    {id:'fatawa',t:'موسوعة الفتاوى',d:'فتاوى مصنفة حسب الموضوع مع مصادرها',ic:'scale'}]}
 ];
 const MORE_TODAY={id:'today',t:'حديث اليوم',d:'حديث صحيح مع شرحه ومصدره',ic:'sun'};
-const MORE_READY={today:1,hadithenc:1,t40:1,sharh:1};
+const MORE_READY={today:1,hadithenc:1,t40:1,sharh:1,anbiya:1,sahaba:1};
 let moreView={v:'hub'};
 const mIcon=id=>'<span class="qr-mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(MI[id]||MI.book)+'</svg></span>';
 const mBack=()=>'<button type="button" class="qr-ico" id="mback" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+MI.back+'</svg></button>';
@@ -486,7 +486,7 @@ function n40List(){
   const h=n40Open(),words=h.t.split(' '),cut=Math.min(14,Math.max(6,Math.round(words.length*0.34)));
   const head=words.slice(0,cut).join(' '),rest=words.slice(cut).join(' ');
   return '<p class="qr-note">اقرأ أول الحديث، وكمّل من حفظك، وبعدين اكشف التكملة.</p>'+
-   '<div class="qr-hd"><div class="qr-hd-row"><span class="qr-count">الحديث '+ar(h.n)+' من '+ar(arr.length)+'</span></div>'+
+   '<div class="qr-hd"><div class="qr-hd-row"><span class="qr-count">الحديث '+ar(Math.max(1,n40().indexOf(h)+1))+' من '+ar(arr.length)+'</span></div>'+
    '<div class="qr-hd-t">'+esc(head)+' …</div>'+
    (n40Reveal?'<div class="qr-hd-e">'+esc(rest)+'</div>':'')+
    '</div>'+
