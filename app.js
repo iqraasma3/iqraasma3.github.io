@@ -93,7 +93,7 @@ function stopAyah(keepStat){ay.pause();clearTimeout(tmr);ap=null;if(!keepStat)tm
 function playAyah(s,n,mode,folder){if(!audio.paused)audio.pause();clearTimeout(tmr);ap={s,n,mode};const rt=(mode==='teach'&&tm&&tm.kind==='kids')?1:spd;ay.defaultPlaybackRate=rt;ay.src=ayUrl(folder||aFolder(),s,n);mediaAyah(s,n);ay.playbackRate=rt;ay.play().catch(()=>{});mark()}
 function mark(){document.querySelectorAll('[data-ap],[data-sp]').forEach(b=>{let s,n;if(b.dataset.ap){s=rd&&rd.s;n=+b.dataset.ap}else{[s,n]=b.dataset.sp.split(':').map(Number)}const on=ap&&ap.s===s&&ap.n===n&&!ay.paused;b.setAttribute('aria-pressed',!!on);if(b.classList.contains('qr-ico')){if(b.dataset.ap)b.innerHTML=ico(on?'pause':'play')}else{b.textContent=on?'❚❚ إيقاف':'▶ استمع'}});
 document.querySelectorAll('.qr-ay').forEach(a=>{a.classList.toggle('is-on',!!(rd&&ap&&ap.s===rd.s&&+a.dataset.n===ap.n))});
-const st=$('tstat');if(st){st.textContent=tm?tm.msg||'':''}}
+const st=$('tstat');if(st){st.textContent=tm?tm.msg||'':''}const pa=$('playall');if(pa)pa.textContent=(ap&&ap.mode==='all'&&!ay.paused)?'❚❚ إيقاف':'▶ تشغيل الآيات بالترتيب'}
 ay.addEventListener('ended',()=>{if(!ap)return;const {s,n,mode}=ap;if(mode==='one'){ap=null;mark();return}
 const last=rd&&rd.s===s?rd.ayahs.length:0;
 if(mode==='all'){if(n<last){playAyah(s,n+1,'all');focusAy(n+1)}else{ap=null;mark()}return}
