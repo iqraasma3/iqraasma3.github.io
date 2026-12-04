@@ -463,3 +463,15 @@ html[data-theme=dark]{--ink:#f0f4fa;--ink2:#a6b0c2;--ink3:#8a94a6;--line:#2b3543
 
 
 
+
+/* ===== نافذة صورة الآية ===== */
+.qr-imgdlg{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,12,20,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.qr-imgdlg[hidden]{display:none!important}
+.qr-imgdlg-b{width:100%;max-width:540px;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--surf);border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:var(--sh-3);padding:14px 14px calc(16px + env(safe-area-inset-bottom))}
+.qr-imgwrap{display:flex;justify-content:center;background:var(--surf2);border:1px solid var(--line);border-radius:var(--r-md);padding:8px;margin:10px 0 6px}
+.qr-imgwrap canvas{display:block;max-width:100%;max-height:46vh;width:auto;height:auto;border-radius:10px}
+.qr-imgchips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.qr-imgchips::-webkit-scrollbar{display:none}
+.qr-imgch{flex:0 0 auto}
+.qr-imgch.is-on{background:var(--acc);color:var(--accInk);border-color:transparent}
+@media (min-width:560px){.qr-imgdlg{align-items:center}.qr-imgdlg-b{border-radius:var(--r-lg)}}
