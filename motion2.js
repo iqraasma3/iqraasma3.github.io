@@ -93,7 +93,7 @@ function build(){
 }
 function boot(){
   build();setTimeout(build,800);setInterval(build,1500);
-  if(isOn()){inject();start()}
+  if(isOn()){document.documentElement.dataset.motion2='1';inject();start();paintTog()}
   /* مسح مستمر خفيف لأي عناصر جديدة تظهر في التبويبات */
   setInterval(function(){if(isOn())scan()},1400);
 }
