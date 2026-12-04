@@ -1,8 +1,8 @@
 /* المزيد: إذاعة القرآن الكريم من القاهرة + أخطاء تلاوة القرآن + حصن المسلم
    External file (CSP: script-src 'self'). Data for حصن المسلم lives in hisn-data.js (window.HISN). */
 (function () {
-  var RADIO = 'https://stream.radiojar.com/8s5u5tpdtwzuv';
-  var RADIO_ALT = 'https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eDj2EPG1TJSZ96I3501GHL8PEQn19iEPIDOufl8yq2RY/a_8zddwpw4qxwk.m3u8';
+  var RADIO = 'https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eDj2EPG1TJSZ96I3501GHL8PEQn19iEPIDOufl8yq2RY/a_8zddwpw4qxwk.m3u8';
+  var RADIO_ALT = 'https://stream.radiojar.com/8s5u5tpdtwzuv';
   var MIST = 'https://www.mp3quran.net/ar/recitation-mistakes';
   var STATION = 'إذاعة القرآن الكريم من القاهرة';
 
