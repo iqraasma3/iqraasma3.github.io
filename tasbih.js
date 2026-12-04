@@ -38,7 +38,11 @@
     '.qr-tas-conf[hidden]{display:none}' +
     '.qr-tas-cbox{background:var(--surf,#fff);color:var(--ink,#141a24);border:1px solid var(--line,#e1e7f1);border-radius:var(--r-lg,20px);box-shadow:var(--sh-2,0 8px 24px rgba(16,24,40,.08));padding:20px;max-width:340px;width:100%;text-align:center}' +
     '.qr-tas-cbox p{margin:0 0 14px;font-size:14.5px;line-height:1.6}' +
-    '.qr-tas-cbox .qr-actions{justify-content:center;margin:0}';
+    '.qr-tas-cbox .qr-actions{justify-content:center;margin:0}' +
+    '.qr-tas-ring{overflow:visible}' +
+    '.qr-tas-pulse{position:absolute;inset:0;border-radius:50%;border:2px solid var(--acc,#2f5fa8);pointer-events:none;opacity:0;will-change:transform,opacity;animation:qrTasPulse .78s cubic-bezier(.22,.68,.3,1) forwards}' +
+    '@keyframes qrTasPulse{0%{transform:scale(1);opacity:.42}55%{opacity:.16}100%{transform:scale(1.26);opacity:0}}' +
+    '@media (prefers-reduced-motion: reduce){.qr-tas-pulse{animation-duration:.42s}.qr-tas-core{transition:none}}';
 
   function css() {
     if (document.getElementById('tas-css')) return;
@@ -54,6 +58,15 @@
       '<span class="qr-tas-t">سبحة</span>' +
       '<span class="qr-tas-m" id="tasm">' + ar(st.n) + ' / ' + ar(TARGET) + '</span>' +
       '<span class="qr-tas-chev" aria-hidden="true">›</span></button>';
+  }
+
+  function pulse() {
+    var ring = document.querySelector('.qr-tas-ring'); if (!ring) return;
+    var p = document.createElement('span'); p.className = 'qr-tas-pulse';
+    ring.appendChild(p);
+    p.addEventListener('animationend', function () { if (p.parentNode) p.parentNode.removeChild(p); });
+    var all = ring.querySelectorAll('.qr-tas-pulse');
+    if (all.length > 8 && all[0].parentNode) all[0].parentNode.removeChild(all[0]);
   }
 
   function paint() {
@@ -125,7 +138,7 @@
 
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-tasbih]')) { e.preventDefault(); open(); return; }
-    if (e.target.closest('[data-tastap]')) { if (st.n < TARGET) { st.n++; save(); paint(); buzz(8); } else { buzz([12, 40, 12]); } return; }
+    if (e.target.closest('[data-tastap]')) { pulse(); if (st.n < TARGET) { st.n++; save(); paint(); buzz(8); } else { buzz([12, 40, 12]); } return; }
     if (e.target.closest('[data-tasreset]')) { e.preventDefault(); confirmReset(); return; }
     if (e.target.closest('[data-tasyes]')) {
       st.n = 0; save(); paint(); lastM = ''; mount();
