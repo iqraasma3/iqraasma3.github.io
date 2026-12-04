@@ -4,7 +4,14 @@ var STYLES=[
  {id:'plain',name:'سادة',bg:'#faf6ea',ink:'#1b2b26',acc:'#9a7424',sub:'#6b7a73',frame:'#c9a84c'},
  {id:'grad',name:'متدرّج',g:['#1f6b58','#0b2c26'],ink:'#ffffff',acc:'#e3c46f',sub:'#a9c4ba',frame:'#e3c46f'},
  {id:'pat',name:'زخرفة',bg:'#12332d',pat:1,ink:'#f7f1de',acc:'#e3c46f',sub:'#a9c4ba',frame:'#e3c46f'},
- {id:'night',name:'ليلي',g:['#16213e','#07090f'],ink:'#f2f2f2',acc:'#d9b35a',sub:'#8d98b3',frame:'#d9b35a'}];
+ {id:'night',name:'ليلي',g:['#16213e','#07090f'],ink:'#f2f2f2',acc:'#d9b35a',sub:'#8d98b3',frame:'#d9b35a'},
+ {id:'emerald',name:'زمردي',g:['#0f4437','#07231d'],ink:'#fffdf5',acc:'#e9cd7e',sub:'#a9c4ba',frame:'#e9cd7e'},
+ {id:'sand',name:'غروب',g:['#f6dcae','#e0a071'],ink:'#3b2413',acc:'#7a3d18',sub:'#8a5a3a',frame:'rgba(122,61,24,.30)'},
+ {id:'dawn',name:'فجر',g:['#dfeaf7','#b9cfe8'],ink:'#16233a',acc:'#3a5f8f',sub:'#5b7799',frame:'rgba(58,95,143,.35)'},
+ {id:'starry',name:'نجوم',g:['#0a1730','#1d3461'],ink:'#ffffff',acc:'#d6e4ff',sub:'#93a8cc',frame:'rgba(214,228,255,.42)',stars:1},
+ {id:'mosque',name:'مسجد',g:['#2a3350','#4a3a55'],ink:'#ffffff',acc:'#ffd9a0',sub:'#d8c3ae',frame:'rgba(255,217,160,.40)',mosque:1},
+ {id:'rose',name:'وردي',g:['#fbe3e6','#e7b3bd'],ink:'#4a1f2a',acc:'#a2405a',sub:'#8a5a67',frame:'rgba(162,64,90,.28)'}
+];
 function toAr(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
 function wrap(x,txt,maxW){var ws=txt.split(/\s+/),out=[],l='';ws.forEach(function(w){var t=l?l+' '+w:w;if(x.measureText(t).width>maxW&&l){out.push(l);l=w}else l=t});if(l)out.push(l);return out}
 function star(x,cx,cy,r,rot){x.beginPath();for(var i=0;i<16;i++){var a=rot+i*Math.PI/8,rr=i%2?r*0.62:r;x.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a))}x.closePath();x.stroke()}
@@ -12,6 +19,9 @@ function pattern(x,col){x.save();x.strokeStyle=col;x.globalAlpha=0.09;x.lineWidt
 function draw(c,o){var st=o.style,x=c.getContext('2d');c.width=W;c.height=H;x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic';
  if(st.g){var g=x.createLinearGradient(0,0,W*0.4,H);g.addColorStop(0,st.g[0]);g.addColorStop(1,st.g[1]);x.fillStyle=g}else x.fillStyle=st.bg;x.fillRect(0,0,W,H);
  if(st.pat)pattern(x,st.frame);
+ if(st.stars){x.save();x.fillStyle=st.frame;for(var si=0;si<110;si++){var sx=(si*271+37)%W,sy=(si*457+91)%H,sr=1+(si%3);x.globalAlpha=.2+.55*(((si*37)%100)/100);x.beginPath();x.arc(sx,sy,sr,0,7);x.fill()}x.restore()}
+ if(st.mosque){x.save();x.fillStyle='rgba(8,14,26,.5)';var by=H-46;x.fillRect(0,by,W,H-by);var dm=function(cx,rad){x.beginPath();x.arc(cx,by,rad,Math.PI,0);x.fill()};dm(250,34);dm(540,46);dm(830,30);var mn=function(cx,h,w){x.fillRect(cx-w/2,by-h,w,h);x.beginPath();x.moveTo(cx-w/2,by-h);x.lineTo(cx,by-h-22);x.lineTo(cx+w/2,by-h);x.closePath();x.fill()};mn(130,58,16);mn(950,58,16);x.restore()}
+
  x.strokeStyle=st.frame;x.globalAlpha=.8;x.lineWidth=3;x.strokeRect(48,48,W-96,H-96);x.lineWidth=1;x.strokeRect(64,64,W-128,H-128);x.globalAlpha=1;
  // text area inside the central square (safe for square crops)
  var top=215,bot=1135,aw=W-220,ah=bot-top,fs=70,lines,lh;
