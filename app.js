@@ -305,7 +305,7 @@ if(g&&(g.closest('#rresume')||g.closest('#favmarks'))){const [s,n]=g.dataset.go.
 const _rd=$('reader');
 _rd.addEventListener('click',e=>{if(!rd)return;const t=e.target.closest('button');if(!t)return;
 if(t.dataset.bm){const n=+t.dataset.bm,i=marks.findIndex(m=>m.s===rd.s&&m.n===n);if(i>=0)marks.splice(i,1);else marks.push({s:rd.s,n});store.set('quran-marks.v1',marks);saveLast(rd.s,n);return}
-if(t.dataset.img){openImg(rd.s,+t.dataset.img);return}if(t.dataset.sh){shareAyah(rd.s,+t.dataset.sh);return}
+if(t.dataset.sh){shareAyah(rd.s,+t.dataset.sh);return}
 if(t.dataset.ap||t.dataset.at||t.dataset.ab)saveLast(rd.s,+(t.dataset.ap||t.dataset.at||t.dataset.ab))},true);
 new MutationObserver(()=>{if(rd&&rd.ayahs)renderMarks()}).observe($('reader'),{childList:true,subtree:true});
 /* ===== مؤقت النوم (يزيد ٣٠ دقيقة لحد ١٠ ساعات) ===== */
@@ -322,81 +322,16 @@ $('sleep').onclick=()=>{const p=$('slpanel');p.hidden=!p.hidden;renderSl()};
 document.addEventListener('visibilitychange',()=>{if(slEnd&&Date.now()>=slEnd)slFire()});
 /* ===== مشاركة آية ===== */
 function wrapAr(ctx,txt,maxW){const ws=txt.split(/\s+/),lines=[];let l='';ws.forEach(w=>{const t=l?l+' '+w:w;if(ctx.measureText(t).width>maxW&&l){lines.push(l);l=w}else l=t});if(l)lines.push(l);return lines}
-/* ===== صورة الآية: أساليب متعددة ===== */
-const IMGST=[['emerald','زمردي'],['plain','سادة'],['sunrise','غروب'],['ornament','زخرفة'],['night','ليلي'],['mosque','مسجد']];
-let imgSt='emerald';try{const v=localStorage.getItem('quran-imgst.v1');if(v&&IMGST.some(y=>y[0]===v))imgSt=v}catch(e){}
-const IMGSTN=k=>{const y=IMGST.find(z=>z[0]===k);return y?y[1]:''};
-const PAL={
- emerald:{bg:['#1c4a3f','#0e2b25'],frame:'#d9b35a',fw:4,inset:40,bis:'#d9b35a',txt:'#ffffff',sur:'#d9b35a',cred:'#9fb8af'},
- plain:{bg:['#f8f4ec','#f1ebdf'],frame:'#ddcfb2',fw:3,inset:44,bis:'#8a6a2f',txt:'#1d2b26',sur:'#8a6a2f',cred:'#a2988a'},
- sunrise:{bg:['#faddb0','#e8a67c'],frame:'rgba(122,61,24,.32)',fw:3,inset:44,bis:'#7a3d18',txt:'#3b2413',sur:'#7a3d18',cred:'#8a5a3a'},
- ornament:{bg:['#10201c','#0b1714'],frame:'#e8c87a',fw:3,inset:34,bis:'#e8c87a',txt:'#f6efdd',sur:'#e8c87a',cred:'#93a89f'},
- night:{bg:['#08142b','#13294a'],frame:'rgba(185,205,240,.45)',fw:3,inset:44,bis:'#cfe0ff',txt:'#ffffff',sur:'#b9cdf0',cred:'#7f93b5'},
- mosque:{bg:['#1b2a44','#3c3350'],frame:'rgba(255,217,160,.42)',fw:3,inset:44,bis:'#ffd9a0',txt:'#ffffff',sur:'#ffd9a0',cred:'#f0e2d0'}
-};
-function imgRnd(seed){let v=Math.abs(Math.floor(seed))%2147483647;if(v<1)v=12345;return()=>{v=(v*48271)%2147483647;return v/2147483647}}
-function paintAyah(c,s,n,text,st){
- const W=1080;if(!st||!PAL[st])st=imgSt;const p=PAL[st]||PAL.emerald;
- c.width=W;c.height=W;
- const x=c.getContext('2d');x.direction='rtl';x.textAlign='center';
- let fs=60,lines;const F=()=>fs+'px "Noto Naskh Arabic","Amiri",serif';
- for(;;){x.font=F();lines=wrapAr(x,text,W-200);if(lines.length*fs*1.9<=W-420||fs<=30)break;fs-=4}
- const H=Math.max(W,Math.round(lines.length*fs*1.9+420));c.height=H;
- x.direction='rtl';x.textAlign='center';
- const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,p.bg[0]);g.addColorStop(1,p.bg[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
- if(st==='night'){
-  const rnd=imgRnd(s*7331+n*911);
-  for(let i=0;i<120;i++){const px=rnd()*W,py=rnd()*H,rr=rnd()*1.8+.5;x.globalAlpha=.12+rnd()*.55;x.fillStyle='#dce8ff';x.beginPath();x.arc(px,py,rr,0,6.2832);x.fill()}
-  x.globalAlpha=.85;x.fillStyle='#f2f7ff';x.beginPath();x.arc(152,152,30,0,6.2832);x.fill();
-  x.globalAlpha=1;x.fillStyle=p.bg[0];x.beginPath();x.arc(138,144,27,0,6.2832);x.fill();
- }
- if(st==='mosque'){
-  const by=H-150;x.fillStyle='rgba(8,14,26,.45)';x.fillRect(0,by,W,H-by);
-  const dome=(cx,rad)=>{x.beginPath();x.arc(cx,by,rad,Math.PI,0);x.fill()};
-  dome(300,86);dome(540,116);dome(780,78);
-  const mn=(cx,h,w)=>{x.fillRect(cx-w/2,by-h,w,h);x.beginPath();x.moveTo(cx-w/2,by-h);x.lineTo(cx,by-h-44);x.lineTo(cx+w/2,by-h);x.closePath();x.fill()};
-  mn(146,206,24);mn(934,206,24);
- }
- if(st==='ornament'){
-  x.strokeStyle=p.frame;x.lineWidth=3;x.strokeRect(34,34,W-68,H-68);
-  x.globalAlpha=.65;x.lineWidth=1.2;x.strokeRect(52,52,W-104,H-104);x.globalAlpha=1;
-  const dmn=(cx,cy)=>{x.save();x.translate(cx,cy);x.rotate(Math.PI/4);x.fillStyle=p.frame;x.fillRect(-8,-8,16,16);x.restore()};
-  dmn(90,90);dmn(W-90,90);dmn(90,H-90);dmn(W-90,H-90);
- } else {
-  x.strokeStyle=p.frame;x.lineWidth=p.fw;x.strokeRect(p.inset,p.inset,W-p.inset*2,H-p.inset*2);
- }
- x.textAlign='center';
- x.fillStyle=p.bis;x.font='44px "Noto Naskh Arabic","Amiri",serif';x.fillText('بسم الله الرحمن الرحيم',W/2,152);
- x.fillStyle=p.txt;x.font=F();const y0=(H-lines.length*fs*1.9)/2+fs*.6;lines.forEach((l,i)=>x.fillText(l,W/2,y0+i*fs*1.9));
- x.fillStyle=p.sur;x.font='36px "Noto Naskh Arabic","Amiri",serif';x.fillText('﴿ '+sur(s).name+' : '+ar(n)+' ﴾',W/2,H-115);
- x.fillStyle=p.cred;x.font='28px system-ui,sans-serif';x.fillText('iqraasma3.github.io',W/2,H-68);
-}
-function imgBlob(c){return new Promise(r=>c.toBlob(r,'image/png'))}
-function ayahImage(s,n,text,st){const c=document.createElement('canvas');paintAyah(c,s,n,text,st||imgSt);return imgBlob(c)}
-function openImg(s,n){
- const a=rd&&rd.ayahs&&rd.ayahs.find(y=>y.n===n);if(!a)return;
- let d=$('imgdlg');
- if(!d){d=document.createElement('div');d.id='imgdlg';d.className='qr-imgdlg';d.hidden=true;document.body.appendChild(d)}
- d.innerHTML='<div class="qr-imgdlg-b"><div class="qr-row-h"><h2 class="qr-h2">صورة الآية</h2><button type="button" class="qr-chip" id="imgx">إغلاق ✕</button></div>'
-  +'<div class="qr-imgwrap"><canvas id="imgcv"></canvas></div>'
-  +'<div class="qr-imgchips">'+IMGST.map(y=>'<button type="button" class="qr-chip qr-imgch'+(y[0]===imgSt?' is-on':'')+'" data-st="'+y[0]+'">'+y[1]+'</button>').join('')+'</div>'
-  +'<p class="qr-note" id="imgmsg">اختار الأسلوب، بعدين حمّل الصورة أو شاركها.</p>'
-  +'<div class="qr-actions"><button type="button" class="qr-chip qr-go" id="imgdl">تحميل الصورة</button><button type="button" class="qr-chip" id="imgsh">مشاركة</button><button type="button" class="qr-chip" id="imgcl">إغلاق</button></div></div>';
- d.hidden=false;
- const cv=$('imgcv');paintAyah(cv,s,n,a.t,imgSt);
- const close=()=>{d.hidden=true};
- $('imgx').onclick=close;$('imgcl').onclick=close;
- d.querySelectorAll('[data-st]').forEach(b=>{b.onclick=()=>{imgSt=b.dataset.st;try{localStorage.setItem('quran-imgst.v1',imgSt)}catch(e){}
-  d.querySelectorAll('[data-st]').forEach(o=>o.classList.toggle('is-on',o.dataset.st===imgSt));
-  paintAyah(cv,s,n,a.t,imgSt);$('imgmsg').textContent='الأسلوب: '+IMGSTN(imgSt)+'. حمّل الصورة أو شاركها.'}});
- $('imgdl').onclick=async()=>{const blob=await imgBlob(cv);const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='ayah-'+s+'-'+n+'.png';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);$('imgmsg').textContent='تم تنزيل الصورة ✓'};
- $('imgsh').onclick=async()=>{
-  const blob=await imgBlob(cv),file=new File([blob],'ayah-'+s+'-'+n+'.png',{type:'image/png'}),link=location.origin+location.pathname+'#ayah='+s+':'+n,text='﴿'+a.t+'﴾\n'+sur(s).name+' - آية '+ar(n)+'\n'+link;
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}
-   if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
-  $('imgdl').click()};
-}
-
+function ayahImage(s,n,text){const W=1080,c=document.createElement('canvas');c.width=W;const x=c.getContext('2d');x.direction='rtl';
+let fs=60,lines;const F=()=>fs+'px "Noto Naskh Arabic","Amiri",serif';
+for(;;){x.font=F();lines=wrapAr(x,text,W-200);if(lines.length*fs*1.9<=W-420||fs<=30)break;fs-=4}
+const H=Math.max(W,Math.round(lines.length*fs*1.9+420));c.height=H;x.direction='rtl';
+const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1c4a3f');g.addColorStop(1,'#0e2b25');x.fillStyle=g;x.fillRect(0,0,W,H);
+x.strokeStyle='#d9b35a';x.lineWidth=4;x.strokeRect(40,40,W-80,H-80);
+x.textAlign='center';x.fillStyle='#d9b35a';x.font='44px "Noto Naskh Arabic",serif';x.fillText('بسم الله الرحمن الرحيم',W/2,140);
+x.fillStyle='#fff';x.font=F();const y0=(H-lines.length*fs*1.9)/2+fs*0.6;lines.forEach((l,i)=>x.fillText(l,W/2,y0+i*fs*1.9));
+x.fillStyle='#d9b35a';x.font='36px "Noto Naskh Arabic",serif';x.fillText('﴿ '+sur(s).name+' : '+ar(n)+' ﴾',W/2,H-110);x.fillStyle='#9fb8af';x.font='28px system-ui';x.fillText('iqraasma3.github.io',W/2,H-65);
+return new Promise(r=>c.toBlob(r,'image/png'))}
 async function shareAyah(s,n){const a=rd&&rd.ayahs&&rd.ayahs.find(x=>x.n===n);if(!a)return;const link=location.origin+location.pathname+'#ayah='+s+':'+n,text='﴿'+a.t+'﴾\n'+sur(s).name+' - آية '+ar(n)+'\n'+link;
 try{const blob=await ayahImage(s,n,a.t),file=new File([blob],'ayah-'+s+'-'+n+'.png',{type:'image/png'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}
