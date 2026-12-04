@@ -5,7 +5,7 @@ const url=(r,s)=>r.server+pad(s)+'.mp3';
 const fmt=t=>{if(!isFinite(t))return'٠٠:٠٠';const m=Math.floor(t/60),s=Math.floor(t%60);return ar(String(m).padStart(2,'0'))+':'+ar(String(s).padStart(2,'0'))};
 const norm=s=>s.replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'').trim();
 const init=n=>n.replace(/^(الشيخ|عبد)\s*/,'').trim().charAt(0);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let repN=+store.get('quran-repeat.v1',0)||0,repLeft=0;let rq='',rlimit=24,favs=store.get('quran-favs.v1',[]),resume=store.get('quran-resume.v1',null),reciterId=(resume&&resume.reciter)||'alafasy',onlyFav=false,cur=null,lastSave=0,pendingSeek=0;
 const audio=$('audio');
@@ -125,7 +125,7 @@ el.innerHTML=`<div class="qr-row-h"><h2 class="qr-h2">قراءة سورة ${esc(
 el.scrollIntoView({behavior:'smooth',block:'start'});
 getJ(API+'surah/'+s+'/quran-uthmani').then(d=>{if(!rd||rd.s!==s)return;rd.ayahs=d.data.ayahs.map(a=>({n:a.numberInSurah,t:stripB(a.text,s,a.numberInSurah)}));$('rbsm').hidden=(s===1||s===9);$('rbody').innerHTML=rd.ayahs.map(ayHtml).join('');$('qzto').value=rd.ayahs.length;$('qzfrom').value=1;$('qzfrom').max=$('qzto').max=rd.ayahs.length;if(focus){const a=document.getElementById('ay-'+focus);if(a){a.scrollIntoView({block:'center'});a.classList.add('is-hit')}}mark();offPaint();loadAsbab(s)}).catch(()=>{if(!rd||rd.s!==s)return;$('rbody').innerHTML='';const e=$('rerr');e.textContent='تعذّر تحميل نص السورة. تأكد من الاتصال وجرّب تاني.';e.hidden=false})}
 
-const ASB='https://cdn.jsdelivr.net/gh/mostafaahmed97/asbab-al-nuzul-dataset@main/data/structured/json/';
+const ASB='https://cdn.jsdelivr.net/gh/mostafaahmed97/asbab-al-nuzul-dataset@8657704d68fcd9043c8fbf1b7206962e925fd15b/data/structured/json/';
 const ac={};
 function getAsb(s){if(!ac[s])ac[s]=fetch(ASB+String(s).padStart(3,'0')+'.json').then(r=>r.ok?r.json():[]).catch(e=>{delete ac[s];throw e});return ac[s]}
 function asbFor(list,n){return list.filter(x=>x.ayahs.includes(n))}
@@ -520,7 +520,7 @@ document.addEventListener('click',function(e){var card=e.target.closest&&e.targe
 var was=card.classList.contains('is-sel');document.querySelectorAll('.qr-ay.is-sel').forEach(function(c){c.classList.remove('is-sel')});if(!was)card.classList.add('is-sel')},true);
 })();
 (function(){
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
 /* ===== المزيد: مركز الأقسام (المزيد ← مجموعة ← قسم) ===== */
 const MI={
  sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/>',
@@ -571,7 +571,7 @@ function hView(item){const h=item||hDay();if(!h)return '<div class="qr-soonbox">
  '<div class="qr-hd-src">المصدر: '+h.r+'<br><a href="'+h.u+'" target="_blank" rel="noopener">الموسوعة الحديثية — hadeethenc.com ↗</a></div></div>'+
  (item?'':'<p class="qr-hd-day">بيتغير كل يوم، ومش بيتكرر قبل ما الدورة تخلص.</p>')}
 let mhQuery='',mhCat='',mhLimit=20;
-function mhEsc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function mhEsc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function mhNorm(t){return String(t).replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي')}
 function mhRows(){
  const all=window.MORE_DATA?.hadith?.items||[];
