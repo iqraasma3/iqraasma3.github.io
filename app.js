@@ -747,3 +747,5 @@ function renderMore(){const b=document.getElementById('morebody'),lk=document.ge
  if(document.body.dataset.tab==='more')renderMore();
 })();
 })();
+
+try{if(window.__splashDone)window.__splashDone()}catch(e){}
