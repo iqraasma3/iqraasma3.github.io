@@ -1,8 +1,8 @@
 /* المزيد: إذاعة القرآن الكريم من القاهرة + أخطاء تلاوة القرآن + حصن المسلم
    External file (CSP: script-src 'self'). Data for حصن المسلم lives in hisn-data.js (window.HISN). */
 (function () {
-  var RADIO = 'https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eDj2EPG1TJSZ96I3501GHL8PEQn19iEPIDOufl8yq2RY/a_8zddwpw4qxwk.m3u8';
-  var RADIO_ALT = 'https://stream.radiojar.com/8s5u5tpdtwzuv';
+  var RADIO = 'https://stream.radiojar.com/8s5u5tpdtwzuv';
+  var RADIO_ALT = '';
   var MIST = 'https://www.mp3quran.net/ar/recitation-mistakes';
   var STATION = 'إذاعة القرآن الكريم من القاهرة';
 
@@ -119,7 +119,7 @@
     ra.addEventListener('playing', function () { rState = 'playing'; paintRadio(); });
     ra.addEventListener('waiting', function () { if (rState === 'playing') { rState = 'loading'; paintRadio(); } });
     ra.addEventListener('error', function () {
-      if (!rTriedAlt) { rTriedAlt = true; ra.src = RADIO_ALT; ra.load(); var p = ra.play(); if (p && p.catch) p.catch(function () { rState = 'error'; paintRadio(); }); return; }
+      if (RADIO_ALT && !rTriedAlt) { rTriedAlt = true; ra.src = RADIO_ALT; ra.load(); var p = ra.play(); if (p && p.catch) p.catch(function () { rState = 'error'; paintRadio(); }); return; }
       rState = 'error'; paintRadio();
     });
     return ra;
@@ -164,7 +164,7 @@
       '<div class="qr-rd-sub">بث مباشر على مدار الساعة</div>' +
       '<button type="button" class="qr-rd-play" data-rdplay aria-label="تشغيل البث">' + IC.play + '</button>' +
       '<div class="qr-rd-time"></div>' +
-      '<div class="qr-rd-src">المصدر: <a href="https://misrquran.gov.eg/" target="_blank" rel="noopener">إذاعة القرآن الكريم — misrquran.gov.eg</a></div></div>';
+      '<div class="qr-rd-src">المصدر: <a href="https://misrquran.gov.eg/" target="_blank" rel="noopener">إذاعة القرآن الكريم من القاهرة — misrquran.gov.eg</a> · البث عبر radiojar</div></div>';
   }
 
   /* ---------- hisn al-muslim ---------- */
