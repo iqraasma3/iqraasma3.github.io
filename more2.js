@@ -293,6 +293,20 @@ function mistCss() {
   }
 
   /* ---------- mount rows in المزيد ---------- */
+  function closeLine() {
+    if (document.getElementById('m2close')) return;
+    var f = document.querySelector('.qr-foot');
+    if (!f || !f.parentNode) return;
+    if (!document.getElementById('m2close-css')) {
+      var st = document.createElement('style'); st.id = 'm2close-css';
+      st.textContent = '.qr-m2-close{text-align:center;font-size:13px;font-weight:600;line-height:1.9;margin:18px 0 26px;color:color-mix(in srgb,var(--ink,#141a24) 62%,transparent);letter-spacing:0}';
+      document.head.appendChild(st);
+    }
+    var p = document.createElement('p');
+    p.id = 'm2close'; p.className = 'qr-m2-close';
+    p.textContent = 'الموقع صدقة جارية للمسلمين أجمعين.';
+    f.parentNode.insertBefore(p, f.nextSibling);
+  }
   function mount() {
     var ms = document.getElementById('moresec');
     if (!ms) return;
@@ -306,6 +320,7 @@ function mistCss() {
     }
     var lk = document.getElementById('morelook');
     w.hidden = !!(lk && lk.hidden);
+    closeLine();
   }
 
   document.addEventListener('click', function (e) {
