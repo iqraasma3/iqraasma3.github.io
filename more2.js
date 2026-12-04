@@ -605,6 +605,23 @@ function mistCss() {
     try { localStorage.setItem('qr-ofrep.v1', oRep ? '1' : '0'); } catch (e1) {}
     paintRep();
   }
+  function offAskDel(u) {
+    offItems().then(function (items) {
+      var it = null;
+      for (var i = 0; i < items.length; i++) { if (items[i].url === u) { it = items[i]; break; } }
+      var nm = it ? it.su : '';
+      var sz = it && it.size ? ' (' + mbTxt(it.size) + ')' : '';
+      dlShow('تمسح تحميل سورة ' + nm + sz + '؟', null, '<button type="button" class="pri" data-offdelgo="' + u + '">امسح</button><button type="button" data-dlx="1">إلغاء</button>');
+    }).catch(function () {});
+  }
+  function offAskClear() {
+    offItems().then(function (items) {
+      if (!items.length) { dlShow('مفيش تحميلات تتمسح.', null, '<button type="button" data-dlx="1">تمام</button>'); return; }
+      var total = 0;
+      for (var i = 0; i < items.length; i++) total += items[i].size;
+      dlShow('تمسح كل التحميلات؟ ' + ar(items.length) + ' سورة' + (total ? ' · ' + mbTxt(total) : '') + '. مش هتقدر تسمعهم بدون نت بعد كده.', null, '<button type="button" class="pri" data-offclearok="1">امسح الكل</button><button type="button" data-dlx="1">إلغاء</button>');
+    }).catch(function () {});
+  }
   function offMeta(u) {
     var mm = u.match(/\/(\d{3})\.mp3$/);
     var sid = mm ? +mm[1] : 0;
