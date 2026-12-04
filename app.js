@@ -68,14 +68,16 @@ dling=false;dlFill(s,0)}
 /* ===== التحكم من الإشعارات وشاشة القفل ===== */
 const MS='mediaSession'in navigator;
 function actAudio(){return(ap&&!ay.paused)||(ap&&!audio.src)?ay:audio}
-function mediaMeta(){if(!MS||!cur)return;try{const r=rec(cur.reciter),s=sur(cur.surah);navigator.mediaSession.metadata=new MediaMetadata({title:'سورة '+s.name,artist:r.name,album:'اسمع القرآن'})}catch(e){}}
-function mediaAyah(s,n){if(!MS)return;try{navigator.mediaSession.metadata=new MediaMetadata({title:'سورة '+sur(s).name+' - آية '+ar(n),artist:'اسمع القرآن',album:'القرآن الكريم'})}catch(e){}}
+const MSART=[{src:'1-soft-192.png',sizes:'192x192',type:'image/png'},{src:'2-soft-512.png',sizes:'512x512',type:'image/png'}];
+function mediaMeta(){if(!MS||!cur)return;try{const r=rec(cur.reciter),s=sur(cur.surah);navigator.mediaSession.metadata=new MediaMetadata({title:'سورة '+s.name,artist:r.name,album:'اسمع القرآن',artwork:MSART})}catch(e){}}
+function mediaAyah(s,n){if(!MS)return;try{navigator.mediaSession.metadata=new MediaMetadata({title:'سورة '+sur(s).name+' - آية '+ar(n),artist:'اسمع القرآن',album:'القرآن الكريم',artwork:MSART})}catch(e){}}
 if(MS){const H=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
 H('play',()=>{actAudio().play().catch(()=>{})});H('pause',()=>{actAudio().pause()});
 H('previoustrack',()=>{if(!ap)step(-1)});H('nexttrack',()=>{if(!ap)step(1)});
 H('seekbackward',d=>{const t=actAudio();t.currentTime=Math.max(0,t.currentTime-((d&&d.seekOffset)||15))});
 H('seekforward',d=>{const t=actAudio();t.currentTime=Math.min(t.duration||0,t.currentTime+((d&&d.seekOffset)||15))});
 H('seekto',d=>{if(d&&d.seekTime!=null)actAudio().currentTime=d.seekTime});
+H('stop',()=>{try{if(ap)stopAyah();else if(window.__qr)window.__qr.close()}catch(e){}try{navigator.mediaSession.playbackState='none'}catch(e){}});
 let lp=0;audio.addEventListener('timeupdate',()=>{const n=Date.now();if(n-lp<1000||!audio.duration)return;lp=n;try{navigator.mediaSession.setPositionState({duration:audio.duration,position:Math.min(audio.currentTime,audio.duration),playbackRate:audio.playbackRate||1})}catch(e){}});
 audio.addEventListener('play',()=>{navigator.mediaSession.playbackState='playing'});audio.addEventListener('pause',()=>{navigator.mediaSession.playbackState='paused'})}
 /* ===== قراءة + تفسير + بحث بالكلمة + صوت الآية + وضع المعلم ===== */
@@ -409,8 +411,8 @@ else if(a==='up'&&i>0){[L.items[i-1],L.items[i]]=[L.items[i],L.items[i-1]];if(pl
 else if(a==='down'&&i<L.items.length-1){[L.items[i+1],L.items[i]]=[L.items[i],L.items[i+1]];if(plRun&&plRun.id===L.id)plRun=null;saveL();renderPl()}
 else if(a==='rm'){L.items.splice(i,1);if(plRun&&plRun.id===L.id)plRun=null;saveL();renderPl()}
 else if(a==='addsur'){const s=+$('pls').value,r=$('plr').value;if(!rec(r).surahs.includes(s)){toast('القارئ ده مالوش السورة دي في المصدر.');return}const sc=$('pls').value;plAdd(L,{k:'s',r,s});if($('pls'))$('pls').value=sc}
-else if(a==='ren'){const n=(prompt('اسم القائمة',L.name)||'').trim();if(n){L.name=n;saveL();renderPl()}}
-else if(a==='del'){if(confirm('تحذف القائمة «'+L.name+'»؟')){lists=lists.filter(x=>x!==L);if(plRun&&plRun.id===L.id)plRun=null;if(plOpen===L.id)plOpen=null;saveL();renderPl()}}});
+else if(a==='ren'){qrPrompt('اسم القائمة',L.name,n=>{L.name=n;saveL();renderPl()})}
+else if(a==='del'){qrAsk('تحذف القائمة «'+L.name+'»؟','امسح',()=>{lists=lists.filter(x=>x!==L);if(plRun&&plRun.id===L.id)plRun=null;if(plOpen===L.id)plOpen=null;saveL();renderPl()})}});
 function openPlPick(it){plPend=it;let p=$('plpick');if(!p){p=document.createElement('div');p.id='plpick';p.className='qr-sheet';document.body.appendChild(p);
 p.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b){if(e.target===p)p.hidden=true;return}const k=b.dataset.pk;if(k==='__x'){p.hidden=true;return}
 let L;if(k==='__new'){const n=$('pknew').value.trim();if(!n){toast('اكتب اسم القائمة الجديدة.');return}L={id:uid(),name:n,items:[]};lists.push(L)}else L=lists.find(x=>x.id===k);
@@ -421,6 +423,14 @@ if(t.id==='autob'){autoRec=!autoRec;store.set('quran-autorec.v1',autoRec);t.setA
 else if(t.id==='pladd'&&cur)openPlPick({k:'s',r:cur.reciter,s:cur.surah})});
 $('pbody').addEventListener('change',e=>{if(e.target.id==='autosrc'){autoSrc=e.target.value;store.set('quran-autosrc.v1',autoSrc)}});
 $('reader').addEventListener('click',e=>{const t=e.target.closest('[data-pla]');if(t&&rd)openPlPick({k:'a',s:rd.s,n:+t.dataset.pla,f:aFolder()})});
+
+/* ---- حوارات داخلية بدل confirm/prompt الأصلية (بتتجاهل في وضع التطبيق) ---- */
+function qrSheet(id,label,html){let p=$(id);if(!p){p=document.createElement('div');p.id=id;p.className='qr-sheet';document.body.appendChild(p)}p.innerHTML='<div class="qr-sheet-i" role="dialog" aria-label="'+esc(label)+'">'+html+'</div>';p.hidden=false;return p}
+function qrAsk(msg,okLabel,onOk){const p=qrSheet('qrask','تأكيد','<div class="qr-tf-h">تأكيد</div><p class="qr-note">'+esc(msg)+'</p><div class="qr-actions"><button type="button" class="qr-chip qr-go" id="qraskok">'+esc(okLabel)+'</button><button type="button" class="qr-chip" id="qraskx">إلغاء</button></div>');
+$('qraskok').onclick=()=>{p.hidden=true;onOk()};$('qraskx').onclick=()=>{p.hidden=true}}
+function qrPrompt(title,initial,onOk){const p=qrSheet('qrprompt',title,'<div class="qr-tf-h">'+esc(title)+'</div><input class="qr-search" id="qrpin" value="'+esc(initial)+'" aria-label="'+esc(title)+'"><div class="qr-actions"><button type="button" class="qr-chip qr-go" id="qrpinok">حفظ</button><button type="button" class="qr-chip" id="qrpinx">إلغاء</button></div>');
+const _qi=$('qrpin');try{_qi.focus();_qi.select()}catch(e){}
+$('qrpinok').onclick=()=>{const n=(_qi.value||'').trim();if(!n)return;p.hidden=true;onOk(n)};$('qrpinx').onclick=()=>{p.hidden=true}}
 /* ---- خطة الختمة ---- */
 let kh=store.get('quran-khatma.v1',null);
 const dayStr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -441,7 +451,7 @@ $('wird').addEventListener('click',e=>{const b=e.target.closest('[data-kh]');if(
 if(a==='open'){let n=0;while(kh.done.includes(n))n++;const w=khWird(n);openReader(w.x.s,w.x.n)}
 else if(a==='done'){let n=0;while(kh.done.includes(n))n++;kh.done.push(n);khSave();renderKh();if(n+1>=kh.days)toast('ما شاء الله، خلّصت الختمة!')}
 else if(a==='undo'){kh.done.pop();khSave();renderKh()}
-else if(a==='reset'){if(confirm('تلغي الخطة الحالية وتمسح التقدم؟')){kh=null;store.set('quran-khatma.v1',null);renderKh()}}
+else if(a==='reset'){qrAsk('تلغي الخطة الحالية وتمسح التقدم؟','إلغاء الخطة',()=>{kh=null;store.set('quran-khatma.v1',null);renderKh()})}
 else if(a==='dua'){dkMode='d';renderDk();$('dkbox').scrollIntoView({behavior:'smooth'})}return}
 if(e.target.id==='khgo'){let d=+$('khd').value;if(!d)d=+$('khc').value;d=Math.max(1,Math.min(365,Math.floor(d)||30));kh={days:d,start:dayStr(new Date()),done:[]};khSave();renderKh()}});
 $('wird').addEventListener('change',e=>{if(e.target.id==='khd')$('khcw').hidden=e.target.value!=='0'});
