@@ -38,7 +38,7 @@ function renderGrid(){const r=rec(reciterId),q=norm($('search').value);const lis
 $('surahTitle').textContent='سور '+r.name;$('count').textContent=ar(list.length)+' سورة';$('note').hidden=r.surahs.length>=114;$('note').textContent='المتاح لـ'+r.name+' '+ar(r.surahs.length)+' سورة بس في المصدر.';$('none').hidden=list.length>0;
 $('grid').innerHTML=list.map(s=>{const on=cur&&cur.reciter===r.id&&cur.surah===s.id;return`<div class="qr-card${on?' is-on':''}" style="--qr-h:${(s.id*37)%360}"><button type="button" class="qr-card-main" data-s="${s.id}" aria-label="تشغيل سورة ${esc(s.name)}"><span class="qr-num">${ar(s.id)}</span><span class="qr-card-name">${esc(s.name)}</span><span class="qr-card-meta">${s.makki?'مكية':'مدنية'}</span><span class="qr-card-play">${on&&!audio.paused?'❚❚':'▶'}</span></button><button type="button" class="qr-card-read" data-rd="${s.id}" aria-label="قراءة وتفسير سورة ${esc(s.name)}">قراءة</button><a class="qr-card-dl" href="${url(r,s.id)}" data-dl="${s.id}" target="_blank" rel="noopener" download aria-label="تحميل سورة ${esc(s.name)} MP3">↓</a></div>`}).join('')}
 function renderAll(){renderReciters();renderGrid();renderResume()}
-$('reciters').addEventListener('click',e=>{const m=e.target.closest('[data-r]'),f=e.target.closest('[data-f]');if(m){reciterId=m.dataset.r;renderReciters();renderGrid()}else if(f){const id=f.dataset.f;favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];store.set('quran-favs.v1',favs);renderReciters()}});
+$('reciters').addEventListener('click',e=>{const m=e.target.closest('[data-r]'),f=e.target.closest('[data-f]');if(m){reciterId=m.dataset.r;renderReciters();renderGrid()}else if(f){const id=f.dataset.f;favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];store.set('quran-favs.v1',favs);renderReciters();const _h=$('reciters').querySelector('[data-f="'+id+'"]');if(_h)_h.classList.add('qr-pulse');buzz(10)}});
 $('grid').addEventListener('click',e=>{const d=e.target.closest('[data-dl]');if(d){e.preventDefault();e.stopPropagation();downloadSurah(reciterId,+d.dataset.dl);return}const b=e.target.closest('[data-s]');if(!b)return;const s=+b.dataset.s;if(cur&&cur.reciter===reciterId&&cur.surah===s)toggle();else play(reciterId,s)});
 $('rsearch').oninput=e=>{rq=e.target.value;rlimit=24;renderReciters()};$('more').onclick=()=>{rlimit+=48;renderReciters()};
 function applyTheme(t){document.documentElement.dataset.theme=t;const b=$('theme');b.textContent=t==='dark'?'☀':'☾';b.setAttribute('aria-label',t==='dark'?'الوضع النهاري':'الوضع الليلي');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0c1016':'#1c2c44'}
@@ -52,10 +52,10 @@ const safeName=s=>s.replace(/[\\/:*?"<>|]/g,'').trim();
 let dling=false;
 async function downloadSurah(rid,s){if(dling){toast('فيه تحميل شغال دلوقتي، استنى لحد ما يخلص.');return}const r=rec(rid),su=sur(s),u=url(r,s),name=safeName('سورة '+su.name+' - '+r.name)+'.mp3';dling=true;toast('بدأ تحميل سورة '+su.name+'…',true);
 try{const res=await fetch(u);if(!res.ok)throw new Error(res.status);const total=+res.headers.get('content-length')||0;let blob;
-if(res.body&&res.body.getReader){const rd2=res.body.getReader(),parts=[];let got=0;for(;;){const x=await rd2.read();if(x.done)break;parts.push(x.value);got+=x.value.length;if(total)toast('جاري التحميل '+ar(Math.round(got/total*100))+'٪ · سورة '+su.name,true)}blob=new Blob(parts,{type:'audio/mpeg'})}else blob=await res.blob();
+if(res.body&&res.body.getReader){const rd2=res.body.getReader(),parts=[];let got=0;for(;;){const x=await rd2.read();if(x.done)break;parts.push(x.value);got+=x.value.length;if(total){toast('جاري التحميل '+ar(Math.round(got/total*100))+'٪ · سورة '+su.name,true);dlFill(s,got/total)}}blob=new Blob(parts,{type:'audio/mpeg'})}else blob=await res.blob();
 const o=URL.createObjectURL(blob),l=document.createElement('a');l.href=o;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(o),60000);toast('تم تحميل سورة '+su.name+' ✓ (شوفه في التحميلات)')}
 catch(e){toast('تعذّر التحميل المباشر، هفتح الملف في صفحة جديدة وتقدر تحفظه من هناك.');window.open(u,'_blank','noopener')}
-dling=false}
+dling=false;dlFill(s,0)}
 /* ===== التحكم من الإشعارات وشاشة القفل ===== */
 const MS='mediaSession'in navigator;
 function actAudio(){return(ap&&!ay.paused)||(ap&&!audio.src)?ay:audio}
@@ -774,6 +774,9 @@ function fsBar(){
  el.textContent=css;
 })();
 
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms||8)}catch(e){}}
+function dlFill(s,p){const b=document.querySelector('.qr-card-dl[data-dl="'+s+'"]');if(b){b.style.setProperty('--p',p||0);b.classList.toggle('is-dling',(p||0)>0&&p<1)}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],.qr-chip,.qr-btn,.qr-card-main,.qr-rec-main,.qr-mcard,.qr-heart,.qr-mini,.qr-mres');if(t)buzz(8)},true);
 function loadMoreData(){mLoad('MORE_DATA','more.js?v=29');mLoad('MORE40','more40.js?v=29')}
 setTimeout(function(){if(!window.MORE_DATA)loadMoreData()},4000);
 function moreBody(){
