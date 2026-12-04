@@ -429,5 +429,10 @@ html[data-theme=dark] .qr-hd-t{text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .qr-card-read,.qr-btn,.qr-ico,.qr-dlb,.qr-pl-b button,#tabs button{transition:transform .14s ease}
 .qr-card:active,.qr-rec:active,.qr-mcard:active,.qr-resume:active,.qr-chip:active{transform:scale(.972)}
 #tabs button:active{transform:scale(.9)}
+/* ---------- نبض القلب وملء التحميل ---------- */
+@keyframes qrPop{0%{transform:scale(1)}38%{transform:scale(1.4)}100%{transform:scale(1)}}
+.qr-heart.qr-pulse{animation:qrPop .5s cubic-bezier(.2,.8,.3,1)}
+.qr-card-dl{background-image:linear-gradient(to top,color-mix(in srgb,var(--acc) 34%,transparent),color-mix(in srgb,var(--acc) 34%,transparent));background-size:100% calc(var(--p,0)*100%);background-position:bottom;background-repeat:no-repeat;transition:background-size .25s linear}
+
 
 
