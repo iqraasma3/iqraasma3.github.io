@@ -454,7 +454,7 @@ let moreView={v:'hub'};
 const mIcon=id=>'<span class="qr-mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(MI[id]||MI.book)+'</svg></span>';
 const mBack=()=>'<button type="button" class="qr-ico" id="mback" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+MI.back+'</svg></button>';
 function mRow(o,attr,lead){return '<button type="button" class="qr-mcard'+(lead?' is-lead':'')+'" '+attr+'="'+o.id+'">'+mIcon(o.ic)+
- '<span class="qr-mt"><b>'+o.t+'</b><span>'+o.d+'</span></span>'+(MORE_READY[o.id]?'':'<span class="qr-soon">قريبًا</span>')+'</button>'}
+ '<span class="qr-mt"><b>'+o.t+'</b><span>'+o.d+'</span></span>'+((MORE_READY[o.id]||o.items)?'':'<span class="qr-soon">قريبًا</span>')+'</button>'}
 function hDay(){const arr=(window.MORE_DATA&&MORE_DATA.hadith&&MORE_DATA.hadith.items)||[];if(!arr.length)return null;
  const d=new Date();const day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
  return arr[((day%arr.length)+arr.length)%arr.length]}
@@ -462,7 +462,7 @@ function hView(){const h=hDay();if(!h)return '<div class="qr-soonbox"><b>حدي�
  return '<div class="qr-hd"><div class="qr-hd-t">'+h.t+'</div>'+
  '<div class="qr-hd-row"><span class="qr-grade">'+h.g+'</span>'+(h.a?'<span class="qr-count">'+h.a+'</span>':'')+'</div>'+
  '<div class="qr-hd-e"><div class="qr-tf-h">الشرح</div>'+h.e+'</div>'+
- '<div class="qr-hd-src">المصدر: '+h.r+'<br><a href="https://hadeethenc.com" target="_blank" rel="noopener">الموسوعة الحديثية — hadeethenc.com ↗</a></div></div>'+
+ '<div class="qr-hd-src">المصدر: '+h.r+'<br><a href="'+h.u+'" target="_blank" rel="noopener">الموسوعة الحديثية — hadeethenc.com ↗</a></div></div>'+
  '<p class="qr-hd-day">بيتغير كل يوم، ومش بيتكرر قبل ما الدورة تخلص.</p>'}
 function moreBody(){
  if(moreView.v==='hub'){
