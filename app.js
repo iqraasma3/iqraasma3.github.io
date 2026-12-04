@@ -780,8 +780,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],.qr-c
 /* ===== مشغّل مصغّر ===== */
 (function(){
  const au=document.getElementById('audio');if(!au)return;
- const bar=document.createElement('div');bar.id='qmini';bar.className='qr-mini';
- bar.innerHTML='<span class="qr-mini-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="qr-mini-main" id="qmmain"><span class="qr-mini-t" id="qmt"></span><span class="qr-mini-s" id="qms"></span></button><button type="button" class="qr-mini-pp" id="qmpp" aria-label="تشغيل أو إيقاف">▶</button><i class="qr-mini-bar"><b id="qmb"></b></i>';
+ const bar=document.createElement('div');bar.id='qmini';bar.className='qr-mp';
+ bar.innerHTML='<span class="qr-mp-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="qr-mp-main" id="qmmain"><span class="qr-mp-t" id="qmt"></span><span class="qr-mp-s" id="qms"></span></button><button type="button" class="qr-mp-pp" id="qmpp" aria-label="تشغيل أو إيقاف">▶</button><i class="qr-mp-bar"><b id="qmb"></b></i>';
  document.body.appendChild(bar);
  const q=function(id){return document.getElementById(id)};
  function names(){const b=document.getElementById('pbody');if(!b)return['',''];const n=b.querySelector('.qr-now-name'),r=b.querySelector('.qr-now-rec');return[n?n.textContent.trim():'',r?r.textContent.trim():'']}
