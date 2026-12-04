@@ -33,7 +33,7 @@ function run(art,btn,useSR){var p=panel(art);delete p.dataset.pend;
  p.innerHTML='<h4>المقرئ الذكي · آية '+toAr(num)+'</h4><div class="mq-i" id="mqs">جاري تجهيز الميكروفون...</div><div id="mqr"></div><p class="qr-note">ملحوظة: التعرّف على الصوت تقريبي وممكن يغلط، خصوصاً مع التشكيل واللهجات. استخدمه كمساعد مش كحكم نهائي.</p>'+(SR?'<p class="qr-note"><button type="button" class="qr-chip" data-mqc="reopen">خصوصية الصوت وتغيير الاختيار</button></p>':'');
  var status=p.querySelector('#mqs'),out=p.querySelector('#mqr');
  if(!SR)status.outerHTML='<div class="mq-warn">التعرّف على الصوت مش متاح في المتصفح ده (بعض متصفحات الأندرويد المدمجة). تقدر تسجّل صوتك وتسمعه جنب القارئ.</div>';
- function fin(){btn.setAttribute('aria-pressed','false');btn.textContent='🎙 سمّع';if(cur===st)cur=null;
+ function fin(){btn.setAttribute('aria-pressed','false');btn.innerHTML=MICJS;if(cur===st)cur=null;
   var t=st.transcript.trim();
   var h='';
   if(useSR){if(t){var ok=align(aw,words(t)),g=ok.filter(Boolean).length,miss=aw.filter(function(_,i){return !ok[i]});
@@ -52,10 +52,11 @@ function run(art,btn,useSR){var p=panel(art);delete p.dataset.pend;
    try{r.start();var m=p.querySelector('#mqs');if(m)m.textContent='اتفضل اتلُ الآية... 🎙'}catch(e){done()}}
   else{var m2=p.querySelector('#mqs');if(m2)m2.textContent='بيسجّل... اضغط إيقاف لما تخلّص.'}}
  st.stream=null;
- if(MR){navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){if(cur!==st){s.getTracks().forEach(function(t){t.stop()});return}st.stream=s;startRec(s)}).catch(function(){var m=p.querySelector('#mqs');if(m)m.textContent='مش مسموح باستخدام الميكروفون. فعّل الإذن من إعدادات المتصفح.';btn.setAttribute('aria-pressed','false');btn.textContent='🎙 سمّع';cur=null})}
+ if(MR){navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){if(cur!==st){s.getTracks().forEach(function(t){t.stop()});return}st.stream=s;startRec(s)}).catch(function(){var m=p.querySelector('#mqs');if(m)m.textContent='مش مسموح باستخدام الميكروفون. فعّل الإذن من إعدادات المتصفح.';btn.setAttribute('aria-pressed','false');btn.innerHTML=MICJS;cur=null})}
  else if(useSR)startRec(null);
- else{var m3=p.querySelector('#mqs');if(m3)m3.textContent='التسجيل الصوتي مش متاح في المتصفح ده.';btn.setAttribute('aria-pressed','false');btn.textContent='🎙 سمّع';cur=null}}
-function resetBtns(){[].forEach.call(document.querySelectorAll('[data-mic]'),function(b){b.setAttribute('aria-pressed','false');b.textContent='🎙 سمّع'})}
+ else{var m3=p.querySelector('#mqs');if(m3)m3.textContent='التسجيل الصوتي مش متاح في المتصفح ده.';btn.setAttribute('aria-pressed','false');btn.innerHTML=MICJS;cur=null}}
+var MICJS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3.2" width="6" height="10.4" rx="3"/><path d="M5.4 11.4a6.6 6.6 0 0013.2 0"/><path d="M12 18v3"/></svg>';
+function resetBtns(){[].forEach.call(document.querySelectorAll('[data-mic]'),function(b){b.setAttribute('aria-pressed','false');b.innerHTML=MICJS})}
 document.addEventListener('click',function(e){var r=e.target.closest('[data-mqref]');if(r){var a=r.closest('.qr-ay'),b=a&&a.querySelector('[data-ap]');if(b)b.click();return}
  var c=e.target.closest('[data-mqc]');if(c){var ca=c.closest('.qr-ay');if(!ca)return;var cb=ca.querySelector('[data-mic]'),v=c.dataset.mqc,cp=panel(ca);
   if(v==='reopen'){if(cur&&cur.art===ca){stopAll();resetBtns()}setMode(null);notice(ca,cb)}
@@ -63,7 +64,7 @@ document.addEventListener('click',function(e){var r=e.target.closest('[data-mqre
   else{setMode(v==='go'?'sr':'rec');if(cb)run(ca,cb,SR&&v==='go')}
   return}
  var b2=e.target.closest('[data-mic]');if(!b2)return;e.preventDefault();var art=b2.closest('.qr-ay');if(art)begin(art,b2)});
-function inject(){[].forEach.call(document.querySelectorAll('.qr-ay .qr-ay-b'),function(bar){if(bar.querySelector('[data-mic]'))return;var b=document.createElement('button');b.type='button';b.className='qr-mini';b.dataset.mic='1';b.setAttribute('aria-pressed','false');b.textContent='🎙 سمّع';b.title='المقرئ الذكي: اتلُ الآية وشوف الكلمات الصح والناقصة';bar.appendChild(b)})}
+function inject(){[].forEach.call(document.querySelectorAll('.qr-ay .qr-ay-b'),function(bar){if(bar.querySelector('[data-mic]'))return;var b=document.createElement('button');b.type='button';b.className='qr-mini qr-ico';b.dataset.mic='1';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','سمّع');b.innerHTML=MICJS;b.title='سمّع: اتلُ الآية ويقيس حفظك';bar.appendChild(b)})}
 var rdr=document.getElementById('reader');if(rdr){new MutationObserver(inject).observe(rdr,{childList:true,subtree:true});inject()}
 window.qrAlign=align;window.qrNorm=norm;
 })();
