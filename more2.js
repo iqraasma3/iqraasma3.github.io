@@ -123,7 +123,14 @@ function mistCss() {
     '.qr-hs-badge{font-size:11.5px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--acc,#2f5fa8) 13%,transparent);color:var(--acc,#2f5fa8)}' +
     '.qr-hs-ref{font-size:11.5px;line-height:1.7;color:color-mix(in srgb,var(--ink,#141a24) 50%,transparent)}' +
     '.qr-hs-src{margin:16px 0 6px;font-size:11.5px;line-height:1.9;color:color-mix(in srgb,var(--ink,#141a24) 50%,transparent);border-top:1px solid color-mix(in srgb,var(--ink,#141a24) 10%,transparent);padding-top:12px}' +
-    '.qr-hs-src b{display:block;color:var(--ink,#141a24);font-size:12.5px;margin-bottom:4px}';
+    '.qr-hs-src b{display:block;color:var(--ink,#141a24);font-size:12.5px;margin-bottom:4px}' +
+    '.qr-rbar{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:61;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--surf,#fff) 90%,transparent);border:1px solid var(--g-brd,rgba(20,26,36,.09));box-shadow:0 12px 28px rgba(10,16,28,.24);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transform:translateY(140%);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.3,1),opacity .2s;color:var(--ink,#141a24)}' +
+    '.qr-rbar.is-on{transform:none;opacity:1;pointer-events:auto}' +
+    '.qr-rbar-ico{width:36px;height:36px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc,#2f5fa8) 14%,transparent);color:var(--acc,#2f5fa8)}' +
+    '.qr-rbar-t{flex:1 1 auto;min-width:0;font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}' +
+    '.qr-rbar-s{display:block;font-weight:400;font-size:11px;margin-top:2px;color:color-mix(in srgb,var(--ink,#141a24) 55%,transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.qr-rbar-stop{width:38px;height:38px;flex:0 0 auto;border-radius:50%;border:1px solid var(--g-brd,rgba(20,26,36,.09));background:color-mix(in srgb,var(--acc,#2f5fa8) 12%,transparent);color:var(--acc,#2f5fa8);display:grid;place-items:center;cursor:pointer}' +
+    '.qr-rbar-stop svg{width:15px;height:15px}';
 
   function css() {
     if (document.getElementById('m2-css')) return;
@@ -187,7 +194,6 @@ function mistCss() {
   function closeAll() {
     ['m2radio', 'm2hisn', 'm2mist', 'm2off'].forEach(function (id) { var el = document.getElementById(id); if (el) el.hidden = true; });
     document.body.style.overflow = '';
-    stopRadio();
     stopAyah();
   }
 
@@ -223,8 +229,37 @@ function mistCss() {
     rState = 'idle';
     if (rTimer) { clearInterval(rTimer); rTimer = 0; }
   }
+  function rbar() {
+    var el = document.getElementById('qrbar');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'qr-rbar'; el.id = 'qrbar';
+      el.setAttribute('role', 'status');
+      el.innerHTML = '<span class="qr-rbar-ico" aria-hidden="true">' + IC.radio + '</span>' +
+        '<span class="qr-rbar-t">الإذاعة<span class="qr-rbar-s">' + STATION + '</span></span>' +
+        '<button type="button" class="qr-rbar-stop" data-rbarstop aria-label="إيقاف الإذاعة">' + IC.stop + '</button>';
+      document.body.appendChild(el);
+      el.querySelector('[data-rbarstop]').addEventListener('click', function () {
+        stopRadio(); paintRadio(); paintRBar();
+        try { if (window.buzz) window.buzz(10); } catch (e) {}
+      });
+    }
+    return el;
+  }
+  function paintRBar() {
+    var el = rbar();
+    el.classList.toggle('is-on', rState === 'playing' || rState === 'loading');
+  }
+  (function () {
+    var main = document.getElementById('audio');
+    if (!main) return;
+    main.addEventListener('play', function () {
+      if (rState === 'playing' || rState === 'loading') { stopRadio(); paintRadio(); paintRBar(); }
+    });
+  })();
   function mmss(ms) { var t = Math.floor(ms / 1000), m = Math.floor(t / 60), s = t % 60; return ar((m < 10 ? '0' : '') + m) + ':' + ar((s < 10 ? '0' : '') + s); }
   function paintRadio() {
+    paintRBar();
     var b = document.getElementById('m2radio-body');
     if (!b) return;
     var on = rState === 'playing' || rState === 'loading';
