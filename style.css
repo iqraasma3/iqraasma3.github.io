@@ -287,3 +287,75 @@ body[data-tab=teach] #teachp[hidden]{display:block}
 }
 @media (min-width:1000px){ .qr-grid{grid-template-columns:repeat(5,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+
+/* ============================================================
+   GLASS — الشكل المختار: زجاج شفاف، الخلفية مموّهة، من غير برواز لامع
+   ============================================================ */
+:root{
+  --g-blur:16px; --g-sat:150%;
+  --g-bg:color-mix(in srgb,var(--surf) 38%,transparent);
+  --g-bg-sel:color-mix(in srgb,var(--surf) 64%,transparent);
+  --g-bg2:color-mix(in srgb,var(--surf2) 58%,transparent);
+  --g-brd:color-mix(in srgb,var(--ink) 7%,transparent);
+  --g-edge:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent);
+  --g-sh:0 10px 30px rgba(16,24,40,.13);
+}
+html[data-theme=dark]{
+  --g-blur:18px; --g-sat:165%;
+  --g-bg:color-mix(in srgb,var(--surf) 44%,transparent);
+  --g-bg-sel:color-mix(in srgb,var(--surf) 58%,transparent);
+  --g-bg2:color-mix(in srgb,var(--surf2) 52%,transparent);
+  --g-brd:color-mix(in srgb,var(--ink) 8%,transparent);
+  --g-edge:inset 0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent);
+  --g-sh:0 12px 34px rgba(0,0,0,.32);
+}
+/* الخلفية اللي الزجاج بيبلورها — بقع ضوء بلون الثيم */
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(64% 34% at 88% 4%,color-mix(in srgb,var(--acc) 52%,transparent),transparent 72%),
+    radial-gradient(56% 30% at 4% 22%,color-mix(in srgb,var(--acc) 40%,transparent),transparent 74%),
+    radial-gradient(60% 30% at 78% 42%,color-mix(in srgb,var(--acc) 34%,transparent),transparent 76%),
+    radial-gradient(58% 30% at 12% 64%,color-mix(in srgb,var(--acc) 30%,transparent),transparent 76%),
+    radial-gradient(74% 32% at 60% 96%,color-mix(in srgb,var(--acc) 36%,transparent),transparent 78%);
+  background-attachment:fixed;background-repeat:no-repeat;background-size:100% 100%;
+}
+html[data-theme=dark] body{
+  background-image:
+    radial-gradient(64% 34% at 88% 4%,color-mix(in srgb,var(--acc) 62%,transparent),transparent 72%),
+    radial-gradient(56% 30% at 4% 22%,color-mix(in srgb,var(--acc) 46%,transparent),transparent 74%),
+    radial-gradient(60% 30% at 78% 42%,color-mix(in srgb,var(--acc) 40%,transparent),transparent 76%),
+    radial-gradient(58% 30% at 12% 64%,color-mix(in srgb,var(--acc) 34%,transparent),transparent 76%),
+    radial-gradient(74% 32% at 60% 96%,color-mix(in srgb,var(--acc) 42%,transparent),transparent 78%);
+}
+/* كل الأسطح الزجاجية */
+.qr-sec,.qr-card,.qr-rec,.qr-hit,.qr-ay,.qr-teach,.qr-pl,.qr-resume,
+.qr-sheet-i,.qr-slp,.qr-supbox,.qr-tabs{
+  background:var(--g-bg);
+  -webkit-backdrop-filter:blur(var(--g-blur)) saturate(var(--g-sat));
+  backdrop-filter:blur(var(--g-blur)) saturate(var(--g-sat));
+  border-color:var(--g-brd);
+  box-shadow:var(--g-sh),var(--g-edge);
+}
+/* الكارت المختار: زجاج أتخن شوية + حد لون الثيم خفيف */
+.qr-ay.is-sel,html[data-theme=dark] .qr-ay.is-sel{
+  background:var(--g-bg-sel);
+  border-color:color-mix(in srgb,var(--acc) 32%,transparent);
+  box-shadow:var(--g-sh),var(--g-edge);
+}
+.qr-ay.is-hit{border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.qr-ay-b{border-top-color:color-mix(in srgb,var(--ink) 10%,transparent)}
+.qr-card.is-on{border-color:color-mix(in srgb,var(--acc) 34%,transparent);box-shadow:var(--g-sh),0 0 0 2px var(--accSoft)}
+.qr-rec.is-on{border-color:color-mix(in srgb,var(--acc) 34%,transparent)}
+/* الصناديق الداخلية (تفسير/إجابة) زجاج أفتح */
+.qr-ay-tf,.qr-ans{background:var(--g-bg2);border-color:var(--g-brd);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* الأزرار والحقول: نفس الزجاج من غير blur (أسرع) */
+.qr-ico,.qr-btn,.qr-chip,.qr-card-read,.qr-dlb,.qr-pl-b .qr-mini,.qr-ay-b [data-mic]{
+  background:color-mix(in srgb,var(--surf2) 66%,transparent);
+  border-color:var(--g-brd);
+}
+.qr-search,.qr-sel,.qr-num-in,.qr-col{background:color-mix(in srgb,var(--surf2) 78%,transparent);border-color:var(--g-brd)}
+/* النص يفضل حاد وغامق فوق الزجاج */
+html[data-theme=dark] .qr-ay-t,html[data-theme=dark] .qr-bsm,html[data-theme=dark] .qr-hit-t{text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.qr-ay-t{color:var(--ink)}

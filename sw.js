@@ -1,4 +1,4 @@
-const V='qr-v9',SHELL=['./','index.html','style.css','app.js','data.js','adhkar.js','extra.js','share.js','reciter.js','about.html','manifest.webmanifest'];
+const V='qr-v10',SHELL=['./','index.html','style.css','app.js','data.js','adhkar.js','extra.js','share.js','reciter.js','about.html','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||r.headers.has('range'))return;
