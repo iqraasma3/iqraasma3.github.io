@@ -449,7 +449,7 @@ const MORE_GROUPS=[
    {id:'fatawa',t:'موسوعة الفتاوى',d:'فتاوى مصنفة حسب الموضوع مع مصادرها',ic:'scale'}]}
 ];
 const MORE_TODAY={id:'today',t:'حديث اليوم',d:'حديث صحيح مع شرحه ومصدره',ic:'sun'};
-const MORE_READY={today:1};
+const MORE_READY={today:1,hadithenc:1,t40:1,sharh:1};
 let moreView={v:'hub'};
 const mIcon=id=>'<span class="qr-mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(MI[id]||MI.book)+'</svg></span>';
 const mBack=()=>'<button type="button" class="qr-ico" id="mback" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+MI.back+'</svg></button>';
@@ -458,12 +458,95 @@ function mRow(o,attr,lead){return '<button type="button" class="qr-mcard'+(lead?
 function hDay(){const arr=(window.MORE_DATA&&MORE_DATA.hadith&&MORE_DATA.hadith.items)||[];if(!arr.length)return null;
  const d=new Date();const day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
  return arr[((day%arr.length)+arr.length)%arr.length]}
-function hView(){const h=hDay();if(!h)return '<div class="qr-soonbox"><b>حديث اليوم</b><p>مفيش بيانات محمّلة.</p></div>';
+function hView(item){const h=item||hDay();if(!h)return '<div class="qr-soonbox"><b>حديث اليوم</b><p>مفيش بيانات محمّلة.</p></div>';
  return '<div class="qr-hd"><div class="qr-hd-t">'+h.t+'</div>'+
  '<div class="qr-hd-row"><span class="qr-grade">'+h.g+'</span>'+(h.a?'<span class="qr-count">'+h.a+'</span>':'')+'</div>'+
  '<div class="qr-hd-e"><div class="qr-tf-h">الشرح</div>'+h.e+'</div>'+
  '<div class="qr-hd-src">المصدر: '+h.r+'<br><a href="'+h.u+'" target="_blank" rel="noopener">الموسوعة الحديثية — hadeethenc.com ↗</a></div></div>'+
- '<p class="qr-hd-day">بيتغير كل يوم، ومش بيتكرر قبل ما الدورة تخلص.</p>'}
+ (item?'':'<p class="qr-hd-day">بيتغير كل يوم، ومش بيتكرر قبل ما الدورة تخلص.</p>')}
+let mhQuery='',mhCat='',mhLimit=20;
+function mhEsc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function mhNorm(t){return String(t).replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي')}
+function mhRows(){
+ const all=window.MORE_DATA?.hadith?.items||[];
+ const q=mhNorm(mhQuery.trim());
+ const rows=all.filter(h=>(!mhCat||h.c===mhCat)&&(!q||mhNorm(h.t+' '+h.e).includes(q)));
+ return '<p class="qr-note" role="status">'+rows.length+' حديث من أصل '+all.length+'</p><div class="qr-mgrid">'+rows.slice(0,mhLimit).map(h=>'<button type="button" class="qr-mcard qr-hlist" data-mh="'+h.id+'"><span class="qr-mt"><b>'+mhEsc(h.t.length>115?h.t.slice(0,115)+'…':h.t)+'</b><span>'+mhEsc(h.c)+' · '+mhEsc(h.g)+'</span></span></button>').join('')+'</div>'+(rows.length>mhLimit?'<button type="button" class="qr-chip" id="mhmore">عرض المزيد</button>':'')+(rows.length?'':'<p class="qr-empty">مفيش أحاديث مطابقة للبحث.</p>')}
+function mhList(){const all=window.MORE_DATA?.hadith?.items||[],cats=[...new Set(all.map(h=>h.c))];
+ return '<p class="qr-note">مجموعة أولية من ١٣٤ حديثًا صحيحًا من الموسوعة الحديثية، بالنص والشرح والتخريج. ليست كامل الموسوعة.</p><input class="qr-search" id="mhsearch" type="search" aria-label="ابحث في الأحاديث" placeholder="ابحث في نص الحديث أو الشرح" value="'+mhEsc(mhQuery)+'"><label class="qr-lab">التصنيف<select class="qr-sel" id="mhcat"><option value="">كل التصنيفات</option>'+cats.map(c=>'<option'+(mhCat===c?' selected':'')+'>'+mhEsc(c)+'</option>').join('')+'</select></label><div id="mhresults">'+mhRows()+'</div>'}
+
+/* ---- الأربعون النووية: عرض + حفظ واختبار ---- */
+let n40Mode='list',n40Idx=-1,n40Reveal=false;
+function n40(){return (window.MORE40&&MORE40.items)||[]}
+function n40Open(){if(n40Idx<0)n40Idx=Math.floor(Math.random()*n40().length);return n40()[n40Idx]}
+function n40List(){
+ const arr=n40();if(!arr.length)return '<div class="qr-soonbox"><b>الأربعون النووية</b><p>مفيش بيانات محمّلة.</p></div>';
+ if(n40Mode==='drill'){
+  const h=n40Open(),words=h.t.split(' '),cut=Math.min(14,Math.max(6,Math.round(words.length*0.34)));
+  const head=words.slice(0,cut).join(' '),rest=words.slice(cut).join(' ');
+  return '<p class="qr-note">اقرأ أول الحديث، وكمّل من حفظك، وبعدين اكشف التكملة.</p>'+
+   '<div class="qr-hd"><div class="qr-hd-row"><span class="qr-count">الحديث '+ar(h.n)+' من '+ar(arr.length)+'</span></div>'+
+   '<div class="qr-hd-t">'+esc(head)+' …</div>'+
+   (n40Reveal?'<div class="qr-hd-e">'+esc(rest)+'</div>':'')+
+   '</div>'+
+   '<div class="qr-mrow"><button type="button" class="qr-chip'+(n40Reveal?'':' is-on')+'" id="n40reveal">'+(n40Reveal?'إخفاء التكملة':'أظهر التكملة')+'</button>'+
+   '<button type="button" class="qr-chip" id="n40next">حديث آخر</button>'+
+   '<button type="button" class="qr-chip" id="n40full">الحديث كامل</button></div>';
+ }
+ return '<p class="qr-note">الأربعون النووية كاملة بالنص من مصدرها، وتقدر تحفظها وتختبر نفسك.</p>'+
+  '<div class="qr-mrow"><button type="button" class="qr-chip is-on" id="n40mode" data-mode="list">عرض</button><button type="button" class="qr-chip" id="n40mode" data-mode="drill">حفظ واختبار</button></div>'+
+  '<div class="qr-mgrid">'+arr.map(h=>'<button type="button" class="qr-mcard qr-hlist" data-n40="'+h.n+'"><span class="qr-mt"><b>'+ar(h.n)+'. '+esc(h.t.length>110?h.t.slice(0,110)+'…':h.t)+'</b></span></button>').join('')+'</div>';
+}
+function n40Item(n){
+ const h=n40().filter(x=>x.n===n)[0];if(!h)return '<div class="qr-soonbox"><b>الحديث</b><p>مش موجود.</p></div>';
+ return '<div class="qr-hd"><div class="qr-hd-t">'+esc(h.t)+'</div>'+
+  '<div class="qr-hd-src">المصدر: الأربعون النووية للإمام النووي — الحديث '+ar(h.n)+'<br><a href="https://sunnah.com/nawawi40:'+h.n+'" target="_blank" rel="noopener">sunnah.com/nawawi40:'+h.n+' ↗</a></div></div>'+
+  '<p class="qr-hd-day">النص من مجموعة hadith-json المفتوحة (المأخوذة عن sunnah.com)، مش مكتوب يدويًا.</p>';
+}
+/* ---- شرح الأحاديث: نفس المصدر، عرض الشرح أولًا ---- */
+let shQuery='',shLimit=15;
+function shRows(){
+ const all=(window.MORE_DATA&&MORE_DATA.hadith&&MORE_DATA.hadith.items)||[],q=mhNorm(shQuery.trim());
+ const rows=all.filter(h=>!q||mhNorm(h.e+' '+h.t).includes(q));
+ return '<p class="qr-note" role="status">'+rows.length+' شرحًا من أصل '+all.length+'</p><div class="qr-mgrid">'+rows.slice(0,shLimit).map(h=>'<button type="button" class="qr-mcard qr-hlist" data-mh="'+h.id+'"><span class="qr-mt"><b>'+esc(h.e.length>120?h.e.slice(0,120)+'…':h.e)+'</b><span>'+esc(h.c)+'</span></span></button>').join('')+'</div>'+(rows.length>shLimit?'<button type="button" class="qr-chip" id="shmore">عرض المزيد</button>':'')+(rows.length?'':'<p class="qr-empty">مفيش شرح مطابق للبحث.</p>');
+}
+function shList(){
+ const all=(window.MORE_DATA&&MORE_DATA.hadith&&MORE_DATA.hadith.items)||[];
+ return '<p class="qr-note">شروح مبسطة للأحاديث من الموسوعة الحديثية، من '+all.length+' حديثًا صحيحًا.</p><input class="qr-search" id="shsearch" type="search" aria-label="ابحث في الشروح" placeholder="ابحث في الشرح أو نص الحديث" value="'+esc(shQuery)+'"><div id="shresults">'+shRows()+'</div>';
+}
+
+/* ---- القصص: قصص الأنبياء وقصص الصحابة (ويكي مصدر) ---- */
+function mLoad(flag,file){if(window[flag])return true;if(document.querySelector('script[data-q="'+file+'"]'))return false;
+ var sc=document.createElement('script');sc.src=file;sc.dataset.q=file;sc.onload=function(){try{renderMore()}catch(e){}};
+ document.head.appendChild(sc);return false}
+function qSoon(t){return '<div class="qr-soonbox"><b>'+t+'</b><p>بيتم تحميل النصوص من المصدر…</p></div>'}
+function qaList(){
+ if(!mLoad('MOREQASAS','moreqasas.js?v=15'))return qSoon('قصص الأنبياء');
+ const ps=MOREQASAS.prophets||[];
+ return '<p class="qr-note">'+ps.length+' نبيًا، نصوص من «قصص الأنبياء» لابن كثير عبر ويكي مصدر.</p>'+
+  '<div class="qr-mgrid">'+ps.map(function(p){return '<button type="button" class="qr-mcard" data-qp="'+p.id+'"><span class="qr-mt"><b>'+esc(p.t)+'</b><span>'+p.items.length+' فصلًا</span></span></button>'}).join('')+'</div>';
+}
+function qaOne(id){
+ const p=(MOREQASAS.prophets||[]).filter(function(x){return x.id===id})[0];
+ if(!p)return '<div class="qr-soonbox"><b>القصة</b><p>مش موجودة.</p></div>';
+ return p.items.map(function(it){return '<div class="qr-hd"><div class="qr-hd-row"><span class="qr-count">'+esc(it.h)+'</span></div>'+
+  '<div class="qr-hd-t" style="font-size:15px;line-height:2.05">'+esc(it.t)+'</div>'+
+  '<div class="qr-hd-src"><a href="'+it.src+'" target="_blank" rel="noopener">ويكي مصدر ↗</a></div></div>'}).join('')+
+  '<p class="qr-hd-day">النص مقتطف من المصدر أعلاه، والبقية على رابطه.</p>';
+}
+function saList(){
+ if(!mLoad('MORESAHABA','moresahaba.js?v=15'))return qSoon('قصص الصحابة');
+ const ss=MORESAHABA.sahaba||[];
+ return '<p class="qr-note">'+ss.length+' من الصحابة، تراجم من «سير أعلام النبلاء» للذهبي عبر ويكي مصدر.</p>'+
+  '<div class="qr-mgrid">'+ss.map(function(x){return '<button type="button" class="qr-mcard" data-qs="'+x.id+'"><span class="qr-mt"><b>'+esc(x.t)+'</b><span>ترجمة</span></span></button>'}).join('')+'</div>';
+}
+function saOne(id){
+ const x=(MORESAHABA.sahaba||[]).filter(function(y){return y.id===id})[0];
+ if(!x)return '<div class="qr-soonbox"><b>الترجمة</b><p>مش موجودة.</p></div>';
+ return '<div class="qr-hd"><div class="qr-hd-t" style="font-size:15px;line-height:2.05">'+esc(x.x)+'</div>'+
+  '<div class="qr-hd-src">'+esc(MORESAHABA.srcS||'')+'<br><a href="'+x.src+'" target="_blank" rel="noopener">ويكي مصدر ↗</a></div></div>'+
+  '<p class="qr-hd-day">النص مقتطف من الترجمة، والبقية على رابط المصدر.</p>';
+}
 function moreBody(){
  if(moreView.v==='hub'){
   return '<div class="qr-row-h"><h2 class="qr-h2">المزيد</h2></div>'+
@@ -475,18 +558,41 @@ function moreBody(){
   return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+g.t+'</h2></div>'+
    '<p class="qr-note">'+g.d+'</p>'+
    '<div class="qr-mgrid">'+g.items.map(function(it){return mRow(it,'data-ms')}).join('')+'</div>'}
+ if(moreView.v==='item'){const h=(window.MORE_DATA?.hadith?.items||[]).find(h=>h.id===moreView.h);return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">الحديث وشرحه</h2></div>'+hView(h)}
+ if(moreView.v==='prop')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+esc(((MOREQASAS.prophets||[]).filter(function(x){return x.id===moreView.p})[0]||{}).t||'قصة')+'</h2></div>'+qaOne(moreView.p);
+ if(moreView.v==='sah')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+esc(((MORESAHABA.sahaba||[]).filter(function(x){return x.id===moreView.s2})[0]||{}).t||'ترجمة')+'</h2></div>'+saOne(moreView.s2);
+ if(moreView.v==='n40')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">الحديث '+ar(moreView.n)+'</h2></div>'+n40Item(moreView.n);
  if(moreView.v==='today')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">حديث اليوم</h2></div>'+hView();
  const s=g.items.filter(function(x){return x.id===moreView.s})[0]||g.items[0];
  const head='<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+s.t+'</h2></div>';
+ if(s.id==='hadithenc')return head+mhList();
+ if(s.id==='t40')return head+n40List();
+ if(s.id==='sharh')return head+shList();
+ if(s.id==='anbiya')return head+qaList();
+ if(s.id==='sahaba')return head+saList();
  return head+'<div class="qr-soonbox"><b>'+s.t+'</b><p>'+s.d+'</p><p style="margin-top:10px">القسم لسه بيتجهز، وهيتفتح بمصادره أول ما يخلص.</p></div>'}
 function renderMore(){const b=document.getElementById('morebody'),lk=document.getElementById('morelook');
  if(!b)return;b.innerHTML=moreBody();if(lk)lk.hidden=moreView.v!=='hub'}
 (function(){
  var ms=document.getElementById('moresec');if(!ms)return;
  ms.addEventListener('click',function(e){
+  var hi=e.target.closest('[data-mh]');if(hi){moreView={v:'item',h:hi.dataset.mh,bv:{v:'sec',g:'ahadith',s:moreView.s||'hadithenc'}};renderMore();window.scrollTo({top:0});return}
+  var qp=e.target.closest('[data-qp]');if(qp){moreView={v:'prop',p:qp.dataset.qp};renderMore();window.scrollTo({top:0});return}
+  var qs=e.target.closest('[data-qs]');if(qs){moreView={v:'sah',s2:qs.dataset.qs};renderMore();window.scrollTo({top:0});return}
+  var n4=e.target.closest('[data-n40]');if(n4){moreView={v:'n40',n:+n4.dataset.n};renderMore();window.scrollTo({top:0});return}
+  if(e.target.closest('#n40next')){n40Idx=Math.floor(Math.random()*n40().length);n40Reveal=false;renderMore();return}
+  if(e.target.closest('#n40reveal')){n40Reveal=!n40Reveal;renderMore();return}
+  if(e.target.closest('#n40full')){const h=n40Open();moreView={v:'n40',n:h.n};renderMore();window.scrollTo({top:0});return}
+  var nm=e.target.closest('#n40mode');if(nm){n40Mode=nm.dataset.mode;if(n40Mode==='drill'){n40Idx=Math.floor(Math.random()*n40().length);n40Reveal=false}renderMore();return}
+  if(e.target.closest('#shmore')){shLimit+=15;document.getElementById('shresults').innerHTML=shRows();return}
+  if(e.target.closest('#mhmore')){mhLimit+=20;document.getElementById('mhresults').innerHTML=mhRows();return}
   var back=e.target.closest('#mback');
   if(back){
-   if(moreView.v==='sec')moreView={v:'group',g:moreView.g};
+   if(moreView.v==='item')moreView=moreView.bv||{v:'sec',g:'ahadith',s:'hadithenc'};
+   else if(moreView.v==='n40')moreView={v:'sec',g:'ahadith',s:'t40'};
+   else if(moreView.v==='prop')moreView={v:'sec',g:'qisas',s:'anbiya'};
+   else if(moreView.v==='sah')moreView={v:'sec',g:'qisas',s:'sahaba'};
+   else if(moreView.v==='sec')moreView={v:'group',g:moreView.g};
    else moreView={v:'hub'};
    renderMore();window.scrollTo({top:0});return}
   var g=e.target.closest('[data-mg]');
@@ -497,6 +603,8 @@ function renderMore(){const b=document.getElementById('morebody'),lk=document.ge
    else moreView={v:'sec',g:moreView.g,s:s.dataset.ms};
    renderMore();window.scrollTo({top:0})}
  });
+ ms.addEventListener('input',function(e){if(e.target.id==='mhsearch'){mhQuery=e.target.value;mhLimit=20;document.getElementById('mhresults').innerHTML=mhRows()}if(e.target.id==='shsearch'){shQuery=e.target.value;shLimit=15;document.getElementById('shresults').innerHTML=shRows()}});
+ ms.addEventListener('change',function(e){if(e.target.id==='mhcat'){mhCat=e.target.value;mhLimit=20;document.getElementById('mhresults').innerHTML=mhRows()}});
  var tb=document.getElementById('tabs');
  if(tb)tb.addEventListener('click',function(e){
   var b=e.target.closest('button[data-tab]');if(!b)return;
