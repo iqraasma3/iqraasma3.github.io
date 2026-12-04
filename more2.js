@@ -138,7 +138,8 @@ function mistCss() {
     ext: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14.5V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7.5A1.5 1.5 0 0 1 5 6h4.5"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8a1 1 0 0 0 0-1.6l-10-6.8c-.7-.5-1.6 0-1.6.8z"/></svg>',
     stop: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>',
-    paus: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5.4" width="3.6" height="13.2" rx="1.3"/><rect x="13.4" y="5.4" width="3.6" height="13.2" rx="1.3"/></svg>'
+    paus: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5.4" width="3.6" height="13.2" rx="1.3"/><rect x="13.4" y="5.4" width="3.6" height="13.2" rx="1.3"/></svg>',
+    rep: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5A5.5 5.5 0 0 1 9.5 4H17"/><path d="M14.5 1.8 17.2 4l-2.7 2.2"/><path d="M20 14.5A5.5 5.5 0 0 1 14.5 20H7"/><path d="M9.5 22.2 6.8 20l2.7-2.2"/></svg>'
   };
 
   /* ---------- rows ---------- */
@@ -328,6 +329,8 @@ function mistCss() {
       '.qr-fv-t{flex:1 1 auto;min-width:0;font-weight:600}' +
       '.qr-fv-s{display:block;font-weight:400;font-size:12px;margin-top:2px;color:color-mix(in srgb,var(--ink,#141a24) 55%,transparent)}' +
       '.qr-fv-x{flex:0 0 auto;width:38px;height:38px;border-radius:12px;border:1px solid var(--line,#e1e7f1);background:var(--surf2,#f7f9fd);color:color-mix(in srgb,var(--ink,#141a24) 55%,transparent);font-size:16px;line-height:1;display:grid;place-items:center;cursor:pointer}' +
+      '.qr-off-rep{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:9px 13px;border-radius:999px;border:1px solid var(--g-brd,rgba(20,26,36,.09));background:var(--g-bg,rgba(255,255,255,.55));color:color-mix(in srgb,var(--ink,#141a24) 72%,transparent);font:inherit;font-size:13px;font-weight:600;cursor:pointer}' +
+      '.qr-off-rep[aria-pressed="true"]{color:var(--acc,#2f5fa8);border-color:color-mix(in srgb,var(--acc,#2f5fa8) 45%,transparent);background:color-mix(in srgb,var(--acc,#2f5fa8) 12%,transparent)}' +
       '.qr-fv-add{width:100%;margin:12px 0 4px;padding:12px;border-radius:16px;border:1px dashed color-mix(in srgb,var(--acc,#2f5fa8) 40%,transparent);background:transparent;color:var(--acc,#2f5fa8);font:inherit;font-size:14px;font-weight:600;cursor:pointer}';
     document.head.appendChild(st);
   }
@@ -575,20 +578,35 @@ function mistCss() {
       html = '<p class="qr-hs-ref">لسه مفيش سور محمّلة. دوس سهم التحميل جنب أي سورة في صفحة الاستماع.</p>';
     } else {
       html += '<p class="qr-dlsum" style="margin:0 0 10px">محمّل للاستخدام بدون نت: ' + ar(items.length) + ' سورة' + (total ? ' · ' + mbTxt(total) : '') + '</p>';
+      html += '<button type="button" class="qr-off-rep" data-offrep="1" aria-pressed="' + (oRep ? 'true' : 'false') + '"></button>';
       for (var j = 0; j < items.length; j++) {
         var it = items[j];
         html += '<div class="qr-fv-item"><button type="button" class="qr-fv-main" data-offplay="' + it.url + '">' +
           '<span class="qr-off-ic" aria-hidden="true">' + IC.play + '</span>' +
           '<span class="qr-fv-t">' + esc(it.su) + '<span class="qr-fv-s">' + esc(it.rec) + (it.size ? ' · ' + mbTxt(it.size) : '') + '</span></span></button>' +
-          '<button type="button" class="qr-fv-x" data-offdel="' + it.url + '">\u00d7</button></div>';
+          '<button type="button" class="qr-fv-x" data-offask="' + it.url + '">\u00d7</button></div>';
       }
-      html += '<button type="button" class="qr-fv-add" data-offclear="1" style="border-style:solid;color:#b3261e;border-color:color-mix(in srgb,#b3261e 35%,transparent)">امسح كل التحميلات</button>';
+      html += '<button type="button" class="qr-fv-add" data-offaskclear="1" style="border-style:solid;color:#b3261e;border-color:color-mix(in srgb,#b3261e 35%,transparent)">امسح كل التحميلات</button>';
     }
     b.innerHTML = html;
+    paintRep();
   }
 
 
   var oA = null, oKey = '';
+  var oRep = false;
+  try { oRep = localStorage.getItem('qr-ofrep.v1') === '1'; } catch (e0) {}
+  function paintRep() {
+    var b = document.querySelector('#m2off-body [data-offrep]');
+    if (!b) return;
+    b.setAttribute('aria-pressed', oRep ? 'true' : 'false');
+    b.innerHTML = IC.rep + '<span>' + (oRep ? '\u062a\u0643\u0631\u0627\u0631: \u0627\u0644\u0633\u0648\u0631\u0629 \u062f\u064a' : '\u062a\u0643\u0631\u0627\u0631: \u0645\u0642\u0641\u0648\u0644') + '</span>';
+  }
+  function toggleRep() {
+    oRep = !oRep;
+    try { localStorage.setItem('qr-ofrep.v1', oRep ? '1' : '0'); } catch (e1) {}
+    paintRep();
+  }
   function paintOff() {
     var rows = document.querySelectorAll('#m2off-body [data-offplay]');
     for (var i = 0; i < rows.length; i++) {
@@ -613,10 +631,29 @@ function mistCss() {
       if (oA) { try { oA.pause(); URL.revokeObjectURL(oA.src); } catch (e) {} }
       oA = new Audio(URL.createObjectURL(b));
       oKey = u;
-      oA.addEventListener('ended', function () { oKey = ''; paintOff(); });
+      oA.addEventListener('ended', function () { if (oRep) { try { oA.currentTime = 0; oA.play(); } catch (e2) {} } else { oKey = ''; paintOff(); } });
       oA.play();
       paintOff();
     } catch (e) { dlShow('مش قادر أشغّل النسخة المحفوظة.', null, '<button type="button" data-dlx="1">تمام</button>'); }
+  }
+
+
+  function offAskDel(u) {
+    offItems().then(function (items) {
+      var it = null;
+      for (var i = 0; i < items.length; i++) { if (items[i].url === u) { it = items[i]; break; } }
+      var nm = it ? it.su : '';
+      var sz = it && it.size ? ' (' + mbTxt(it.size) + ')' : '';
+      dlShow('تمسح تحميل سورة ' + nm + sz + '؟', null, '<button type="button" class="pri" data-offdelgo="' + u + '">امسح</button><button type="button" data-dlx="1">إلغاء</button>');
+    });
+  }
+  function offAskClear() {
+    offItems().then(function (items) {
+      if (!items.length) { dlShow('مفيش تحميلات تتمسح.', null, '<button type="button" data-dlx="1">تمام</button>'); return; }
+      var total = 0;
+      for (var i = 0; i < items.length; i++) total += items[i].size;
+      dlShow('تمسح كل التحميلات؟ ' + ar(items.length) + ' سورة' + (total ? ' · ' + mbTxt(total) : '') + '. مش هتقدر تسمعهم بدون نت بعد كده.', null, '<button type="button" class="pri" data-offclearok="1">امسح الكل</button><button type="button" data-dlx="1">إلغاء</button>');
+    });
   }
 
   function mount() {
@@ -646,12 +683,17 @@ function mistCss() {
     if (dgo) { e.preventDefault(); var dgs = dgo.getAttribute('data-dlgo').split(':'); dlGo(dgs[0], dgs[1]); return; }
     if (e.target.closest('[data-m2fav]')) { e.preventDefault(); if (open('m2fav')) favBody(); return; }
     if (e.target.closest('[data-m2off]')) { e.preventDefault(); if (open('m2off')) offBody(); return; }
+    if (e.target.closest('[data-offrep]')) { e.preventDefault(); toggleRep(); return; }
+    var odg = e.target.closest('[data-offdelgo]');
+    if (odg) { e.preventDefault(); dlDel(odg.getAttribute('data-offdelgo')); setTimeout(offBody, 600); return; }
+    var ock = e.target.closest('[data-offclearok]');
+    if (ock) { e.preventDefault(); (async function () { try { var cc = await caches.open(AUDIO_CACHE); var kk = await cc.keys(); for (var qi = 0; qi < kk.length; qi++) { await cc.delete(kk[qi].url); dlSizeSet(kk[qi].url, 0); } } catch (e5) {} dlHide(); refreshMarks(); offBody(); })(); return; }
     var offPb = e.target.closest('[data-offplay]');
     if (offPb) { e.preventDefault(); offPlay(offPb.getAttribute('data-offplay')); return; }
-    var offDel = e.target.closest('[data-offdel]');
-    if (offDel) { e.preventDefault(); dlDel(offDel.getAttribute('data-offdel')); setTimeout(offBody, 500); return; }
-    var offClr = e.target.closest('[data-offclear]');
-    if (offClr) { e.preventDefault(); (async function () { try { var cc = await caches.open(AUDIO_CACHE); var kk = await cc.keys(); for (var qi = 0; qi < kk.length; qi++) { await cc.delete(kk[qi].url); dlSizeSet(kk[qi].url, 0); } } catch (e2) {} dlHide(); refreshMarks(); offBody(); })(); return; }
+    var offDel = e.target.closest('[data-offask]');
+    if (offDel) { e.preventDefault(); offAskDel(offDel.getAttribute('data-offask')); return; }
+    var offClr = e.target.closest('[data-offaskclear]');
+    if (offClr) { e.preventDefault(); offAskClear(); return; }
     var fg = e.target.closest('[data-favgo]');
     if (fg) { e.preventDefault(); var fgs = fg.getAttribute('data-favgo').split(':'); favGo(fgs[0], fgs[1]); return; }
     var fd = e.target.closest('[data-favdel]');
