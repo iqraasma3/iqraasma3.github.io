@@ -782,6 +782,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],.qr-c
  function g(){try{return JSON.parse(localStorage.getItem('quran-hz.v1'))===true}catch(e){return false}}
  function sg(v){try{localStorage.setItem('quran-hz.v1',JSON.stringify(v))}catch(e){}}
  var HI=0;
+ window.__m2stopApp=function(){try{audio.pause()}catch(e){}};
  window.__hzOn=g();
  function ays(){return Array.prototype.slice.call(document.querySelectorAll('#reader .qr-ay'))}
  function sync(){var b=document.getElementById('hztog');if(b){b.setAttribute('aria-pressed',window.__hzOn);b.classList.toggle('is-on',window.__hzOn)}var c=document.getElementById('hzctl');if(c)c.hidden=!window.__hzOn;var r=document.getElementById('reader');if(r)r.classList.toggle('qr-hz',window.__hzOn);if(!window.__hzOn)ays().forEach(function(a){a.classList.remove('is-rv')})}
