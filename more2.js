@@ -522,6 +522,7 @@ function mistCss() {
       dlShow('\u062a\u0645 \u062d\u0641\u0638 \u0633\u0648\u0631\u0629 ' + nm + ' (' + mbTxt(got) + '). \u062a\u0634\u062a\u063a\u0644 \u0628\u062f\u0648\u0646 \u0646\u062a.', null, '<button type="button" class="pri" data-dlx="1">\u062a\u0645\u0627\u0645</button>');
       setTimeout(dlHide, 4000);
       refreshMarks();
+      if (window.__m2dlMark) { window.__m2dlMark('dlp', rid, sid); }
     } catch (e) {
       dlShow('\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062d\u0645\u0651\u0644 \u0633\u0648\u0631\u0629 ' + nm + ' \u062f\u0644\u0648\u0642\u062a\u064a. \u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a.', null, '<button type="button" data-dlx="1">\u062a\u0645\u0627\u0645</button>');
     }
@@ -666,6 +667,17 @@ function mistCss() {
     e.preventDefault(); e.stopPropagation();
     dlStart(curRid(), +dlt.getAttribute('data-dl'));
   }, true);
+  window.__m2dlStart = dlStart;
+  window.__m2dlMark = async function (id, rid, sid) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    try {
+      var c = await caches.open(AUDIO_CACHE);
+      var have = await c.match(surUrl(rid, sid));
+      if (have) { el.textContent = '✓ محمّلة أوفلاين · امسحها'; el.setAttribute('data-dlmk', '1'); }
+      else { el.textContent = '⬇ تحميل السورة (MP3)'; el.removeAttribute('data-dlmk'); }
+    } catch (e) {}
+  };
   window.__m2Ready = 1;
   setInterval(mount, 900);
   mount();
