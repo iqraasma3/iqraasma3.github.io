@@ -3,7 +3,28 @@
 (function () {
   var RADIO = 'https://stream.radiojar.com/8s5u5tpdtwzuv';
   var RADIO_ALT = '';
-  var MIST = 'https://www.mp3quran.net/ar/recitation-mistakes';
+  var MD = [{"h":"اللحن الجليّ","d":"الخطأ الذي يطرأ على ألفاظ القراءة فيُخلّ بمبنى الكلمة، ولوضوحه يشترك في معرفته علماء القراءة وعامة الناس.","items":[{"t":"وضع حرف مكان حرف: إبدال الطاء تاءً في (طائفتان) بترك تفخيمها، أو إبدال الذال ظاءً في (محذورًا) فتصير (محظورًا)، أو إبدال السين صادًا في (عسى) فتصير (عصى).","r":"الألوكة — سامح محمد البلاح"},{"t":"إبدال حركة بحركة: ضم التاء أو كسرها في (قلتُ) من قوله تعالى: ﴿قُلْتَ مَا شَاءَ اللَّهُ لَا قُوَّةَ إِلَّا بِاللَّهِ﴾ [الكهف: 39].","r":"الألوكة — سامح محمد البلاح"},{"t":"حذف حرف أو زيادة حرف مد: حذف حرف المد في ﴿وَلَا أَنَا عَابِدٌ مَا عَبَدْتُمْ﴾ [الكافرون: 4] فتصير (ولأنا)، أو زيادة مدّ في ﴿إِيَّاكَ نَعْبُدُ﴾ فتصير (نعبدو).","r":"الألوكة — سامح محمد البلاح"},{"t":"رفع الهاء أو نصبها من لفظ الجلالة في ﴿الْحَمْدُ لِلَّهِ﴾ [الفاتحة: 2]، أو تحريك الدال بالضم في (يجد) من ﴿فَمَنْ لَمْ يَجِدْ فَصِيَامُ شَهْرَيْنِ مُتَتَابِعَيْنِ﴾ [النساء: 92].","r":"الألوكة — سامح محمد البلاح"},{"t":"تحريك الساكن من الحروف: تحريك الباء بالضم في (خبرًا) من ﴿وَكَيْفَ تَصْبِرُ عَلَى مَا لَمْ تُحِطْ بِهِ خُبْرًا﴾ [الكهف: 68].","r":"الألوكة — سامح محمد البلاح"},{"t":"تسكين المتحرك من الحروف: تسكين الفاء في (كفوًا) من ﴿وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ﴾ [الإخلاص: 4] فتصير (كفْوًا أحد).","r":"الألوكة — سامح محمد البلاح"}],"n":"حكمه: حرام بالإجماع إذا تعمّده القارئ، ولا إثم على الناسي، ومن جهل الحكم وأهمل تعلّم التجويد لحقه الإثم."},{"h":"اللحن الخفيّ","d":"الخلل الذي يطرأ على ألفاظ القراءة فيُخلّ بعُرف القراءة دون المعنى، كترك الغنّة والإظهار والإدغام وباقي الأحكام. وقال أبو عمرو الداني: هو ترك إعطاء الحرف حقّه من تجويد لفظه.","items":[{"t":"قسم لا يعرفه إلا القرّاء المتقنون وأهل الأداء الماهرون: المبالغة في زمن الغنّة والمدود، أو النقص عن مقدارهما، مما يذهب بحلاوة اللفظ القرآني.","r":"الألوكة — سامح محمد البلاح"},{"t":"قسم يعرفه عامة القراء: ترك الإظهار في الحرف المظهر، أو الإدغام في الحرف المدغم، وكذا ترك التفخيم والترقيق والإخفاء أو الإقلاب.","r":"الألوكة — سامح محمد البلاح"}],"n":"حكمه: اختلف العلماء فيه، فمنهم من قال بتحريمه كالجليّ، ومنهم من قال بكراهته."},{"h":"أخطاء شائعة في تلاوة الفاتحة","d":"لأن الفاتحة ركن في الصلاة كان الخطأ فيها أولى بالتنبيه، وهذه أشهر ما يقع فيها.","items":[{"t":"عدم قراءة البسملة أو نسيانها، وهي آية عند حفص.","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"ضم الشفتين عند النطق بالراء في ﴿الرَّحْمَٰنِ الرَّحِيمِ﴾، والشفتان ليس لهما عمل في الراء، وهذا يكتم صوتها.","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"مدّ ما لا يُمدّ: مدّ الحركتين أربعًا أو خمسًا في مثل ﴿لِلَّهِ﴾ و﴿الْعَالَمِينَ﴾، فيُضاف حرف مدّ ليس في الأصل.","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"تسكين (ربّ) في ﴿الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ﴾، والصواب كسرها.","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"تسكين (مالك) في ﴿مَالِكِ يَوْمِ الدِّينِ﴾، والصواب كسرها.","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"عدم التشديد في الدال في ﴿الدِّين﴾ فتخرج تاءً، وهذا تغيير للمعنى.","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"تسكين (نعبد) في ﴿إِيَّاكَ نَعْبُدُ﴾، والصواب ضمّها، ومن يطيل الضمّ يقول (نعبدو) وهو خطأ.","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"عدم تشديد الياء في ﴿إِيَّاكَ﴾ فيقول (إيَاك)، والتشديد تخصيص لله وحده.","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"إبدال الطاء تاءً في ﴿الصِّرَاطَ﴾ فيقول (اهدنَا الصَّرَاتَ).","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"إبدال الصاد شينًا في ﴿الصِّرَاطَ﴾ فيقول (الشِّرَاط).","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"إبدال السين صادًا في ﴿الْمُسْتَقِيمَ﴾ فيقول (المصتقيم)، والسبب بقاء الشفتين على وضع الضمّ بعد الميم.","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"إبدال الذال زايًا في ﴿الَّذِينَ﴾ فيقول (الزِّين).","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"ضم التاء في ﴿أَنْعَمْتَ﴾ فيقول (أنعمتُ)، وهذا يغيّر المعنى.","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"ترقيق الغين في ﴿غَيْرِ﴾ وهي مفخّمة، وتقرأ كما في كلمة (غليظ).","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"إخفاء الميم في ﴿عَلَيْهِمْ وَلَا﴾، والواجب إظهارها بضمّ الشفتين.","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"تفخيم لام ﴿وَلَا﴾ وهي مرقّقة.","r":"الألوكة — أحمد ممدوح الشرقاوي"},{"t":"ترك المدّ في ﴿الضَّالِّينَ﴾، وهو مدّ لازم كلمي يُمدّ ست حركات، وقراءتها (الدالين) أو (الطالين) تغيّر المعنى.","r":"الألوكة — أحمد ممدوح الشرقاوي"}]}];
+function mistBody() {
+    var b = document.getElementById('m2mist-body');
+    if (!b) return;
+    var html = '';
+    MD.forEach(function (g) {
+      html += '<h2 class="qr-h2" style="margin:12px 0 6px;font-size:15.5px">' + esc(g.h) + '</h2>';
+      if (g.d) html += '<p class="qr-hs-ref" style="margin:0 0 10px">' + esc(g.d) + '</p>';
+      g.items.forEach(function (it, i) {
+        html += '<div class="qr-hs-item"><p class="qr-hs-text">' + esc(it.t) + '</p>' +
+          '<div class="qr-hs-meta"><span class="qr-hs-num">' + ar(i + 1) + '</span>' +
+          '<span class="qr-hs-ref">' + esc(it.r) + '</span></div></div>';
+      });
+      if (g.n) html += '<p class="qr-hs-src" style="margin-top:4px">' + esc(g.n) + '</p>';
+    });
+    html += '<div class="qr-hs-src"><b>\u0627\u0644\u0645\u0635\u0627\u062f\u0631 (\u0627\u0644\u0646\u0635 \u0645\u0646\u0642\u0648\u0644 \u0628\u0627\u062e\u062a\u0635\u0627\u0631\u060c \u0648\u0644\u0643\u0644 \u0628\u0646\u062f \u0645\u0631\u062c\u0639\u0647)</b>' +
+      '<a href="https://www.alukah.net/sharia/0/65537/" target="_blank" rel="noopener">\u0627\u0644\u0644\u062d\u0646 \u0641\u064a \u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0642\u0631\u0622\u0646 \u2014 \u0633\u0627\u0645\u062d \u0645\u062d\u0645\u062f \u0627\u0644\u0628\u0644\u0627\u062d (\u0634\u0628\u0643\u0629 \u0627\u0644\u0623\u0644\u0648\u0643\u0629\u060c 2014)</a>' +
+      '<a href="https://www.alukah.net/sharia/0/145286/" target="_blank" rel="noopener">\u0627\u0644\u0623\u062e\u0637\u0627\u0621 \u0627\u0644\u0634\u0627\u0626\u0639\u0629 \u0641\u064a \u062a\u0644\u0627\u0648\u0629 \u0633\u0648\u0631\u0629 \u0627\u0644\u0641\u0627\u062a\u062d\u0629 \u2014 \u0623\u062d\u0645\u062f \u0645\u0645\u062f\u0648\u062d \u0627\u0644\u0634\u0631\u0642\u0627\u0648\u064a (\u0634\u0628\u0643\u0629 \u0627\u0644\u0623\u0644\u0648\u0643\u0629\u060c 2021)</a>' +
+      '</div>';
+    b.innerHTML = html;
+    b.scrollTop = 0;
+  }
   var STATION = 'إذاعة القرآن الكريم من القاهرة';
 
   function ar(v) { var d = '٠١٢٣٤٥٦٧٨٩', s = '' + v, o = ''; for (var i = 0; i < s.length; i++) { var c = s.charAt(i); o += (c >= '0' && c <= '9') ? d.charAt(+c) : c; } return o; }
@@ -68,18 +89,18 @@
 
   /* ---------- rows ---------- */
   function rowsHtml() {
-    return '<a class="qr-m2-row" href="' + MIST + '" target="_blank" rel="noopener" data-m2mist>' +
+    return '<button type="button" class="qr-m2-row" data-m2mist>' +
         '<span class="qr-m2-ico" aria-hidden="true">' + IC.mist + '</span>' +
-        '<span class="qr-m2-t">أخطاء تلاوة القرآن<span class="qr-m2-s">قائمة الأخطاء الشائعة على موقع mp3quran</span></span>' +
-        '<span class="qr-m2-chev" aria-hidden="true">' + IC.ext + '</span></a>' +
+        '<span class="qr-m2-t">\u0623\u062e\u0637\u0627\u0621 \u062a\u0644\u0627\u0648\u0629 \u0627\u0644\u0642\u0631\u0622\u0646<span class="qr-m2-s">\u0623\u062e\u0637\u0627\u0621 \u0634\u0627\u0626\u0639\u0629 \u0648\u062a\u0635\u0648\u064a\u0628\u0647\u0627</span></span>' +
+        '<span class="qr-m2-chev" aria-hidden="true">\u203a</span></button>' +
       '<button type="button" class="qr-m2-row" data-m2hisn style="margin-top:8px">' +
         '<span class="qr-m2-ico" aria-hidden="true">' + IC.hisn + '</span>' +
-        '<span class="qr-m2-t">حصن المسلم<span class="qr-m2-s">أذكار الكتاب والسنة كاملة</span></span>' +
-        '<span class="qr-m2-chev" aria-hidden="true">›</span></button>' +
+        '<span class="qr-m2-t">\u062d\u0635\u0646 \u0627\u0644\u0645\u0633\u0644\u0645<span class="qr-m2-s">\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0643\u062a\u0627\u0628 \u0648\u0627\u0644\u0633\u0646\u0629 \u0643\u0627\u0645\u0644\u0629</span></span>' +
+        '<span class="qr-m2-chev" aria-hidden="true">\u203a</span></button>' +
       '<button type="button" class="qr-m2-row" data-m2radio style="margin-top:8px">' +
         '<span class="qr-m2-ico" aria-hidden="true">' + IC.radio + '</span>' +
-        '<span class="qr-m2-t">' + STATION + '<span class="qr-m2-s">بث مباشر</span></span>' +
-        '<span class="qr-m2-chev" aria-hidden="true">›</span></button>';
+        '<span class="qr-m2-t">' + STATION + '<span class="qr-m2-s">\u0628\u062b \u0645\u0628\u0627\u0634\u0631</span></span>' +
+        '<span class="qr-m2-chev" aria-hidden="true">\u203a</span></button>';
   }
 
   /* ---------- screens ---------- */
@@ -98,14 +119,14 @@
   function open(id) {
     css();
     var el = document.getElementById(id);
-    if (!el) el = screen(id, id === 'm2radio' ? 'الإذاعة' : 'حصن المسلم');
+    if (!el) el = screen(id, id === 'm2radio' ? 'الإذاعة' : (id === 'm2mist' ? 'أخطاء التلاوة' : 'حصن المسلم'));
     if (!el) return null;
     el.hidden = false;
     document.body.style.overflow = 'hidden';
     return el;
   }
   function closeAll() {
-    ['m2radio', 'm2hisn'].forEach(function (id) { var el = document.getElementById(id); if (el) el.hidden = true; });
+    ['m2radio', 'm2hisn', 'm2mist'].forEach(function (id) { var el = document.getElementById(id); if (el) el.hidden = true; });
     document.body.style.overflow = '';
     stopRadio();
   }
@@ -234,6 +255,7 @@
   }
 
   document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-m2mist]')) { e.preventDefault(); if (open('m2mist')) mistBody(); return; }
     if (e.target.closest('[data-m2radio]')) {
       e.preventDefault();
       var el = open('m2radio');
@@ -265,7 +287,8 @@
     var h = document.getElementById('m2hisn');
     if (h && !h.hidden && hsChapter >= 0) { hisnHome(); return; }
     var r = document.getElementById('m2radio');
-    if (r && !r.hidden) { closeAll(); return; }
+    var mm2 = document.getElementById('m2mist');
+    if ((r && !r.hidden) || (mm2 && !mm2.hidden)) { closeAll(); return; }
     if (h && !h.hidden) closeAll();
   });
   document.addEventListener('click', function (e) { if (e.target.closest('[data-tab]')) setTimeout(mount, 130); }, true);
