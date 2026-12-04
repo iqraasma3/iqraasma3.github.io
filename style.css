@@ -420,4 +420,14 @@ html[data-theme=dark] .qr-hd-t{text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .qr-card:active,.qr-rec:active,.qr-mcard:active,.qr-resume:active,.qr-chip:active{transform:scale(.972)}
 #tabs button:active{transform:scale(.9)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---------- hover: تكبير خفيف بالموس ---------- */
+@media (hover:hover) and (pointer:fine){
+.qr-card:hover,.qr-rec:hover,.qr-mcard:hover{transform:scale(1.03)}
+.qr-chip:hover,.qr-resume:hover,.qr-card-read:hover,.qr-btn:hover,.qr-ico:hover,.qr-dlb:hover,.qr-pl-b button:hover{transform:scale(1.05)}
+#tabs button:hover{transform:scale(1.1)}
+}
+.qr-card-read,.qr-btn,.qr-ico,.qr-dlb,.qr-pl-b button,#tabs button{transition:transform .14s ease}
+.qr-card:active,.qr-rec:active,.qr-mcard:active,.qr-resume:active,.qr-chip:active{transform:scale(.972)}
+#tabs button:active{transform:scale(.9)}
+
 
