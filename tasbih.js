@@ -44,7 +44,7 @@
     '.qr-tas-pulse:after{content:"";position:absolute;inset:-9%;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 70%,color-mix(in srgb,var(--acc,#2f5fa8) 30%,transparent) 82%,transparent 96%)}' +
     '@keyframes qrTasPulse{0%{transform:scale(.99);opacity:1}45%{opacity:.62}100%{transform:scale(1.27);opacity:0}}' +
     '.qr-tas-fill{transition:stroke-dashoffset .28s ease,stroke-width .16s ease,filter .16s ease}' +
-    '.qr-tas-fill.is-hit{stroke-width:11.5;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--acc,#2f5fa8) 72%,transparent))}' +
+    '.qr-tas-fill.is-hit{stroke-width:11.5;filter:drop-shadow(0 0 7px var(--acc,#2f5fa8))}' +
     '@media (prefers-reduced-motion: reduce){.qr-tas-pulse{display:none}.qr-tas-core{transition:none}.qr-tas-fill{transition:stroke-dashoffset .28s ease,stroke-width .16s ease,filter .16s ease}}';
 
   function css() {
