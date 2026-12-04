@@ -158,56 +158,59 @@ function loadQ(){return getJ(API+'quran/quran-simple-clean').then(d=>{if(Q)retur
 let qtimer=0,qseq=0;
 
 /* ---- unified search: Quran + hadith (Bukhari/Muslim) + sharh ---- */
-const UNI={files:['3-morebukhari-1.js','4-morebukhari-2.js','5-morebukhari-3.js','6-morebukhari-4.js','7-morebukhari-5.js','8-moremuslim-1.js','9-moremuslim-2.js','10-moremuslim-3.js','11-moremuslim-4.js','12-moremuslim-5.js'],sharh:['sharh-bukhari.js','sharh-muslim.js'],done:0,busy:0,res:null,fail:0};
+const UNI={files:['3-morebukhari-1.js','4-morebukhari-2.js','5-morebukhari-3.js','6-morebukhari-4.js','7-morebukhari-5.js','8-moremuslim-1.js','9-moremuslim-2.js','10-moremuslim-3.js','11-moremuslim-4.js','12-moremuslim-5.js'],sharh:['sharh-bukhari.js','sharh-muslim.js'],loaded:{},done:0,busy:0,res:null,fail:0,pending:null};
 const uniTotal=()=>UNI.files.length+UNI.sharh.length;
 const uniNeed=()=>UNI.done<uniTotal();
 const bookName=b=>b==='bukhari'?'صحيح البخاري':'صحيح مسلم';
-function uniProgress(){const c=$('qcount');if(c&&uniNeed()&&UNI.busy)c.textContent='بندوّر في الأحاديث والشرح… ('+ar(UNI.done)+' من '+ar(uniTotal())+')'}
-function uniLoad(cb){
- if(!uniNeed()){cb&&cb();return}
- if(UNI.busy)return;
+function uniProgress(){const c=$('qcount');if(c&&uniNeed())c.textContent='بندوّر في الأحاديث والشرح… ('+ar(UNI.done)+' من '+ar(uniTotal())+')'}
+function uniLoad(){
+ if(!uniNeed()||UNI.busy)return;
  UNI.busy=1;uniProgress();
- const step=function(){
-  if(UNI.done>=uniTotal()){UNI.busy=0;cb&&cb();return}
-  const f=UNI.done<UNI.files.length?UNI.files[UNI.done]:UNI.sharh[UNI.done-UNI.files.length];
-  const sc=document.createElement('script');sc.src=f;
-  sc.onload=function(){UNI.done++;uniProgress();step()};
-  sc.onerror=function(){UNI.done++;UNI.fail++;uniProgress();step()};
+ for(let i=0;i<uniTotal();i++){
+  if(UNI.loaded[i])continue;
+  const f=i<UNI.files.length?UNI.files[i]:UNI.sharh[i-UNI.files.length];
+  const sc=document.createElement('script');sc.src=f;sc.async=true;
+  const fin=function(ok){if(UNI.loaded[i])return;UNI.loaded[i]=ok?1:2;UNI.done++;if(!ok)UNI.fail++;uniProgress();
+   if(UNI.done>=uniTotal())UNI.busy=0;
+   if(UNI.pending)uniRun(UNI.pending.q,UNI.pending.seq);
+  };
+  sc.onload=function(){fin(1)};
+  sc.onerror=function(){fin(0)};
   document.head.appendChild(sc);
- };
- step();
+ }
+}
+function uniSearchNow(q){
+ const k=nq(q),had=[],shr=[];
+ for(const f of UNI.files){
+  const arr=(window.MP||{})[f]||[];
+  const bk=f.indexOf('bukhari')>-1?'bukhari':'muslim';
+  for(let i=0;i<arr.length;i++){const it=arr[i];if(nq(it[1]).indexOf(k)>-1){had.push({b:bk,n:it[0],t:it[1]});if(had.length>=300)break}}
+ }
+ const maps=[['bukhari',window.SHB||{}],['muslim',window.SHM||{}]];
+ for(const m of maps){const bk=m[0],mp=m[1];let c=0;for(const kk in mp){if(nq(mp[kk]).indexOf(k)>-1){shr.push({b:bk,n:+kk,t:mp[kk]});if(++c>=200)break}}}
+ return {had:had,shr:shr,q:q};
 }
 function uniRun(q,seq){
  const k=nq(q);
- if(k.length<3){uniPaint(q);return}
- const go=function(){
-  if(seq!==qseq)return;
-  const had=[],shr=[];
-  for(const f of UNI.files){
-   const arr=(window.MP||{})[f]||[];
-   const bk=f.indexOf('bukhari')>-1?'bukhari':'muslim';
-   for(let i=0;i<arr.length;i++){const it=arr[i];if(nq(it[1]).indexOf(k)>-1){had.push({b:bk,n:it[0],t:it[1]});if(had.length>=300)break}}
-  }
-  const maps=[['bukhari',window.SHB||{}],['muslim',window.SHM||{}]];
-  for(const m of maps){const bk=m[0],mp=m[1];for(const kk in mp){if(nq(mp[kk]).indexOf(k)>-1){shr.push({b:bk,n:+kk,t:mp[kk]});if(shr.length>=200)break}}}
-  UNI.res={had:had,shr:shr,q:q};
-  uniPaint(q);
- };
- if(uniNeed())uniLoad(go);else go();
+ if(k.length<3){UNI.pending=null;uniPaint(q);return}
+ UNI.pending={q:q,seq:seq};
+ if(seq!==qseq)return;
+ UNI.res=uniSearchNow(q);
+ uniPaint(q);
+ if(uniNeed())uniLoad();
 }
 function uniPaint(q){
  const out=$('qres');if(!out)return;
  if(!UNI.res||UNI.res.q!==q)return;
- const had=UNI.res.had,shr=UNI.res.shr;
+ const had=UNI.res.had,shr=UNI.res.shr,loading=uniNeed();
  let h='';
- h+='<div class="qr-tf-h" style="margin-top:18px">الأحاديث ('+ar(had.length)+')</div>';
- h+=had.length?had.slice(0,20).map(function(x){return '<article class="qr-hit"><div class="qr-hit-h">'+esc(bookName(x.b))+' · حديث '+ar(x.n)+'</div><div class="qr-hit-t">'+esc(x.t.length>240?x.t.slice(0,240)+'…':x.t)+'</div></article>'}).join(''):'<p class="qr-note">مفيش حديث فيه الكلمة دي.</p>';
- h+='<div class="qr-tf-h" style="margin-top:18px">الشرح ('+ar(shr.length)+')</div>';
- h+=shr.length?shr.slice(0,10).map(function(x){return '<article class="qr-hit"><div class="qr-hit-h">شرح '+esc(bookName(x.b))+' · حديث '+ar(x.n)+'</div><div class="qr-hit-t">'+esc(x.t.length>240?x.t.slice(0,240)+'…':x.t)+'</div></article>'}).join(''):'<p class="qr-note">مفيش شرح فيه الكلمة دي.</p>';
+ h+='<div class="qr-tf-h" style="margin-top:18px">الأحاديث ('+ar(had.length)+(loading?' — لسه بيحمّل':'')+')</div>';
+ h+=had.length?had.slice(0,20).map(function(x){return '<article class="qr-hit"><div class="qr-hit-h">'+esc(bookName(x.b))+' · حديث '+ar(x.n)+'</div><div class="qr-hit-t">'+esc(x.t.length>240?x.t.slice(0,240)+'…':x.t)+'</div></article>'}).join(''):'<p class="qr-note">'+(loading?'بندوّر في الأحاديث…':'مفيش حديث فيه الكلمة دي.')+'</p>';
+ h+='<div class="qr-tf-h" style="margin-top:18px">الشرح ('+ar(shr.length)+(loading?' — لسه بيحمّل':'')+')</div>';
+ h+=shr.length?shr.slice(0,10).map(function(x){return '<article class="qr-hit"><div class="qr-hit-h">شرح '+esc(bookName(x.b))+' · حديث '+ar(x.n)+'</div><div class="qr-hit-t">'+esc(x.t.length>240?x.t.slice(0,240)+'…':x.t)+'</div></article>'}).join(''):'<p class="qr-note">'+(loading?'بندوّر في الشرح…':'مفيش شرح فيه الكلمة دي.')+'</p>';
  h+='<p class="qr-hd-day" style="margin-top:14px">الأحاديث: صحيح البخاري وصحيح مسلم (hadith-json) · الشرح: الموسوعة الحديثية — الدرر السنية (hadeethenc.com).</p>';
  out.insertAdjacentHTML('beforeend',h);
 }
-
 function runQ(){const raw=$('qsearch').value,q=nq(raw),out=$('qres'),cnt=$('qcount');const seq=++qseq;if(q.length<2){qres=[];out.innerHTML='';cnt.textContent='';$('qmore').hidden=true;return}
 cnt.textContent='جاري البحث…';loadQ().then(()=>{if(seq!==qseq)return;const whole=$('qwhole').getAttribute('aria-pressed')==='true';qres=Q.filter(x=>whole?(' '+x.nt+' ').includes(' '+q+' '):x.nt.includes(q));qlim=30;renderQ(q);uniRun(q,seq)}).catch(()=>{cnt.textContent='تعذّر تحميل نص القرآن للبحث. جرّب تاني.'})}
 function hl(x,q){const toks=q.split(/\s+/);return x.w.map(w=>{const n=nq(w);return toks.some(k=>n.includes(k))?'<mark>'+esc(w)+'</mark>':esc(w)}).join(' ')}
