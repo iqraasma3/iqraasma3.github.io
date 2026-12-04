@@ -40,9 +40,12 @@
     '.qr-tas-cbox p{margin:0 0 14px;font-size:14.5px;line-height:1.6}' +
     '.qr-tas-cbox .qr-actions{justify-content:center;margin:0}' +
     '.qr-tas-ring{overflow:visible}' +
-    '.qr-tas-pulse{position:absolute;inset:0;border-radius:50%;border:2px solid var(--acc,#2f5fa8);pointer-events:none;opacity:0;will-change:transform,opacity;animation:qrTasPulse .78s cubic-bezier(.22,.68,.3,1) forwards}' +
-    '@keyframes qrTasPulse{0%{transform:scale(1);opacity:.42}55%{opacity:.16}100%{transform:scale(1.26);opacity:0}}' +
-    '@media (prefers-reduced-motion: reduce){.qr-tas-pulse{animation-duration:.42s}.qr-tas-core{transition:none}}';
+    '.qr-tas-pulse{position:absolute;inset:4%;border-radius:50%;pointer-events:none;opacity:0;will-change:transform,opacity;transform:translateZ(0);background:radial-gradient(circle at 50% 50%,transparent 55%,color-mix(in srgb,var(--acc,#2f5fa8) 62%,transparent) 72%,color-mix(in srgb,var(--acc,#2f5fa8) 34%,transparent) 80%,transparent 93%);animation:qrTasPulse .92s cubic-bezier(.18,.72,.26,1) forwards}' +
+    '.qr-tas-pulse:after{content:"";position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 66%,color-mix(in srgb,var(--acc,#2f5fa8) 26%,transparent) 79%,transparent 96%)}' +
+    '@keyframes qrTasPulse{0%{transform:scale(.99);opacity:.95}45%{opacity:.55}100%{transform:scale(1.42);opacity:0}}' +
+    '.qr-tas-fill{transition:stroke-dashoffset .28s ease,stroke-width .16s ease,filter .16s ease}' +
+    '.qr-tas-fill.is-hit{stroke-width:11.5;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--acc,#2f5fa8) 72%,transparent))}' +
+    '@media (prefers-reduced-motion: reduce){.qr-tas-pulse{display:none}.qr-tas-core{transition:none}.qr-tas-fill{transition:stroke-dashoffset .28s ease,stroke-width .16s ease,filter .16s ease}}';
 
   function css() {
     if (document.getElementById('tas-css')) return;
@@ -60,13 +63,24 @@
       '<span class="qr-tas-chev" aria-hidden="true">›</span></button>';
   }
 
+  var quiet = false;
+  try { quiet = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+  var hitT = 0;
+  function brighten() {
+    var f = document.querySelector('.qr-tas-fill'); if (!f) return;
+    f.classList.add('is-hit');
+    if (hitT) clearTimeout(hitT);
+    hitT = setTimeout(function () { f.classList.remove('is-hit'); hitT = 0; }, 170);
+  }
   function pulse() {
+    brighten();
+    if (quiet) return;
     var ring = document.querySelector('.qr-tas-ring'); if (!ring) return;
     var p = document.createElement('span'); p.className = 'qr-tas-pulse';
     ring.appendChild(p);
     p.addEventListener('animationend', function () { if (p.parentNode) p.parentNode.removeChild(p); });
     var all = ring.querySelectorAll('.qr-tas-pulse');
-    if (all.length > 8 && all[0].parentNode) all[0].parentNode.removeChild(all[0]);
+    while (all.length > 6) { if (all[0].parentNode) all[0].parentNode.removeChild(all[0]); all = ring.querySelectorAll('.qr-tas-pulse'); }
   }
 
   function paint() {
