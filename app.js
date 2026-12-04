@@ -774,7 +774,11 @@ function fsBar(){
  el.textContent=css;
 })();
 
+function loadMoreData(){mLoad('MORE_DATA','more.js?v=29');mLoad('MORE40','more40.js?v=29')}
+setTimeout(function(){if(!window.MORE_DATA)loadMoreData()},4000);
 function moreBody(){
+ if(moreView.v!=='hub'&&!window.MORE_DATA){loadMoreData();return '<div class="qr-soonbox"><b>المزيد</b><p>بيتم تحميل المحتوى…</p></div>'}
+
  if(moreView.v==='hub'){
   return '<div class="qr-row-h"><h2 class="qr-h2">المزيد</h2></div>'+
    '<div class="qr-mgrid">'+mRow(MORE_TODAY,'data-ms',1)+'</div>'+mResume()+
