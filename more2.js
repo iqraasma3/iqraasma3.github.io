@@ -189,7 +189,6 @@ function mistCss() {
     document.body.style.overflow = '';
     stopRadio();
     stopAyah();
-    stopOff();
   }
 
   /* ---------- radio ---------- */
@@ -593,8 +592,7 @@ function mistCss() {
   }
 
 
-  var oA = null, oKey = '';
-  var oRep = false;
+  var oRep = false, oCur = null;
   try { oRep = localStorage.getItem('qr-ofrep.v1') === '1'; } catch (e0) {}
   function paintRep() {
     var b = document.querySelector('#m2off-body [data-offrep]');
@@ -607,55 +605,44 @@ function mistCss() {
     try { localStorage.setItem('qr-ofrep.v1', oRep ? '1' : '0'); } catch (e1) {}
     paintRep();
   }
+  function offMeta(u) {
+    var mm = u.match(/\/(\d{3})\.mp3$/);
+    var sid = mm ? +mm[1] : 0;
+    if (!sid) return null;
+    var R = window.RECITERS || [];
+    for (var i = 0; i < R.length; i++) { if (surUrl(R[i].id, sid) === u) { return { rid: R[i].id, sid: sid }; } }
+    return null;
+  }
   function paintOff() {
+    var a = document.getElementById('audio');
     var rows = document.querySelectorAll('#m2off-body [data-offplay]');
     for (var i = 0; i < rows.length; i++) {
       var u = rows[i].getAttribute('data-offplay');
+      var on = a && a.src && a.src.indexOf(u) > -1 && !a.paused;
       var ic = rows[i].querySelector('.qr-off-ic');
-      if (ic) ic.innerHTML = (oA && oKey === u && !oA.paused) ? IC.paus : IC.play;
+      if (ic) ic.innerHTML = on ? IC.paus : IC.play;
     }
   }
-  function stopOff() {
-    if (oA) { try { oA.pause(); } catch (e) {} }
-    oKey = ''; paintOff();
+  function offPlay(u) {
+    var info = offMeta(u);
+    if (!info || !window.__m2playApp) return;
+    var a = document.getElementById('audio');
+    if (a && a.src && a.src.indexOf(u) > -1 && !a.paused) { a.pause(); paintOff(); return; }
+    oCur = info;
+    window.__m2playApp(info.rid, info.sid);
+    setTimeout(paintOff, 400);
   }
-  async function offPlay(u) {
-    if (oA && oKey === u) { if (oA.paused) { oA.play(); } else { oA.pause(); } paintOff(); return; }
-    try { if (window.__m2stopApp) window.__m2stopApp(); } catch (e) {}
-    stopAyah();
-    try {
-      var c = await caches.open(AUDIO_CACHE);
-      var r = await c.match(u);
-      if (!r) { dlShow('النسخة المحفوظة مش موجودة. نزّلها تاني.', null, '<button type="button" data-dlx="1">تمام</button>'); return; }
-      var b = await r.blob();
-      if (oA) { try { oA.pause(); URL.revokeObjectURL(oA.src); } catch (e) {} }
-      oA = new Audio(URL.createObjectURL(b));
-      oKey = u;
-      oA.addEventListener('ended', function () { if (oRep) { try { oA.currentTime = 0; oA.play(); } catch (e2) {} } else { oKey = ''; paintOff(); } });
-      oA.play();
-      paintOff();
-    } catch (e) { dlShow('مش قادر أشغّل النسخة المحفوظة.', null, '<button type="button" data-dlx="1">تمام</button>'); }
-  }
-
-
-  function offAskDel(u) {
-    offItems().then(function (items) {
-      var it = null;
-      for (var i = 0; i < items.length; i++) { if (items[i].url === u) { it = items[i]; break; } }
-      var nm = it ? it.su : '';
-      var sz = it && it.size ? ' (' + mbTxt(it.size) + ')' : '';
-      dlShow('تمسح تحميل سورة ' + nm + sz + '؟', null, '<button type="button" class="pri" data-offdelgo="' + u + '">امسح</button><button type="button" data-dlx="1">إلغاء</button>');
+  function hookAudio() {
+    var a = document.getElementById('audio');
+    if (!a || a.__m2h) return;
+    a.__m2h = 1;
+    a.addEventListener('play', function () { paintOff(); });
+    a.addEventListener('pause', function () { paintOff(); });
+    a.addEventListener('ended', function () {
+      if (oRep && oCur) { try { window.__m2playApp(oCur.rid, oCur.sid); } catch (e) {} }
+      else { paintOff(); }
     });
   }
-  function offAskClear() {
-    offItems().then(function (items) {
-      if (!items.length) { dlShow('مفيش تحميلات تتمسح.', null, '<button type="button" data-dlx="1">تمام</button>'); return; }
-      var total = 0;
-      for (var i = 0; i < items.length; i++) total += items[i].size;
-      dlShow('تمسح كل التحميلات؟ ' + ar(items.length) + ' سورة' + (total ? ' · ' + mbTxt(total) : '') + '. مش هتقدر تسمعهم بدون نت بعد كده.', null, '<button type="button" class="pri" data-offclearok="1">امسح الكل</button><button type="button" data-dlx="1">إلغاء</button>');
-    });
-  }
-
   function mount() {
     var ms = document.getElementById('moresec');
     if (!ms) return;
@@ -671,6 +658,7 @@ function mistCss() {
     w.hidden = !!(lk && lk.hidden);
     closeLine();
     dlWatch();
+    hookAudio();
   }
 
   document.addEventListener('click', function (e) {
