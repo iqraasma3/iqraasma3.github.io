@@ -50,35 +50,6 @@
 <script src="data.js?v=37"></script>
 <script src="adhkar.js"></script>
 <script src="app.js?v=55"></script><script src="extra.js?v=37"></script><script src="share.js?v=1"></script><script src="reciter.js"></script>
-<script>(function(){var TG="https://t.me/XAX_H",SALT="wOt6PFiBAH0nu7S1PEEsoA==",ITER=210000,EXP="Y8nJ2woHAvuoAvXGAmZZKT47T2+RJdXK8Cr2dLSx/hs=",K="quran-supoff.v1",LK="quran-suptry.v1",WIN=6*3600*1000,MAXT=5,DELAY=[2000,4000,8000,16000,30000];
-function isOff(){try{return localStorage.getItem(K)==="1"}catch(e){return false}}
-function setOff(v){try{localStorage.setItem(K,v?"1":"0")}catch(e){}}
-function readCookie(){try{var m=document.cookie.match(/(?:^|;\s*)qsup=([^;]+)/);return m?JSON.parse(decodeURIComponent(m[1])):null}catch(e){return null}}
-function saveLim(v){try{localStorage.setItem(LK,JSON.stringify(v))}catch(e){}try{document.cookie="qsup="+encodeURIComponent(JSON.stringify(v))+";path=/;max-age=15552000;SameSite=Lax"}catch(e){}}
-function lim(){var a={n:0,t:Date.now()};try{var r=JSON.parse(localStorage.getItem(LK)||"{}");if(r&&typeof r.n==="number"&&typeof r.t==="number")a=r}catch(e){}var c=readCookie(),v=a;if(c&&typeof c.n==="number"&&typeof c.t==="number"){if(c.n>a.n||(c.n===a.n&&c.t<a.t))v=c}if(Date.now()-v.t>=WIN)v={n:0,t:Date.now()};return v}
-function clock(ms){var d=new Date(ms),h=d.getHours(),m=d.getMinutes();return(h<10?"0":"")+h+":"+(m<10?"0":"")+m}
-function ico(){return '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.6 6.7-1.5 7.3c-.1.5-.4.6-.8.4l-2.3-1.7-1.1 1.1c-.1.1-.2.2-.5.2l.2-2.3 4.2-3.8c.2-.2 0-.3-.3-.1l-5.2 3.3-2.2-.7c-.5-.2-.5-.4.1-.6l8.6-3.3c.4-.2.8 0 .8.5z"/></svg>'}
-function body(){var o=isOff();return '<div class="qr-tf-h">الدعم الفني</div><div class="qr-actions"><button type="button" class="qr-chip" data-tg aria-label="تواصل معنا على تليجرام" title="تليجرام @XAX_H">'+ico()+'</button><button type="button" class="qr-chip" data-suptog>'+(o?"تشغيل الدعم الفني":"إيقاف الدعم الفني")+'</button></div>'}
-function paint(){var w=document.querySelector(".qr-supp-in");if(w)w.innerHTML=body()}
-function add(){var l=document.getElementById("look");if(l&&l.querySelector("[data-lk]")&&!l.querySelector("[data-tg]")){var d=document.createElement("div");d.className="qr-supp-in";d.innerHTML=body();l.appendChild(d)}}
-function box(id){var m=document.getElementById(id);if(!m){m=document.createElement("div");m.id=id;m.className="qr-supmsg";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");document.body.appendChild(m)}return m}
-function info(txt){var m=box("supmsg");m.innerHTML='<div class="qr-supbox"><p id="suptxt"></p><button type="button" class="qr-chip qr-go" id="supok">تمام</button></div>';m.querySelector("#suptxt").textContent=txt;m.hidden=false;m.onclick=function(x){if(x.target===m||x.target.id==="supok")m.hidden=true};var b=m.querySelector("#supok");if(b)b.focus()}
-function ask(){var L=lim();if(L.n>=MAXT){info("محاولات كتير غلط. القفل شغال لحد "+clock(L.t+WIN)+" وبعدها تقدر تجرب تاني.");return}
-var m=box("suptog");m.innerHTML='<div class="qr-supbox"><p class="qr-sup-t">اكتب الباسورد عشان '+(isOff()?"تشغّل":"توقف")+' الدعم الفني</p><input id="suppw" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" aria-label="الباسورد" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line,#e1e7f1);background:var(--surf2,#f7f9fd);color:var(--ink,#141a24);font-size:16px;text-align:center"><p class="qr-note" id="supm" style="margin:8px 0 0"></p><div class="qr-actions" style="margin-top:10px"><button type="button" class="qr-chip qr-go" id="supgo">تأكيد</button><button type="button" class="qr-chip" id="supc">إلغاء</button></div></div>';
-m.hidden=false;var inp=m.querySelector("#suppw"),msg=m.querySelector("#supm"),go=m.querySelector("#supgo"),tick=0;inp.value="";inp.focus();
-m.querySelector("#supc").onclick=function(){clearInterval(tick);inp.value="";m.hidden=true};
-m.onclick=function(x){if(x.target===m){clearInterval(tick);inp.value="";m.hidden=true}};
-go.onclick=async function(){if(go.disabled)return;var pw=inp.value;inp.value="";if(!pw){msg.textContent="اكتب الباسورد الأول.";return}
-go.disabled=true;msg.textContent="بنتأكد…";var ok=false;try{ok=await check(pw)}catch(e){ok=false}pw=null;
-if(ok){saveLim({n:0,t:Date.now()});setOff(!isOff());m.hidden=true;paint();return}
-var v=lim();v.n=(v.n||0)+1;if(Date.now()-v.t>=WIN)v={n:1,t:Date.now()};saveLim(v);
-if(v.n>=MAXT){m.hidden=true;info("محاولات كتير غلط. القفل شغال لحد "+clock(v.t+WIN)+" وبعدها تقدر تجرب تاني.");return}
-var d=DELAY[Math.min(v.n,MAXT)-1]||30000,left=Math.round(d/1000);msg.textContent="الباسورد غلط. استنى "+left+" ثانية.";
-clearInterval(tick);tick=setInterval(function(){left--;if(left>0){msg.textContent="الباسورد غلط. استنى "+left+" ثانية."}else{clearInterval(tick);msg.textContent="جرّب تاني. فاضل "+(MAXT-v.n)+" محاولات.";go.disabled=false}},1000)};
-inp.addEventListener("keydown",function(e){if(e.key==="Enter")go.click()})}
-async function check(pw){if(!(window.crypto&&crypto.subtle&&crypto.subtle.deriveBits))return false;var enc=new TextEncoder(),salt=Uint8Array.from(atob(SALT),function(c){return c.charCodeAt(0)});var k=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);var bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:salt,iterations:ITER,hash:"SHA-256"},k,256);var b=new Uint8Array(bits),s="";for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)===EXP}
-window.__supReady=1;function tick(){var l=document.getElementById("look");if(!l)return;var d=l.querySelector(".qr-supp-in");if(!d||!d.querySelector("[data-tg]")){if(!d){d=document.createElement("div");d.className="qr-supp-in"}d.innerHTML=body();l.appendChild(d)}}setInterval(tick,700);document.addEventListener("click",function(e){if(e.target.closest("[data-tab]"))setTimeout(tick,120)},true);document.addEventListener("DOMContentLoaded",boot);document.addEventListener("click",function(e){if(e.target.closest("[data-tab]"))setTimeout(boot,150)},true);if(document.readyState!=="loading")boot();
-document.addEventListener("click",function(e){var t=e.target.closest("[data-tg]");if(t){if(isOff()){info("الدعم متوقف حاليا ):");return}window.open(TG,"_blank","noopener");return}var g=e.target.closest("[data-suptog]");if(g){e.preventDefault();ask()}});
-addEventListener("keydown",function(e){if(e.key==="Escape"){var a=document.getElementById("supmsg"),b=document.getElementById("suptog");if(a)a.hidden=true;if(b)b.hidden=true}})})()</script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script src="support.js?v=1"></script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>
