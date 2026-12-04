@@ -118,11 +118,12 @@ el.innerHTML=`<div class="qr-row-h"><h2 class="qr-h2">قراءة سورة ${esc(
 <label class="qr-lab">السرعة<select class="qr-sel" id="spd"><option value="1"${spd===1?' selected':''}>عادية</option><option value="0.75"${spd===0.75?' selected':''}>بطيئة ٠٫٧٥×</option><option value="0.6"${spd===0.6?' selected':''}>أبطأ ٠٫٦×</option></select></label></div>
 <div class="qr-tools qr-fontrow"><div class="qr-lab">حجم الخط<div class="qr-fsr"><button type="button" class="qr-chip" id="fsm" aria-label="تصغير الخط">أ−</button><input type="range" id="fsr" min="18" max="64" step="2" value="${fs}" aria-label="حجم الخط"><button type="button" class="qr-chip" id="fsp" aria-label="تكبير الخط">أ+</button><span class="qr-fsl" id="fslab">${ar(fs)}</span></div></div><label class="qr-lab">نوع الخط<select class="qr-sel" id="ffsel">${FF.map(x=>`<option value="${x[0]}"${x[0]===ff?' selected':''}>${esc(x[1])}</option>`).join('')}</select></label></div>
 <div class="qr-actions"><button type="button" class="qr-chip" id="playall">▶ تشغيل الآيات بالترتيب</button><button type="button" class="qr-chip" id="alltf" aria-pressed="false">عرض التفسير لكل الآيات</button></div>
+<div id="roff" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0"><button type="button" class="qr-chip" id="dlbtn">⬇ تحميل السورة للاستماع أوفلاين</button><span class="qr-fsl" id="dlnote"></span></div>
 <p class="qr-note qr-hint">المس أي آية عشان تظهر أدواتها، واضغط مطوّل على أي أيقونة عشان تعرف وظيفتها.</p>
 
 <p class="qr-err" id="rerr" role="alert" hidden></p><div class="qr-bsm" id="rbsm" hidden>بسم الله الرحمن الرحيم</div><div id="rbody" class="qr-rbody"><p class="qr-empty">جاري تحميل الآيات…</p></div>`;
 el.scrollIntoView({behavior:'smooth',block:'start'});
-getJ(API+'surah/'+s+'/quran-uthmani').then(d=>{if(!rd||rd.s!==s)return;rd.ayahs=d.data.ayahs.map(a=>({n:a.numberInSurah,t:stripB(a.text,s,a.numberInSurah)}));$('rbsm').hidden=(s===1||s===9);$('rbody').innerHTML=rd.ayahs.map(ayHtml).join('');$('qzto').value=rd.ayahs.length;$('qzfrom').value=1;$('qzfrom').max=$('qzto').max=rd.ayahs.length;if(focus){const a=document.getElementById('ay-'+focus);if(a){a.scrollIntoView({block:'center'});a.classList.add('is-hit')}}mark();loadAsbab(s)}).catch(()=>{if(!rd||rd.s!==s)return;$('rbody').innerHTML='';const e=$('rerr');e.textContent='تعذّر تحميل نص السورة. تأكد من الاتصال وجرّب تاني.';e.hidden=false})}
+getJ(API+'surah/'+s+'/quran-uthmani').then(d=>{if(!rd||rd.s!==s)return;rd.ayahs=d.data.ayahs.map(a=>({n:a.numberInSurah,t:stripB(a.text,s,a.numberInSurah)}));$('rbsm').hidden=(s===1||s===9);$('rbody').innerHTML=rd.ayahs.map(ayHtml).join('');$('qzto').value=rd.ayahs.length;$('qzfrom').value=1;$('qzfrom').max=$('qzto').max=rd.ayahs.length;if(focus){const a=document.getElementById('ay-'+focus);if(a){a.scrollIntoView({block:'center'});a.classList.add('is-hit')}}mark();offPaint();loadAsbab(s)}).catch(()=>{if(!rd||rd.s!==s)return;$('rbody').innerHTML='';const e=$('rerr');e.textContent='تعذّر تحميل نص السورة. تأكد من الاتصال وجرّب تاني.';e.hidden=false})}
 
 const ASB='https://cdn.jsdelivr.net/gh/mostafaahmed97/asbab-al-nuzul-dataset@main/data/structured/json/';
 const ac={};
@@ -149,7 +150,7 @@ if(t.id==='fsm'){setFs(fs-2);return}if(t.id==='fsp'){setFs(fs+2);return}
 if(t.id==='tstop'){stopAyah();const st=$('tstat');if(st)st.textContent='';return}});
 function setFs(v){fs=Math.max(18,Math.min(64,v));store.set('quran-fs.v1',fs);applyFont();const r=document.getElementById('fsr');if(r)r.value=fs}
 $('reader').addEventListener('input',e=>{if(e.target.id==='fsr')setFs(+e.target.value)});
-$('reader').addEventListener('change',e=>{const t=e.target;if(t.id==='ffsel'){ff=t.value;store.set('quran-ff.v1',ff);applyFont();return}if(t.id==='ayrec'){ayR=t.value;store.set('quran-ayah-reciter.v1',ayR)}
+$('reader').addEventListener('change',e=>{const t=e.target;if(t.id==='ffsel'){ff=t.value;store.set('quran-ff.v1',ff);applyFont();return}if(t.id==='ayrec'){ayR=t.value;store.set('quran-ayah-reciter.v1',ayR);offPaint()}
 else if(t.id==='spd'){spd=+t.value;store.set('quran-speed.v1',spd);if(!(tm&&tm.kind==='kids'))ay.playbackRate=spd}
 else if(t.id==='tfsel'){tfId=t.value;store.set('quran-tafsir.v1',tfId);if(rd){Object.keys(rd.open).forEach(n=>showTf(+n))}}});
 $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-rd]');if(b){e.stopPropagation();openReader(+b.dataset.rd)}},true);
@@ -163,6 +164,7 @@ const uniTotal=()=>UNI.files.length+UNI.sharh.length;
 const uniNeed=()=>UNI.done<uniTotal();
 const bookName=b=>b==='bukhari'?'صحيح البخاري':'صحيح مسلم';
 function uniProgress(){const c=$('qcount');if(c&&uniNeed())c.textContent='بندوّر في الأحاديث والشرح… ('+ar(UNI.done)+' من '+ar(uniTotal())+')'}
+function uniCount(){const c=$('qcount');if(!c)return;c.textContent=qres.length?'النتائج: '+ar(qres.length)+' آية':'مفيش نتيجة للكلمة دي.'}
 function uniLoad(){
  if(!uniNeed()||UNI.busy)return;
  UNI.busy=1;uniProgress();
@@ -171,7 +173,7 @@ function uniLoad(){
   const f=i<UNI.files.length?UNI.files[i]:UNI.sharh[i-UNI.files.length];
   const sc=document.createElement('script');sc.src=f;sc.async=true;
   const fin=function(ok){if(UNI.loaded[i])return;UNI.loaded[i]=ok?1:2;UNI.done++;if(!ok)UNI.fail++;uniProgress();
-   if(UNI.done>=uniTotal())UNI.busy=0;
+   if(UNI.done>=uniTotal()){UNI.busy=0;uniCount()}
    if(UNI.pending)uniRun(UNI.pending.q,UNI.pending.seq);
   };
   sc.onload=function(){fin(1)};
@@ -220,6 +222,50 @@ $('qsearch').addEventListener('input',()=>{clearTimeout(qtimer);qtimer=setTimeou
 $('qwhole').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');b.classList.toggle('is-on');runQ()};
 $('qmore').onclick=()=>{qlim+=30;renderQ(nq($('qsearch').value))};
 $('qres').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.sp){const [s,n]=t.dataset.sp.split(':').map(Number);if(ap&&ap.s===s&&ap.n===n&&!ay.paused)stopAyah();else{tm=null;playAyah(s,n,'one')}}else if(t.dataset.go){const [s,n]=t.dataset.go.split(':').map(Number);openReader(s,n)}});
+
+/* ---- تحميل السورة للاستماع أوفلاين ---- */
+const OK_OFF='quran-offline.v1',OAC='qr-audio-v1';
+const OFF={busy:null,pct:0};
+function offMap(){try{return JSON.parse(localStorage.getItem(OK_OFF)||'{}')||{}}catch(e){return {}}}
+function offSave(m){try{localStorage.setItem(OK_OFF,JSON.stringify(m))}catch(e){}}
+function mb(b){return (b/1048576).toFixed(1).replace('.',',')}
+function offKey(){return rd?rd.s+':'+aFolder():''}
+function offPaint(){
+ const btn=$('dlbtn'),note=$('dlnote');if(!btn||!rd)return;
+ const k=offKey(),cur=offMap()[k];
+ if(OFF.busy===k){btn.disabled=true;btn.textContent='⏳ بينزّل… '+ar(OFF.pct)+'%';note.textContent='سيب الصفحة مفتوحة لحد ما يخلص.';return}
+ btn.disabled=false;
+ if(cur){btn.textContent='✓ متاحة أوفلاين · '+mb(cur.b)+' ميجا';note.textContent='دوس عشان تمسح التحميل.'}
+ else{btn.textContent='⬇ تحميل السورة للاستماع أوفلاين';note.textContent=rd.ayahs?'الحجم تقريبًا '+mb(rd.ayahs.length*42000)+' ميجا':' '}
+}
+async function offDl(){
+ if(!rd||!rd.ayahs)return;
+ if(!('caches' in window)){const n=$('dlnote');if(n)n.textContent='المتصفح ده مش بيدعم الحفظ أوفلاين.';return}
+ const s=rd.s,f=aFolder(),k=s+':'+f,N=rd.ayahs.length,m=offMap();
+ if(OFF.busy===k)return;
+ if(m[k]){
+  try{const c=await caches.open(OAC);for(let n=1;n<=N;n++){try{await c.delete(ayUrl(f,s,n))}catch(e){}}delete m[k];offSave(m)}catch(e){}
+  offPaint();return;
+ }
+ OFF.busy=k;OFF.pct=0;offPaint();
+ let bytes=0;
+ try{
+  const c=await caches.open(OAC);
+  for(let n=1;n<=N;n++){
+   const u=ayUrl(f,s,n);
+   if(!rd||rd.s!==s)break;
+   let hit=null;try{hit=await c.match(u)}catch(e){}
+   if(hit){try{bytes+=(await hit.clone().blob()).size}catch(e){}}
+   else{
+    try{const r=await fetch(u,{cache:'no-store'});if(r.ok){const b=await r.clone().blob();bytes+=b.size;await c.put(u,new Response(b,{headers:{'Content-Type':'audio/mpeg'}}))}}catch(e){}
+   }
+   OFF.pct=Math.round(n*100/N);if(n%4===0||n===N)offPaint();
+  }
+  if(bytes>0){m[k]={b:bytes,n:N,folder:f,t:Date.now()};offSave(m)}
+ }catch(e){}
+ OFF.busy=null;offPaint();
+}
+document.addEventListener('click',e=>{const t=e.target;if(t&&t.id==='dlbtn'){offDl()}});
 
 /* ===== شريط التبويبات ===== */
 const TABS=['listen','read','search','fav','wird','more'];let tab='listen',lastSur=store.get('quran-last-surah.v1',1);
