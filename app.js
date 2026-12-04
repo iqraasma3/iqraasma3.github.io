@@ -111,13 +111,13 @@ const ICO={pause:'<rect x="8" y="5" width="3.2" height="14" rx="1.2" fill="curre
 function ico(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO[n]||'')+'</svg>'}
 function ayHtml(a){const nm=esc(sur(rd.s).name);return`<article class="qr-ay" id="ay-${a.n}" data-n="${a.n}"><div class="qr-ay-t">${esc(a.t)} <span class="qr-ay-no">﴿${ar(a.n)}﴾</span></div><div class="qr-ay-b"><button type="button" class="qr-mini qr-ico" data-ap="${a.n}" aria-pressed="false" aria-label="استمع" title="استمع">${ico('play')}</button><button type="button" class="qr-mini qr-ico" data-at="${a.n}" aria-expanded="false" aria-label="تفسير" title="تفسير">${ico('book')}</button><button type="button" class="qr-mini qr-ico" data-pla="${a.n}" aria-label="أضف لقائمة" title="أضف لقائمة">${ico('add')}</button><button type="button" class="qr-mini qr-ico" data-sb="${a.n}" aria-expanded="false" hidden aria-label="سبب النزول" title="سبب النزول">${ico('asbab')}</button><button type="button" class="qr-mini qr-ico" data-bm="${a.n}" aria-pressed="false" aria-label="علّم" title="علّم">${ico('bookmark')}</button><button type="button" class="qr-mini qr-ico" data-sh="${a.n}" aria-label="مشاركة" title="مشاركة">${ico('share')}</button><button type="button" class="qr-mini qr-ico" data-img="${a.n}" data-s="${rd.s}" data-name="${nm}" aria-label="صورة" title="صورة">${ico('img')}</button></div><div class="qr-ay-tf" id="tf-${a.n}" hidden></div><div class="qr-ay-tf qr-sbab" id="sb-${a.n}" hidden></div></article>`}
 function selOpts(list,cur){return list.map(x=>`<option value="${x[0]}"${x[0]===cur?' selected':''}>${esc(x[1])}</option>`).join('')}
-function openReader(s,focus){stopAyah();rd={s,ayahs:null,open:{},all:false};const su=sur(s),cur=ayR||(arec(reciterId)?reciterId:'alafasy');const el=$('reader');el.hidden=false;el.classList.toggle('qr-hz',hzOn);
+function openReader(s,focus){stopAyah();rd={s,ayahs:null,open:{},all:false};const su=sur(s),cur=ayR||(arec(reciterId)?reciterId:'alafasy');const el=$('reader');el.hidden=false;
 el.innerHTML=`<div class="qr-row-h"><h2 class="qr-h2">قراءة سورة ${esc(su.name)}</h2><button type="button" class="qr-chip" id="rclose">إغلاق ✕</button></div>
 <div class="qr-tools"><label class="qr-lab">قارئ الآيات<select class="qr-sel" id="ayrec">${AR.map(x=>`<option value="${x[0]}"${x[0]===cur?' selected':''}>${esc(x[1])}</option>`).join('')}</select></label>
 <label class="qr-lab">التفسير<select class="qr-sel" id="tfsel">${selOpts(TF,tfId)}</select></label>
 <label class="qr-lab">السرعة<select class="qr-sel" id="spd"><option value="1"${spd===1?' selected':''}>عادية</option><option value="0.75"${spd===0.75?' selected':''}>بطيئة ٠٫٧٥×</option><option value="0.6"${spd===0.6?' selected':''}>أبطأ ٠٫٦×</option></select></label></div>
 <div class="qr-tools qr-fontrow"><div class="qr-lab">حجم الخط<div class="qr-fsr"><button type="button" class="qr-chip" id="fsm" aria-label="تصغير الخط">أ−</button><input type="range" id="fsr" min="18" max="64" step="2" value="${fs}" aria-label="حجم الخط"><button type="button" class="qr-chip" id="fsp" aria-label="تكبير الخط">أ+</button><span class="qr-fsl" id="fslab">${ar(fs)}</span></div></div><label class="qr-lab">نوع الخط<select class="qr-sel" id="ffsel">${FF.map(x=>`<option value="${x[0]}"${x[0]===ff?' selected':''}>${esc(x[1])}</option>`).join('')}</select></label></div>
-<div class="qr-actions"><button type="button" class="qr-chip" id="playall">▶ تشغيل الآيات بالترتيب</button><button type="button" class="qr-chip" id="alltf" aria-pressed="false">عرض التفسير لكل الآيات</button><button type="button" class="qr-chip${hzOn?" is-on":""}" id="hztog" aria-pressed="${hzOn}">👁 وضع الحفظ</button></div><div class="qr-hzctl" id="hzctl"${hzOn?"":" hidden"}><button type="button" class="qr-chip" id="hzprev">→ السابق</button><button type="button" class="qr-chip" id="hznext">التالي ←</button><button type="button" class="qr-chip" id="hzall">اكشف الكل</button><span class="qr-hzstat" id="hzstat">اضغط على الآية عشان تظهر</span></div>
+<div class="qr-actions"><button type="button" class="qr-chip" id="playall">▶ تشغيل الآيات بالترتيب</button><button type="button" class="qr-chip" id="alltf" aria-pressed="false">عرض التفسير لكل الآيات</button></div>
 <div class="qr-tools"><label class="qr-lab">تكرار كل آية (للحفظ)<select class="qr-sel" id="ayrep" aria-label="تكرار الآية">${selOpts([[0,"بدون تكرار"],[2,"٣ مرات"],[4,"٥ مرات"],[9,"١٠ مرات"],[-1,"بلا نهاية"]],ayRep)}</select></label></div>
 <div id="roff" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0"><button type="button" class="qr-chip" id="dlbtn">⬇ تحميل السورة للاستماع أوفلاين</button><span class="qr-fsl" id="dlnote"></span></div>
 <p class="qr-note qr-hint">المس أي آية عشان تظهر أدواتها، واضغط مطوّل على أي أيقونة عشان تعرف وظيفتها.</p>
@@ -777,20 +777,6 @@ function fsBar(){
 function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms||8)}catch(e){}}
 function dlFill(s,p){const b=document.querySelector('.qr-card-dl[data-dl="'+s+'"]');if(b){b.style.setProperty('--p',p||0);b.classList.toggle('is-dling',(p||0)>0&&p<1)}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],.qr-chip,.qr-btn,.qr-card-main,.qr-rec-main,.qr-mcard,.qr-heart,.qr-mini,.qr-mres');if(t)buzz(8)},true);
-/* ===== وضع الحفظ ===== */
-var hzOn=store.get('quran-hz.v1',false)===true,hzI=0;
-function hzAys(){return Array.prototype.slice.call(document.querySelectorAll('#reader .qr-ay'))}
-function hzSync(){const b=document.getElementById('hztog');if(b){b.setAttribute('aria-pressed',hzOn);b.classList.toggle('is-on',hzOn)}const c=document.getElementById('hzctl');if(c)c.hidden=!hzOn;const r=document.getElementById('reader');if(r)r.classList.toggle('qr-hz',hzOn);if(!hzOn)hzAys().forEach(function(a){a.classList.remove('is-rv')})}
-function hzGo(d){const a=hzAys();if(!a.length)return;hzI=Math.max(0,Math.min(a.length-1,(hzI||0)+d));a.forEach(function(x,i){x.classList.toggle('is-rv',i===hzI)});a[hzI].scrollIntoView({behavior:'smooth',block:'center'});const st=document.getElementById('hzstat');if(st)st.textContent='الآية '+ar(hzI+1)+' من '+ar(a.length)}
-document.addEventListener('click',function(e){
- var tt=e.target.closest?e.target.closest('#reader .qr-ay-t'):null;
- if(tt&&hzOn){const card=tt.closest('.qr-ay');if(card)card.classList.toggle('is-rv');return}
- const id=e.target.id;
- if(id==='hztog'){hzOn=!hzOn;store.set('quran-hz.v1',hzOn);hzSync();if(hzOn){const a=hzAys();hzI=0;a.forEach(function(x,i){x.classList.toggle('is-rv',i===0)});if(a[0])a[0].scrollIntoView({behavior:'smooth',block:'center'})}return}
- if(id==='hznext'){hzGo(1);return}
- if(id==='hzprev'){hzGo(-1);return}
- if(id==='hzall'){const a=hzAys();const all=a.every(function(x){return x.classList.contains('is-rv')});a.forEach(function(x){x.classList.toggle('is-rv',!all)});return}
-});
 /* ===== مشغّل مصغّر ===== */
 (function(){
  const au=document.getElementById('audio');if(!au)return;
