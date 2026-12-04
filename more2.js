@@ -142,9 +142,9 @@ function mistCss() {
 
   /* ---------- rows ---------- */
   function rowsHtml() {
-    return '<button type="button" class="qr-m2-row" data-m2fav>' +
-        '<span class="qr-m2-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-7.6-9.6A4.2 4.2 0 0 1 12 7.9a4.2 4.2 0 0 1 7.6 2.8c0 5-7.6 9.6-7.6 9.6z"/></svg></span>' +
-        '<span class="qr-m2-t">المفضلة<span class="qr-m2-s">السور والقرّاء اللي حفظتهم</span></span>' +
+    return '<button type="button" class="qr-m2-row" data-m2off>' +
+        '<span class="qr-m2-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6v11"/><path d="M7.6 10.4 12 14.8l4.4-4.4"/><path d="M4.2 17.4v1.8a1.6 1.6 0 0 0 1.6 1.6h12.4a1.6 1.6 0 0 0 1.6-1.6v-1.8"/></svg></span>' +
+        '<span class="qr-m2-t">أوفلاين<span class="qr-m2-s">السور المحمّلة على جهازك</span></span>' +
         '<span class="qr-m2-chev" aria-hidden="true">›</span></button>' +
       '<button type="button" class="qr-m2-row" data-m2mist style="margin-top:8px">' +
         '<span class="qr-m2-ico" aria-hidden="true">' + IC.mist + '</span>' +
@@ -176,14 +176,14 @@ function mistCss() {
   function open(id) {
     css();
     var el = document.getElementById(id);
-    if (!el) el = screen(id, id === 'm2radio' ? 'الإذاعة' : (id === 'm2mist' ? 'أخطاء التلاوة' : (id === 'm2fav' ? 'المفضلة' : 'حصن المسلم')));
+    if (!el) el = screen(id, id === 'm2radio' ? 'الإذاعة' : (id === 'm2mist' ? 'أخطاء التلاوة' : (id === 'm2off' ? 'أوفلاين' : 'حصن المسلم')));
     if (!el) return null;
     el.hidden = false;
     document.body.style.overflow = 'hidden';
     return el;
   }
   function closeAll() {
-    ['m2radio', 'm2hisn', 'm2mist', 'm2fav'].forEach(function (id) { var el = document.getElementById(id); if (el) el.hidden = true; });
+    ['m2radio', 'm2hisn', 'm2mist', 'm2off'].forEach(function (id) { var el = document.getElementById(id); if (el) el.hidden = true; });
     document.body.style.overflow = '';
     stopRadio();
     stopAyah();
@@ -485,9 +485,12 @@ function mistCss() {
       return;
     }
     try { if (navigator.storage && navigator.storage.persist) { await navigator.storage.persist(); } } catch (e) {}
+    var headSz = 0;
+    try { var hr = await fetch(u, { method: 'HEAD', cache: 'no-store' }); if (hr && hr.ok) headSz = +hr.headers.get('content-length') || 0; } catch (e4) {}
     var free = await dlFree();
-    var freeTxt = free == null ? '' : ' \u0627\u0644\u0645\u062a\u0627\u062d \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643 \u062d\u0648\u0627\u0644\u064a ' + mbTxt(free) + '.';
-    dlShow('\u062a\u062d\u0645\u064a\u0644 \u0633\u0648\u0631\u0629 ' + su.name + ' \u0628\u0635\u0648\u062a ' + r.name + ' \u0644\u0644\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0628\u062f\u0648\u0646 \u0646\u062a.' + freeTxt, null, '<button type="button" class="pri" data-dlgo="' + rid + ':' + sid + '">\u0643\u0645\u0651\u0644</button><button type="button" data-dlx="1">\u0625\u0644\u063a\u0627\u0621</button>');
+    var szTxt = 'حجم السورة: ' + (headSz ? mbTxt(headSz) : 'مش معروف دلوقتي') + '.';
+    var freeTxt = free == null ? '' : ' · المتاح على جهازك: ' + mbTxt(free) + '.';
+    dlShow('\u062a\u062d\u0645\u064a\u0644 \u0633\u0648\u0631\u0629 ' + su.name + ' \u0628\u0635\u0648\u062a ' + r.name + ' \u0644\u0644\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0628\u062f\u0648\u0646 \u0646\u062a.' + szTxt + freeTxt, null, '<button type="button" class="pri" data-dlgo="' + rid + ':' + sid + '">\u0643\u0645\u0651\u0644</button><button type="button" data-dlx="1">\u0625\u0644\u063a\u0627\u0621</button>');
   }
   async function dlGo(rid, sid) {
     if (dlBusy) return;
@@ -536,6 +539,50 @@ function mistCss() {
     new MutationObserver(function () { clearTimeout(t); t = setTimeout(refreshMarks, 250); }).observe(g, { childList: true });
     refreshMarks();
   }
+
+  /* ---------- offline screen ---------- */
+  async function offItems() {
+    var c = await caches.open(AUDIO_CACHE);
+    var keys = await c.keys();
+    var sz = dlSizes(), out = [];
+    var R = window.RECITERS || [], S = window.SURAHS || [];
+    for (var i = 0; i < keys.length; i++) {
+      var u = keys[i].url;
+      var m = u.match(/\/(\d{3})\.mp3$/);
+      var sid = m ? +m[1] : 0;
+      if (!sid) continue;
+      var rec = null;
+      for (var j = 0; j < R.length; j++) { if (surUrl(R[j].id, sid) === u) { rec = R[j]; break; } }
+      var su = null;
+      for (var k = 0; k < S.length; k++) { if (+S[k].id === sid) { su = S[k]; break; } }
+      out.push({ url: u, sid: sid, su: su ? su.name : String(sid), rec: rec ? rec.name : '', size: sz[u] || 0 });
+    }
+    out.sort(function (a, b) { return a.sid - b.sid; });
+    return out;
+  }
+  async function offBody() {
+    favCss();
+    var b = document.getElementById('m2off-body');
+    if (!b) return;
+    var items = await offItems();
+    var total = 0;
+    for (var i = 0; i < items.length; i++) total += items[i].size;
+    var html = '';
+    if (!items.length) {
+      html = '<p class="qr-hs-ref">لسه مفيش سور محمّلة. دوس سهم التحميل جنب أي سورة في صفحة الاستماع.</p>';
+    } else {
+      html += '<p class="qr-dlsum" style="margin:0 0 10px">محمّل للاستخدام بدون نت: ' + ar(items.length) + ' سورة' + (total ? ' · ' + mbTxt(total) : '') + '</p>';
+      for (var j = 0; j < items.length; j++) {
+        var it = items[j];
+        html += '<div class="qr-fv-item"><div class="qr-fv-main" style="cursor:default"><span class="qr-fv-t">' + esc(it.su) +
+          '<span class="qr-fv-s">' + esc(it.rec) + (it.size ? ' · ' + mbTxt(it.size) : '') + '</span></span></div>' +
+          '<button type="button" class="qr-fv-x" data-offdel="' + it.url + '">\u00d7</button></div>';
+      }
+      html += '<button type="button" class="qr-fv-add" data-offclear="1" style="border-style:solid;color:#b3261e;border-color:color-mix(in srgb,#b3261e 35%,transparent)">امسح كل التحميلات</button>';
+    }
+    b.innerHTML = html;
+  }
+
   function mount() {
     var ms = document.getElementById('moresec');
     if (!ms) return;
@@ -562,6 +609,11 @@ function mistCss() {
     var dgo = e.target.closest('[data-dlgo]');
     if (dgo) { e.preventDefault(); var dgs = dgo.getAttribute('data-dlgo').split(':'); dlGo(dgs[0], dgs[1]); return; }
     if (e.target.closest('[data-m2fav]')) { e.preventDefault(); if (open('m2fav')) favBody(); return; }
+    if (e.target.closest('[data-m2off]')) { e.preventDefault(); if (open('m2off')) offBody(); return; }
+    var offDel = e.target.closest('[data-offdel]');
+    if (offDel) { e.preventDefault(); dlDel(offDel.getAttribute('data-offdel')); setTimeout(offBody, 500); return; }
+    var offClr = e.target.closest('[data-offclear]');
+    if (offClr) { e.preventDefault(); (async function () { try { var cc = await caches.open(AUDIO_CACHE); var kk = await cc.keys(); for (var qi = 0; qi < kk.length; qi++) { await cc.delete(kk[qi].url); dlSizeSet(kk[qi].url, 0); } } catch (e2) {} dlHide(); refreshMarks(); offBody(); })(); return; }
     var fg = e.target.closest('[data-favgo]');
     if (fg) { e.preventDefault(); var fgs = fg.getAttribute('data-favgo').split(':'); favGo(fgs[0], fgs[1]); return; }
     var fd = e.target.closest('[data-favdel]');
