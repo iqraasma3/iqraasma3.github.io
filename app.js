@@ -784,7 +784,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],.qr-c
  document.body.appendChild(bar);
  const upd=function(){if(!cur){bar.classList.remove('is-on');return}const rr=rec(cur.reciter),ss=sur(cur.surah);const a=document.getElementById('qmt'),b2=document.getElementById('qms'),pb=document.getElementById('qmb');
   if(a)a.textContent='سورة '+ss.name;if(b2)b2.textContent=rr.name;const pr=audio.duration?audio.currentTime/audio.duration:0;if(pb)pb.style.transform='scaleX('+pr+')';bar.classList.toggle('is-play',!audio.paused)};
- setInterval(function(){const p=document.getElementById('player');if(!p||!cur){bar.classList.remove('is-on');return}const r2=p.getBoundingClientRect();const out=(r2.bottom<0||r2.top>window.innerHeight);bar.classList.toggle('is-on',out);if(out)upd()},900);
+ function miniUpd(){const p=document.getElementById('player');if(!p||!cur){bar.classList.remove('is-on');return}const r2=p.getBoundingClientRect();const out=(r2.bottom<0);bar.classList.toggle('is-on',out);if(out)upd()}window.addEventListener('scroll',miniUpd,{passive:true});audio.addEventListener('play',miniUpd);audio.addEventListener('pause',miniUpd);audio.addEventListener('timeupdate',miniUpd);setTimeout(miniUpd,600);
  document.getElementById('qmmain').onclick=function(){const p=document.getElementById('player');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})};
  document.getElementById('qmpp').onclick=function(e){e.stopPropagation();toggle()};
 })();
