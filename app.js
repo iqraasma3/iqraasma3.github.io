@@ -20,10 +20,10 @@ $('pbody').innerHTML=`<div class="qr-now"><span class="qr-avatar qr-avatar-lg">$
 <input class="qr-seek" id="seek" type="range" min="0" max="0" step="1" value="0" aria-label="موضع التشغيل"><div class="qr-times"><span id="tc">٠٠:٠٠</span><span id="td">٠٠:٠٠</span></div>
 <div class="qr-ctrls"><button type="button" class="qr-btn" id="next" aria-label="السورة التالية">${ico('next')}</button><button type="button" class="qr-btn" id="back" aria-label="رجوع ١٥ ثانية">−١٥</button><button type="button" class="qr-btn qr-play" id="pp" aria-label="تشغيل"></button><button type="button" class="qr-btn" id="fwd" aria-label="تقديم ١٥ ثانية">+١٥</button><button type="button" class="qr-btn" id="prev" aria-label="السورة السابقة">${ico('prev')}</button></div>
 <div class="qr-rep"><label class="qr-lab">تكرار السورة<select class="qr-sel" id="rep" aria-label="عدد مرات تكرار السورة">${[[0,'بدون تكرار'],[1,'مرة إضافية (٢ مرات)'],[2,'مرتين إضافيتين (٣ مرات)'],[3,'٣ مرات إضافية'],[5,'٥ مرات إضافية'],[10,'١٠ مرات إضافية'],[-1,'عدد آخر…']].map(o=>`<option value="${o[0]}"${(o[0]===repN||(o[0]===-1&&![0,1,2,3,5,10].includes(repN)))?' selected':''}>${o[1]}</option>`).join('')}</select></label><input class="qr-num-in" id="repn" type="number" inputmode="numeric" min="1" max="99" value="${repN||5}" aria-label="عدد مرات التكرار" ${[0,1,2,3,5,10].includes(repN)?'hidden':''}><p class="qr-tstat" id="repst" aria-live="polite"></p></div>
-<div class="qr-actions"><button type="button" class="qr-chip" id="autob" aria-pressed="${autoRec}">${ico('shuffle')} قارئ مختلف لكل سورة</button><select class="qr-sel" id="autosrc" aria-label="مصدر القرّاء"><option value="all"${autoSrc==='all'?' selected':''}>من كل القرّاء</option><option value="fav"${autoSrc==='fav'?' selected':''}>من المفضلة</option></select><button type="button" class="qr-chip" id="pladd">${ico('add')} أضف لقائمة</button><button type="button" class="qr-chip" id="shuf">${ico('shuffle')} عشوائي</button><button type="button" class="qr-chip" id="px">${ico('x')} إغلاق</button></div><button type="button" class="qr-dl qr-dlb" id="dlp">${ico('dl')} تحميل السورة (MP3)</button><p class="qr-err" id="err" role="alert" hidden></p>`;
+<div class="qr-actions"><button type="button" class="qr-chip" id="autob" aria-pressed="${autoRec}">${ico('shuffle')} قارئ مختلف لكل سورة</button><select class="qr-sel" id="autosrc" aria-label="مصدر القرّاء"><option value="all"${autoSrc==='all'?' selected':''}>من كل القرّاء</option><option value="fav"${autoSrc==='fav'?' selected':''}>من المفضلة</option></select><button type="button" class="qr-chip" id="pladd">${ico('add')} أضف لقائمة</button><button type="button" class="qr-chip" id="shuf">${ico('shuffle')} عشوائي</button><button type="button" class="qr-chip" id="psh">${ico('share')} مشاركة السورة</button><button type="button" class="qr-chip" id="px">${ico('x')} إغلاق</button></div><button type="button" class="qr-dl qr-dlb" id="dlp">${ico('dl')} تحميل السورة (MP3)</button><p class="qr-err" id="err" role="alert" hidden></p>`;
 $('seek').oninput=e=>{audio.currentTime=+e.target.value};$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
 $('back').onclick=()=>{audio.currentTime=Math.max(0,audio.currentTime-15)};$('fwd').onclick=()=>{audio.currentTime=Math.min(audio.duration||0,audio.currentTime+15)};
-$('pp').onclick=toggle;$('shuf').onclick=shufflePlay;$('px').onclick=closePlayer;$('dlp').onclick=()=>{if(window.__m2dlStart)window.__m2dlStart(cur.reciter,cur.surah);else downloadSurah(cur.reciter,cur.surah)};$('rep').onchange=e=>{const v=+e.target.value;if(v===-1){$('repn').hidden=false;setRep(+$('repn').value||1)}else{$('repn').hidden=true;setRep(v)}};$('repn').oninput=e=>{setRep(Math.max(1,Math.min(99,+e.target.value||1)))};updRep();mediaMeta();syncPP();if(audio.duration)onMeta();if(window.__m2dlMark)window.__m2dlMark('dlp',cur.reciter,cur.surah)}
+$('pp').onclick=toggle;$('shuf').onclick=shufflePlay;$('psh').onclick=shareSurah;$('px').onclick=closePlayer;$('dlp').onclick=()=>{if(window.__m2dlStart)window.__m2dlStart(cur.reciter,cur.surah);else downloadSurah(cur.reciter,cur.surah)};$('rep').onchange=e=>{const v=+e.target.value;if(v===-1){$('repn').hidden=false;setRep(+$('repn').value||1)}else{$('repn').hidden=true;setRep(v)}};$('repn').oninput=e=>{setRep(Math.max(1,Math.min(99,+e.target.value||1)))};updRep();mediaMeta();syncPP();if(audio.duration)onMeta();if(window.__m2dlMark)window.__m2dlMark('dlp',cur.reciter,cur.surah)}
 function toggle(){if(!cur)return;if(audio.paused)audio.play().catch(()=>{});else audio.pause()}
 function syncPP(){const b=$('pp');if(b){b.innerHTML=audio.paused?ico('play'):ico('pause');b.setAttribute('aria-label',audio.paused?'تشغيل':'إيقاف مؤقت')}renderGrid()}
 function onMeta(){const k=$('seek');if(!k)return;k.max=audio.duration||0;$('td').textContent=fmt(audio.duration);if(pendingSeek){audio.currentTime=pendingSeek;pendingSeek=0}}
@@ -343,7 +343,7 @@ x.textAlign='center';x.fillStyle='#d9b35a';x.font='44px "Noto Naskh Arabic",seri
 x.fillStyle='#fff';x.font=F();const y0=(H-lines.length*fs*1.9)/2+fs*0.6;lines.forEach((l,i)=>x.fillText(l,W/2,y0+i*fs*1.9));
 x.fillStyle='#d9b35a';x.font='36px "Noto Naskh Arabic",serif';x.fillText('﴿ '+sur(s).name+' : '+ar(n)+' ﴾',W/2,H-110);x.fillStyle='#9fb8af';x.font='28px system-ui';x.fillText('iqraasma3.github.io',W/2,H-65);
 return new Promise(r=>c.toBlob(r,'image/png'))}
-async function shareAyah(s,n){const a=rd&&rd.ayahs&&rd.ayahs.find(x=>x.n===n);if(!a)return;const link=location.origin+location.pathname+'#ayah='+s+':'+n,text='﴿'+a.t+'﴾\n'+sur(s).name+' - آية '+ar(n)+'\n'+link;
+async function shareAyah(s,n){const a=rd&&rd.ayahs&&rd.ayahs.find(x=>x.n===n);if(!a)return;const rid=(ayR&&arec(ayR))?ayR:(arec(reciterId)?reciterId:'alafasy'),link=qlink(s,rid,n),text='﴿'+a.t+'﴾\n'+sur(s).name+' - آية '+ar(n)+'\n'+link;
 try{const blob=await ayahImage(s,n,a.t),file=new File([blob],'ayah-'+s+'-'+n+'.png',{type:'image/png'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}
 if(navigator.share){await navigator.share({text});return}
@@ -358,9 +358,40 @@ $('qznew').onclick=()=>{if(!rd||!rd.ayahs)return;const N=rd.ayahs.length;if(N<2)
 const f=Math.max(1,Math.min(N-1,+$('qzfrom').value||1)),t=Math.max(f+1,Math.min(N,+$('qzto').value||N));if(t<=f){$('qzstat').textContent='اختار مدى فيه آيتين على الأقل.';return}
 const i=f+Math.floor(Math.random()*(t-f));qz={s:rd.s,i};stopAyah();$('qzans').hidden=true;$('qzshow').disabled=false;$('qzstat').textContent='اسمع الآية '+ar(i)+' ثم أكمل الآية التالية من حفظك.';playAyah(rd.s,i,'quiz',HUS);focusAy(i)};
 $('qzshow').onclick=()=>{if(!qz||!rd||rd.s!==qz.s)return;const a=rd.ayahs.find(x=>x.n===qz.i+1);if(!a)return;const b=$('qzans');b.hidden=false;b.innerHTML='<span class="qr-ay-no">﴿'+ar(a.n)+'﴾</span> '+esc(a.t);$('qzstat').textContent='هذه هي الآية التالية. اسمعها وراجع.';playAyah(rd.s,a.n,'quiz',HUS);focusAy(a.n)};
+/* ===== مشاركة رابط السورة والآية ===== */
+function qlink(s,r,a){return location.origin+location.pathname+'?s='+s+(r?'&r='+encodeURIComponent(r):'')+(a?'&a='+a:'')}
+async function shareText(text,title){try{if(navigator.share){await navigator.share({title:title||'اسمع القرآن',text:text});return}await navigator.clipboard.writeText(text);toast('اتنسخ الرابط ✓')}catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(text);toast('اتنسخ الرابط ✓')}catch(_){toast('المتصفح ده مش بيدعم المشاركة')}}}
+function shareSurah(){if(!cur)return;shareText('اسمع سورة '+sur(cur.surah).name+' بصوت '+rec(cur.reciter).name+'\n'+qlink(cur.surah,cur.reciter,0))}
+
+/* ===== آية اليوم ===== */
+/* عدد آيات كل سورة من ١ لـ ١١٤ — المصدر: https://api.alquran.cloud/v1/surah (المجموع ٦٢٣٦ آية) */
+const DAYCNT=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+function dayRef(){let i=Math.floor(Date.now()/864e5)%6236;if(i<0)i+=6236;let s=1;while(i>=DAYCNT[s-1]){i-=DAYCNT[s-1];s++}return {s:s,n:i+1}}
+async function renderDayAyah(){const el=$('dayaya');if(!el)return;const d=dayRef();
+ try{
+  const a=await getJ(API+'ayah/'+d.s+':'+d.n+'/quran-uthmani');
+  const t=await getJ(API+'ayah/'+d.s+':'+d.n+'/ar.muyassar');
+  const txt=stripB(String(a&&a.data&&a.data.text||''),d.s,d.n);
+  if(!txt)return;const tf=String(t&&t.data&&t.data.text||'');
+  el.innerHTML='<div class="qr-row-h"><h2 class="qr-h2">آية اليوم</h2><button type="button" class="qr-chip" id="dys">'+ico('share')+' مشاركة</button></div>'+
+   '<button type="button" class="qr-daycard" id="dyc"><span class="qr-day-t">﴿ '+esc(txt)+' ﴾ <span class="qr-ay-no">﴿'+ar(d.n)+'﴾</span></span>'+
+   (tf?'<span class="qr-day-tf">'+esc(tf)+'</span>':'')+
+   '<span class="qr-day-src">سورة '+esc(sur(d.s).name)+' · آية '+ar(d.n)+' — التفسير الميسّر · alquran.cloud</span></button>';
+  el.hidden=false;
+  $('dyc').onclick=()=>{setTab('read',true);openReader(d.s,d.n)};
+  $('dys').onclick=e=>{e.stopPropagation();const rid=(ayR&&arec(ayR))?ayR:(arec(reciterId)?reciterId:'alafasy');shareText('﴿ '+txt+' ﴾\n'+sur(d.s).name+' - آية '+ar(d.n)+'\n'+qlink(d.s,rid,d.n))};
+ }catch(e){el.hidden=true}}
+renderDayAyah();
+
 /* ===== رابط آية ===== */
 function hashGo(){const m=location.hash.match(/^#ayah=(\d+):(\d+)$/);if(m&&sur(+m[1])){setTab('read',true);openReader(+m[1],+m[2]);return true}const th=location.hash.slice(1);if(TABS.includes(th)){setTab(th,true);return true}return false}
-if(!hashGo()){const st=store.get('quran-tab.v1','listen');setTab(TABS.includes(st)&&!['fav','wird','more'].includes(st)?st:'listen',true)}
+function qGo(){try{const q=new URLSearchParams(location.search),s=+q.get('s')||0,r=q.get('r')||'',a=+q.get('a')||0;
+ if(!s||!sur(s))return false;const ok=r&&rec(r);if(ok)reciterId=r;
+ if(a>0){setTab('read',true);openReader(s,a)}
+ else{setTab('listen',true);play(ok?r:reciterId,s);setTimeout(()=>{const c=document.querySelector('#grid [data-s="'+s+'"]');if(c){c.classList.add('qr-pulse');c.scrollIntoView({block:'center',behavior:'smooth'})}},400)}
+ try{history.replaceState(null,'',location.pathname)}catch(e){}
+ return true}catch(e){return false}}
+if(!hashGo()&&!qGo()){const st=store.get('quran-tab.v1','listen');setTab(TABS.includes(st)&&!['fav','wird','more'].includes(st)?st:'listen',true)}
 
 /* ===== تثبيت التطبيق ===== */
 let dip=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
