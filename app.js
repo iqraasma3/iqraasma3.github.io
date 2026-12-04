@@ -416,3 +416,93 @@ document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.ta
 document.addEventListener('click',function(e){var card=e.target.closest&&e.target.closest('.qr-ay');if(!card)return;if(e.target.closest('button'))return;
 var was=card.classList.contains('is-sel');document.querySelectorAll('.qr-ay.is-sel').forEach(function(c){c.classList.remove('is-sel')});if(!was)card.classList.add('is-sel')},true);
 })();
+(function(){
+/* ===== المزيد: مركز الأقسام (المزيد ← مجموعة ← قسم) ===== */
+const MI={
+ sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/>',
+ book:'<path d="M4 5.2A2.2 2.2 0 016.2 3H11v16H6.2A2.2 2.2 0 004 21z"/><path d="M20 5.2A2.2 2.2 0 0017.8 3H13v16h4.8A2.2 2.2 0 0120 21z"/>',
+ scroll:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h6M9 16h6"/>',
+ star:'<path d="M12 3.5l2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.6l5.9-.8z"/>',
+ mosque:'<path d="M4 20v-6.2c0-1.6 1.4-2.6 3-3.2V20"/><path d="M20 20v-6.2c0-1.6-1.4-2.6-3-3.2V20"/><path d="M10 20v-8h4v8"/><path d="M12 3.4c1.2 1.4 2 2.3 2 3.4H10c0-1.1.8-2 2-3.4z"/>',
+ users:'<circle cx="9" cy="8.4" r="3.1"/><path d="M3.4 20c0-3 2.5-5 5.6-5s5.6 2 5.6 5"/><path d="M16.4 6.2a3 3 0 010 5.9M18 20c0-2.4-.8-4-2-5"/>',
+ heart:'<path d="M12 19.2s-7.2-4.5-7.2-9.2A4.1 4.1 0 0112 7.2a4.1 4.1 0 017.2 2.8c0 4.7-7.2 9.2-7.2 9.2z"/>',
+ scale:'<path d="M12 4v16"/><path d="M7 20h10"/><path d="M4 9h16"/><path d="M4 9l-2 5a3.2 3.2 0 006.4 0z"/><path d="M20 9l2 5a3.2 3.2 0 01-6.4 0z"/>',
+ lamp:'<path d="M9 4h6l1.4 6H7.6z"/><path d="M12 10v4"/><path d="M8.6 17.4h6.8l.8 2.6H7.8z"/><path d="M12 2.2v1.4"/>',
+ feather:'<path d="M20 4.4c-6.4 0-10.6 4.2-10.6 10.6v3.2h3.2C19 18.2 20 12 20 4.4z"/><path d="M4 20l7-7"/>',
+ gem:'<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18"/><path d="M9.5 9L12 21l2.5-12"/>',
+ back:'<path d="M14.5 5.5L8 12l6.5 6.5"/>'
+};
+const MORE_GROUPS=[
+ {id:'ahadith',t:'الأحاديث',d:'أحاديث صحيحة مع الشرح والتخريج ودرجة الحديث',ic:'book',items:[
+   {id:'hadithenc',t:'موسوعة الأحاديث النبوية',d:'أحاديث صحيحة مع الشرح والتخريج ودرجة الحديث',ic:'book'},
+   {id:'t40',t:'الأربعون النووية',d:'عرض الأحاديث وحفظها واختبار المستخدم فيها',ic:'scroll'},
+   {id:'sharh',t:'شرح الأحاديث',d:'شرح مبسط لكل حديث',ic:'feather'}]},
+ {id:'qisas',t:'القصص',d:'قصص الأنبياء وقصص الصحابة',ic:'star',items:[
+   {id:'anbiya',t:'قصص الأنبياء',d:'قصص مرتبة ومقسمة',ic:'star'},
+   {id:'sahaba',t:'قصص الصحابة',d:'مكتبة لشخصيات الصحابة',ic:'users'}]},
+ {id:'sira',t:'السيرة والشمائل',d:'حياة الرسول ﷺ وصفاته وأخلاقه',ic:'mosque',items:[
+   {id:'sira',t:'السيرة النبوية',d:'حياة الرسول ﷺ وأهم الأحداث',ic:'mosque'},
+   {id:'shamail',t:'شمائل الرسول ﷺ',d:'صفاته وأخلاقه وسيرته',ic:'gem'}]},
+ {id:'library',t:'المكتبة',d:'كتب وفتاوى وأسماء الله الحسنى',ic:'lamp',items:[
+   {id:'libbooks',t:'المكتبة الإسلامية',d:'كتب العقيدة والفقه والتفسير والحديث',ic:'lamp'},
+   {id:'asma',t:'أسماء الله الحسنى',d:'الأسماء ومعانيها وشروحاتها',ic:'heart'},
+   {id:'fatawa',t:'موسوعة الفتاوى',d:'فتاوى مصنفة حسب الموضوع مع مصادرها',ic:'scale'}]}
+];
+const MORE_TODAY={id:'today',t:'حديث اليوم',d:'حديث صحيح مع شرحه ومصدره',ic:'sun'};
+const MORE_READY={today:1};
+let moreView={v:'hub'};
+const mIcon=id=>'<span class="qr-mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(MI[id]||MI.book)+'</svg></span>';
+const mBack=()=>'<button type="button" class="qr-ico" id="mback" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+MI.back+'</svg></button>';
+function mRow(o,attr,lead){return '<button type="button" class="qr-mcard'+(lead?' is-lead':'')+'" '+attr+'="'+o.id+'">'+mIcon(o.ic)+
+ '<span class="qr-mt"><b>'+o.t+'</b><span>'+o.d+'</span></span>'+(MORE_READY[o.id]?'':'<span class="qr-soon">قريبًا</span>')+'</button>'}
+function hDay(){const arr=(window.MORE_DATA&&MORE_DATA.hadith&&MORE_DATA.hadith.items)||[];if(!arr.length)return null;
+ const d=new Date();const day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+ return arr[((day%arr.length)+arr.length)%arr.length]}
+function hView(){const h=hDay();if(!h)return '<div class="qr-soonbox"><b>حديث اليوم</b><p>مفيش بيانات محمّلة.</p></div>';
+ return '<div class="qr-hd"><div class="qr-hd-t">'+h.t+'</div>'+
+ '<div class="qr-hd-row"><span class="qr-grade">'+h.g+'</span>'+(h.a?'<span class="qr-count">'+h.a+'</span>':'')+'</div>'+
+ '<div class="qr-hd-e"><div class="qr-tf-h">الشرح</div>'+h.e+'</div>'+
+ '<div class="qr-hd-src">المصدر: '+h.r+'<br><a href="https://hadeethenc.com" target="_blank" rel="noopener">الموسوعة الحديثية — hadeethenc.com ↗</a></div></div>'+
+ '<p class="qr-hd-day">بيتغير كل يوم، ومش بيتكرر قبل ما الدورة تخلص.</p>'}
+function moreBody(){
+ if(moreView.v==='hub'){
+  return '<div class="qr-row-h"><h2 class="qr-h2">المزيد</h2></div>'+
+   '<div class="qr-mgrid">'+mRow(MORE_TODAY,'data-ms',1)+'</div>'+
+   '<div class="qr-tf-h">المكتبة الإسلامية</div>'+
+   '<div class="qr-mgrid">'+MORE_GROUPS.map(function(g){return mRow(g,'data-mg')}).join('')+'</div>'}
+ const g=MORE_GROUPS.filter(function(x){return x.id===moreView.g})[0]||MORE_GROUPS[0];
+ if(moreView.v==='group'){
+  return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+g.t+'</h2></div>'+
+   '<p class="qr-note">'+g.d+'</p>'+
+   '<div class="qr-mgrid">'+g.items.map(function(it){return mRow(it,'data-ms')}).join('')+'</div>'}
+ if(moreView.v==='today')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">حديث اليوم</h2></div>'+hView();
+ const s=g.items.filter(function(x){return x.id===moreView.s})[0]||g.items[0];
+ const head='<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+s.t+'</h2></div>';
+ return head+'<div class="qr-soonbox"><b>'+s.t+'</b><p>'+s.d+'</p><p style="margin-top:10px">القسم لسه بيتجهز، وهيتفتح بمصادره أول ما يخلص.</p></div>'}
+function renderMore(){const b=document.getElementById('morebody'),lk=document.getElementById('morelook');
+ if(!b)return;b.innerHTML=moreBody();if(lk)lk.hidden=moreView.v!=='hub'}
+(function(){
+ var ms=document.getElementById('moresec');if(!ms)return;
+ ms.addEventListener('click',function(e){
+  var back=e.target.closest('#mback');
+  if(back){
+   if(moreView.v==='sec')moreView={v:'group',g:moreView.g};
+   else moreView={v:'hub'};
+   renderMore();window.scrollTo({top:0});return}
+  var g=e.target.closest('[data-mg]');
+  if(g){moreView={v:'group',g:g.dataset.mg};renderMore();window.scrollTo({top:0});return}
+  var s=e.target.closest('[data-ms]');
+  if(s){
+   if(s.dataset.ms==='today')moreView={v:'today'};
+   else moreView={v:'sec',g:moreView.g,s:s.dataset.ms};
+   renderMore();window.scrollTo({top:0})}
+ });
+ var tb=document.getElementById('tabs');
+ if(tb)tb.addEventListener('click',function(e){
+  var b=e.target.closest('button[data-tab]');if(!b)return;
+  if(b.dataset.tab!=='more'){moreView={v:'hub'};return}
+  setTimeout(function(){moreView={v:'hub'};renderMore()},0);
+ },true);
+ if(document.body.dataset.tab==='more')renderMore();
+})();
+})();
