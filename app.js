@@ -634,7 +634,7 @@ function bookItem(id,n){
 }
 
 /* ---- font size control (A- / A+) for reading surfaces ---- */
-var FS_STEPS=[13,15,17.5,20];
+var FS_STEPS=[13,15,17.5,20,23.5];
 function fsGet(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function fsPut(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var fsState={hadith:fsGet('more-fs-hadith.v1',1),qisas:fsGet('more-fs-qisas.v1',1)};
@@ -643,7 +643,7 @@ function fsNow(){var k=fsKey(),v=fsState[k];if(!(v>=0&&v<FS_STEPS.length))v=1;re
 function fsApply(){var el=document.getElementById('moresec');if(el)el.setAttribute('data-fs',String(fsNow()))}
 function fsSet(d){var k=fsKey(),v=fsNow()+d;if(v<0)v=0;if(v>FS_STEPS.length-1)v=FS_STEPS.length-1;fsState[k]=v;fsPut('more-fs-'+k+'.v1',v);fsApply()}
 function fsBar(){
- var v=fsNow(),lbl=['أصغر','صغير','كبير','أكبر'][v]||'صغير';
+ var v=fsNow(),lbl=['أصغر','صغير','متوسط','كبير','أكبر'][v]||'صغير';
  return '<div class="qr-fsbar" role="group" aria-label="تكبير الخط">'+
   '<span class="qr-fsbar-l">حجم الخط</span>'+
   '<button type="button" class="qr-fsbtn" id="fsminus" aria-label="تصغير الخط"'+(v===0?' disabled':'')+'>أ&minus;</button>'+
@@ -663,6 +663,7 @@ function fsBar(){
   '#moresec[data-fs="1"] .qr-hd-t,#moresec[data-fs="1"] .qr-hd-e{font-size:15px!important;line-height:2.05!important}'+
   '#moresec[data-fs="2"] .qr-hd-t,#moresec[data-fs="2"] .qr-hd-e{font-size:17.5px!important;line-height:2.1!important}'+
   '#moresec[data-fs="3"] .qr-hd-t,#moresec[data-fs="3"] .qr-hd-e{font-size:20px!important;line-height:2.15!important}'+
+  '#moresec[data-fs="4"] .qr-hd-t,#moresec[data-fs="4"] .qr-hd-e{font-size:23.5px!important;line-height:2.2!important}'+
   '#moresec .qr-hd-t,#moresec .qr-hd-e{overflow-wrap:anywhere;word-break:break-word;max-width:100%}';
  var el=document.getElementById('qr-fscss');
  if(!el){el=document.createElement('style');el.id='qr-fscss';document.head.appendChild(el)}
