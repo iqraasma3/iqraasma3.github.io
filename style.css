@@ -397,3 +397,5 @@ html[data-theme=dark] .qr-hd-t{text-shadow:0 1px 3px rgba(0,0,0,.45)}
   background:color-mix(in srgb,var(--surf) 40%,transparent)}
 .qr-soonbox b{display:block;font-size:15px;margin-bottom:6px}
 .qr-soonbox p{margin:0;font-size:13px;color:var(--ink2);line-height:1.8}
+
+.qr-hlist .qr-mt b{line-height:1.9;font-size:14px;font-weight:600;display:block}.qr-hlist .qr-mt span{margin-top:7px}
