@@ -554,8 +554,6 @@ function mistCss() {
   }
 
   document.addEventListener('click', function (e) {
-    var dlt = e.target.closest('[data-dl]');
-    if (dlt) { e.preventDefault(); e.stopPropagation(); dlStart(curRid(), +dlt.getAttribute('data-dl')); return; }
     var ayb = e.target.closest('[data-ayah]');
     if (ayb) { e.preventDefault(); husPlay(ayb.getAttribute('data-ayah')); return; }
     var dlb = e.target.closest('[data-dldel]');
@@ -610,6 +608,12 @@ function mistCss() {
   document.addEventListener('click', function (e) {
     var dlt = e.target.closest('[data-dl]');
     if (dlt) { e.preventDefault(); e.stopPropagation(); dlStart(curRid(), +dlt.getAttribute('data-dl')); return; } if (e.target.closest('[data-tab]')) setTimeout(mount, 130); }, true);
+  document.addEventListener('click', function (e) {
+    var dlt = e.target.closest('[data-dl]');
+    if (!dlt) return;
+    e.preventDefault(); e.stopPropagation();
+    dlStart(curRid(), +dlt.getAttribute('data-dl'));
+  }, true);
   window.__m2Ready = 1;
   setInterval(mount, 900);
   mount();
