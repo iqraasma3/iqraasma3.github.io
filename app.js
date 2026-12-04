@@ -164,7 +164,7 @@ const uniTotal=()=>UNI.files.length+UNI.sharh.length;
 const uniNeed=()=>UNI.done<uniTotal();
 const bookName=b=>b==='bukhari'?'صحيح البخاري':'صحيح مسلم';
 function uniProgress(){const c=$('qcount');if(c&&uniNeed())c.textContent='بندوّر في الأحاديث والشرح… ('+ar(UNI.done)+' من '+ar(uniTotal())+')'}
-function uniCount(){const c=$('qcount');if(!c)return;c.textContent=qres.length?'النتائج: '+ar(qres.length)+' آية':'مفيش نتيجة للكلمة دي.'}
+function uniCount(){const c=$('qcount');if(!c)return;c.textContent=qres.length?'النتائج: '+ar(qres.length)+' آية':'مفيش آية فيها الكلمة دي.'}
 function uniLoad(){
  if(!uniNeed()||UNI.busy)return;
  UNI.busy=1;uniProgress();
@@ -216,7 +216,7 @@ function uniPaint(q){
 function runQ(){const raw=$('qsearch').value,q=nq(raw),out=$('qres'),cnt=$('qcount');const seq=++qseq;if(q.length<2){qres=[];out.innerHTML='';cnt.textContent='';$('qmore').hidden=true;return}
 cnt.textContent='جاري البحث…';loadQ().then(()=>{if(seq!==qseq)return;const whole=$('qwhole').getAttribute('aria-pressed')==='true';qres=Q.filter(x=>whole?(' '+x.nt+' ').includes(' '+q+' '):x.nt.includes(q));qlim=30;renderQ(q);uniRun(q,seq)}).catch(()=>{cnt.textContent='تعذّر تحميل نص القرآن للبحث. جرّب تاني.'})}
 function hl(x,q){const toks=q.split(/\s+/);return x.w.map(w=>{const n=nq(w);return toks.some(k=>n.includes(k))?'<mark>'+esc(w)+'</mark>':esc(w)}).join(' ')}
-function renderQ(q){const out=$('qres'),cnt=$('qcount');cnt.textContent=qres.length?'النتائج: '+ar(qres.length)+' آية':'مفيش نتيجة للكلمة دي.';
+function renderQ(q){const out=$('qres'),cnt=$('qcount');cnt.textContent=qres.length?'النتائج: '+ar(qres.length)+' آية':'مفيش آية فيها الكلمة دي.';
 out.innerHTML=qres.slice(0,qlim).map(x=>`<article class="qr-hit"><div class="qr-hit-h">سورة ${esc(sur(x.s).name)} · آية ${ar(x.n)}</div><div class="qr-ay-t qr-hit-t">${hl(x,q)}</div><div class="qr-ay-b is-open"><button type="button" class="qr-mini qr-ico" data-sp="${x.s}:${x.n}" aria-pressed="false" aria-label="استمع" title="استمع">${ico('play')}</button><button type="button" class="qr-mini qr-ico" data-go="${x.s}:${x.n}" aria-label="افتح في السورة" title="افتح في السورة">${ico('open')}</button></div></article>`).join('');$('qmore').hidden=qres.length<=qlim;mark();uniPaint(nq($('qsearch').value))}
 $('qsearch').addEventListener('input',()=>{clearTimeout(qtimer);qtimer=setTimeout(runQ,250)});$('qsearch').addEventListener('focus',()=>{loadQ().catch(()=>{})},{once:true});
 $('qwhole').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');b.classList.toggle('is-on');runQ()};
