@@ -362,7 +362,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;renderInstal
 addEventListener('appinstalled',()=>{dip=null;renderInstall();toast('تم تثبيت التطبيق ✓')});
 renderInstall();
 /* ===== الإصدار ٥: قوائم التشغيل، الورد، الأذكار، قارئ تلقائي، الشكل، التحديث ===== */
-const APP_V='r6';
+const APP_V='r7';
 const AYC=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
 const AYT=AYC.reduce((a,b)=>a+b,0),CUM=[];AYC.reduce((a,c,i)=>(CUM[i]=a+c),0);
 function g2sn(g){let i=0;while(i<113&&CUM[i]<g)i++;return{s:i+1,n:g-(i?CUM[i-1]:0)}}
@@ -451,7 +451,7 @@ if(b.dataset.dk==='__reset'){dkState[dkMode]={};store.set('quran-adhkar.v1',dkSt
 const k=b.dataset.dk,c=+b.dataset.c;dkState[dkMode]=dkState[dkMode]||{};const u=dkState[dkMode][k]||0;if(u<c){dkState[dkMode][k]=u+1;store.set('quran-adhkar.v1',dkState);renderDk()}});
 /* ---- الشكل: ألوان مخصصة ---- */
 const DEF={light:{a:'#2f5fa8',b:'#f2f5fa',t:'#141a24'},dark:{a:'#7ea6f0',b:'#10141b',t:'#e9eef6'}};
-const PRE=[['default','كحلي',null],['blue','أزرق',{light:{a:'#1f6feb',b:'#f3f7ff',t:'#101828'},dark:{a:'#7db3ff',b:'#0b1017',t:'#e6edf7'}}],['purple','بنفسجي',{light:{a:'#6d4ab8',b:'#f7f5ff',t:'#181322'},dark:{a:'#b99cf0',b:'#120f1a',t:'#ece6f7'}}],['gold','ذهبي',{light:{a:'#8a5a1f',b:'#fdf8ef',t:'#241c12'},dark:{a:'#e0b25f',b:'#161208',t:'#f3eadb'}}],['rose','وردي',{light:{a:'#a83a62',b:'#fdf6f8',t:'#241419'},dark:{a:'#f08ab0',b:'#160f13',t:'#f7e6ed'}}],['black','أسود صافي',{light:{a:'#2f5fa8',b:'#ffffff',t:'#0b0f16'},dark:{a:'#9fc0ff',b:'#000000',t:'#f2f5f9'}}]];
+const PRE=[['default','كحلي',null],['blue','أزرق',{light:{a:'#1f6feb',b:'#f3f7ff',t:'#101828'},dark:{a:'#7db3ff',b:'#0b1017',t:'#e6edf7'}}],['purple','بنفسجي',{light:{a:'#6d4ab8',b:'#f7f5ff',t:'#181322'},dark:{a:'#b99cf0',b:'#120f1a',t:'#ece6f7'}}],['gold','ذهبي',{light:{a:'#8a5a1f',b:'#fdf8ef',t:'#241c12'},dark:{a:'#e0b25f',b:'#161208',t:'#f3eadb'}}],['rose','وردي',{light:{a:'#a83a62',b:'#fdf6f8',t:'#241419'},dark:{a:'#f08ab0',b:'#160f13',t:'#f7e6ed'}}],['black','أسود صافي',{light:{a:'#2f5fa8',b:'#ffffff',t:'#0b0f16'},dark:{a:'#9fc0ff',b:'#000000',t:'#f2f5f9'}}],['emerald','أخضر زمردي',{light:{a:'#0f7a55',b:'#f0f8f4',t:'#10201a'},dark:{a:'#34d399',b:'#06201a',t:'#e6f5ee'}}]];
 let look=store.get('quran-look.v1',null);
 const hx=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
 const toHex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
