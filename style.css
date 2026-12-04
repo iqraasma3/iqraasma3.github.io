@@ -461,5 +461,16 @@ html[data-theme=dark]{--ink:#f0f4fa;--ink2:#a6b0c2;--ink3:#8a94a6;--line:#2b3543
 .qr-heart.qr-pulse{animation:qrPop .5s cubic-bezier(.2,.8,.3,1)}
 .qr-card-dl{background-image:linear-gradient(to top,color-mix(in srgb,var(--acc) 34%,transparent),color-mix(in srgb,var(--acc) 34%,transparent));background-size:100% calc(var(--p,0)*100%);background-position:bottom;background-repeat:no-repeat;transition:background-size .25s linear}
 
-
-
+/* أيقونات SVG في الأزرار */
+.qr-btn{display:inline-flex;align-items:center;justify-content:center}
+.qr-btn svg{width:20px;height:20px;display:block}
+.qr-card-play svg{width:15px;height:15px;display:block}
+.qr-card-dl svg{width:17px;height:17px;display:block}
+.qr-chip svg,.qr-dlb svg{width:15px;height:15px;display:inline-block;vertical-align:-2.5px;margin-inline-end:5px}
+.qr-pl-b .qr-mini{display:inline-flex;align-items:center;justify-content:center}
+.qr-pl-b .qr-mini svg{width:15px;height:15px;display:block}
+.qr-mp-c{display:flex;align-items:center;gap:6px;direction:ltr;flex:none}
+.qr-mp-b{width:32px;height:32px;border-radius:50%;border:1px solid var(--g-brd);background:transparent;color:var(--ink);display:grid;place-items:center;flex:none;font:inherit;cursor:pointer;padding:0}
+.qr-mp-b svg{width:15px;height:15px;display:block}
+.qr-mp-pp{display:grid;place-items:center;padding:0}
+.qr-mp-pp svg{width:16px;height:16px;display:block}
