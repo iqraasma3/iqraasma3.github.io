@@ -142,18 +142,22 @@ function mistCss() {
 
   /* ---------- rows ---------- */
   function rowsHtml() {
-    return '<button type="button" class="qr-m2-row" data-m2mist>' +
+    return '<button type="button" class="qr-m2-row" data-m2fav>' +
+        '<span class="qr-m2-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-7.6-9.6A4.2 4.2 0 0 1 12 7.9a4.2 4.2 0 0 1 7.6 2.8c0 5-7.6 9.6-7.6 9.6z"/></svg></span>' +
+        '<span class="qr-m2-t">المفضلة<span class="qr-m2-s">السور والقرّاء اللي حفظتهم</span></span>' +
+        '<span class="qr-m2-chev" aria-hidden="true">›</span></button>' +
+      '<button type="button" class="qr-m2-row" data-m2mist style="margin-top:8px">' +
         '<span class="qr-m2-ico" aria-hidden="true">' + IC.mist + '</span>' +
-        '<span class="qr-m2-t">\u0623\u062e\u0637\u0627\u0621 \u062a\u0644\u0627\u0648\u0629 \u0627\u0644\u0642\u0631\u0622\u0646<span class="qr-m2-s">\u0623\u062e\u0637\u0627\u0621 \u0634\u0627\u0626\u0639\u0629 \u0648\u062a\u0635\u0648\u064a\u0628\u0647\u0627</span></span>' +
-        '<span class="qr-m2-chev" aria-hidden="true">\u203a</span></button>' +
+        '<span class="qr-m2-t">أخطاء تلاوة القرآن<span class="qr-m2-s">أخطاء شائعة وتصويبها</span></span>' +
+        '<span class="qr-m2-chev" aria-hidden="true">›</span></button>' +
       '<button type="button" class="qr-m2-row" data-m2hisn style="margin-top:8px">' +
         '<span class="qr-m2-ico" aria-hidden="true">' + IC.hisn + '</span>' +
-        '<span class="qr-m2-t">\u062d\u0635\u0646 \u0627\u0644\u0645\u0633\u0644\u0645<span class="qr-m2-s">\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0643\u062a\u0627\u0628 \u0648\u0627\u0644\u0633\u0646\u0629 \u0643\u0627\u0645\u0644\u0629</span></span>' +
-        '<span class="qr-m2-chev" aria-hidden="true">\u203a</span></button>' +
+        '<span class="qr-m2-t">حصن المسلم<span class="qr-m2-s">أذكار الكتاب والسنة كاملة</span></span>' +
+        '<span class="qr-m2-chev" aria-hidden="true">›</span></button>' +
       '<button type="button" class="qr-m2-row" data-m2radio style="margin-top:8px">' +
         '<span class="qr-m2-ico" aria-hidden="true">' + IC.radio + '</span>' +
-        '<span class="qr-m2-t">' + STATION + '<span class="qr-m2-s">\u0628\u062b \u0645\u0628\u0627\u0634\u0631</span></span>' +
-        '<span class="qr-m2-chev" aria-hidden="true">\u203a</span></button>';
+        '<span class="qr-m2-t">' + STATION + '<span class="qr-m2-s">بث مباشر</span></span>' +
+        '<span class="qr-m2-chev" aria-hidden="true">›</span></button>';
   }
 
   /* ---------- screens ---------- */
@@ -172,14 +176,14 @@ function mistCss() {
   function open(id) {
     css();
     var el = document.getElementById(id);
-    if (!el) el = screen(id, id === 'm2radio' ? 'الإذاعة' : (id === 'm2mist' ? 'أخطاء التلاوة' : 'حصن المسلم'));
+    if (!el) el = screen(id, id === 'm2radio' ? 'الإذاعة' : (id === 'm2mist' ? 'أخطاء التلاوة' : (id === 'm2fav' ? 'المفضلة' : 'حصن المسلم')));
     if (!el) return null;
     el.hidden = false;
     document.body.style.overflow = 'hidden';
     return el;
   }
   function closeAll() {
-    ['m2radio', 'm2hisn', 'm2mist'].forEach(function (id) { var el = document.getElementById(id); if (el) el.hidden = true; });
+    ['m2radio', 'm2hisn', 'm2mist', 'm2fav'].forEach(function (id) { var el = document.getElementById(id); if (el) el.hidden = true; });
     document.body.style.overflow = '';
     stopRadio();
     stopAyah();
@@ -307,6 +311,92 @@ function mistCss() {
     p.textContent = 'الموقع صدقة جارية للمسلمين أجمعين.';
     f.parentNode.insertBefore(p, f.nextSibling);
   }
+  var FAV_R = 'quran-favs.v1', FAV_S = 'quran-favsurah.v1';
+  function jread(k) { try { var v = JSON.parse(localStorage.getItem(k) || '[]'); return Object.prototype.toString.call(v) === '[object Array]' ? v : []; } catch (e) { return []; } }
+  function jwrite(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function recById(id) { var R = window.RECITERS || []; for (var i = 0; i < R.length; i++) { if (R[i].id === id) return R[i]; } return null; }
+  function surById(id) { var S = window.SURAHS || []; for (var i = 0; i < S.length; i++) { if (S[i].id === +id) return S[i]; } return null; }
+  function curRec() { var b = document.querySelector('#reciters [data-r][aria-pressed="true"]'); return b ? b.getAttribute('data-r') : ''; }
+  function goTab(name) { var t = document.querySelector('[data-tab="' + name + '"]'); if (t) t.click(); }
+  function favCss() {
+    if (document.getElementById('m2fav-css')) return;
+    var st = document.createElement('style'); st.id = 'm2fav-css';
+    st.textContent = '.qr-fv-item{display:flex;align-items:center;gap:8px;margin:0 0 8px}' +
+      '.qr-fv-main{flex:1 1 auto;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;border:1px solid var(--g-brd,rgba(20,26,36,.09));background:var(--g-bg,rgba(255,255,255,.55));color:var(--ink,#141a24);font:inherit;font-size:14.5px;text-align:right;cursor:pointer}' +
+      '.qr-fv-t{flex:1 1 auto;min-width:0;font-weight:600}' +
+      '.qr-fv-s{display:block;font-weight:400;font-size:12px;margin-top:2px;color:color-mix(in srgb,var(--ink,#141a24) 55%,transparent)}' +
+      '.qr-fv-x{flex:0 0 auto;width:38px;height:38px;border-radius:12px;border:1px solid var(--line,#e1e7f1);background:var(--surf2,#f7f9fd);color:color-mix(in srgb,var(--ink,#141a24) 55%,transparent);font-size:16px;line-height:1;display:grid;place-items:center;cursor:pointer}' +
+      '.qr-fv-add{width:100%;margin:12px 0 4px;padding:12px;border-radius:16px;border:1px dashed color-mix(in srgb,var(--acc,#2f5fa8) 40%,transparent);background:transparent;color:var(--acc,#2f5fa8);font:inherit;font-size:14px;font-weight:600;cursor:pointer}';
+    document.head.appendChild(st);
+  }
+  function favRowHtml(id, name, sub, kind) {
+    return '<div class="qr-fv-item"><button type="button" class="qr-fv-main" data-favgo="' + kind + ':' + id + '">' +
+      '<span class="qr-fv-t">' + esc(name) + '<span class="qr-fv-s">' + esc(sub) + '</span></span>' +
+      '<span class="qr-m2-chev" aria-hidden="true">\u203a</span></button>' +
+      '<button type="button" class="qr-fv-x" data-favdel="' + kind + ':' + id + '">\u00d7</button></div>';
+  }
+  function favBody() {
+    favCss();
+    var b = document.getElementById('m2fav-body');
+    if (!b) return;
+    var rs = jread(FAV_R), ss = jread(FAV_S);
+    var html = '<h2 class="qr-h2" style="margin:4px 0 8px;font-size:15.5px">\u0627\u0644\u0642\u0631\u0651\u0627\u0621 \u0627\u0644\u0645\u0641\u0636\u0651\u0644\u0648\u0646</h2>';
+    if (!rs.length) { html += '<p class="qr-hs-ref">\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u0642\u0631\u0651\u0627\u0621 \u0641\u064a \u0627\u0644\u0645\u0641\u0636\u0644\u0629. \u062f\u0648\u0633 \u0627\u0644\u0642\u0644\u0628 \u062c\u0646\u0628 \u0627\u0633\u0645 \u0627\u0644\u0642\u0627\u0631\u0626 \u0641\u064a \u0635\u0641\u062d\u0629 \u0627\u0644\u0627\u0633\u062a\u0645\u0627\u0639.</p>'; }
+    else { for (var i = 0; i < rs.length; i++) { var r = recById(rs[i]); if (r) html += favRowHtml(rs[i], r.name, r.riwaya || '', 'r'); } }
+    html += '<h2 class="qr-h2" style="margin:18px 0 8px;font-size:15.5px">\u0627\u0644\u0633\u0648\u0631 \u0627\u0644\u0645\u0641\u0636\u0651\u0644\u0629</h2>';
+    if (!ss.length) { html += '<p class="qr-hs-ref">\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u0633\u0648\u0631. \u0627\u0636\u063a\u0637 \u00ab\u0623\u0636\u0641 \u0633\u0648\u0631\u0629\u00bb.</p>'; }
+    else { for (var j = 0; j < ss.length; j++) { var s2 = surById(ss[j]); if (s2) html += favRowHtml(ss[j], '\u0633\u0648\u0631\u0629 ' + s2.name, '\u0627\u0633\u0645\u0639 \u0628\u0627\u0644\u0642\u0627\u0631\u0626 \u0627\u0644\u062d\u0627\u0644\u064a', 's'); } }
+    html += '<button type="button" class="qr-fv-add" data-favadd="1">\uff0b \u0623\u0636\u0641 \u0633\u0648\u0631\u0629</button><p id="m2fav-msg" class="qr-hs-ref" hidden></p><div id="m2fav-pick"></div>';
+    b.innerHTML = html;
+    b.scrollTop = 0;
+  }
+  function favPick() {
+    var p = document.getElementById('m2fav-pick');
+    if (!p) return;
+    var S = window.SURAHS || [];
+    function items(list) {
+      var h = '';
+      for (var i = 0; i < list.length; i++) { h += '<button type="button" class="qr-hs-ch" data-favpick="' + list[i].id + '"><span class="qr-hs-num">' + ar(list[i].id) + '</span><span class="qr-hs-ct">' + esc(list[i].name) + '</span></button>'; }
+      return h;
+    }
+    p.innerHTML = '<input class="qr-hs-search" id="favq" type="search" placeholder="\u062f\u0648\u0651\u0631 \u0639\u0644\u0649 \u0633\u0648\u0631\u0629"><div id="favlist">' + items(S) + '</div>';
+    var inp = document.getElementById('favq');
+    if (inp) inp.addEventListener('input', function () {
+      var q = norm(inp.value);
+      var list = S.filter(function (s) { return !q || norm(s.name).indexOf(q) > -1 || String(s.id) === q; });
+      document.getElementById('favlist').innerHTML = items(list);
+    });
+  }
+  function favAddSurah(id) {
+    var a = jread(FAV_S);
+    if (a.indexOf(+id) < 0) a.push(+id);
+    a.sort(function (x, y) { return x - y; });
+    jwrite(FAV_S, a);
+    favBody();
+    favPick();
+  }
+  function favDel(kind, id) {
+    if (kind === 'r') { var a = jread(FAV_R).filter(function (x) { return x !== id; }); jwrite(FAV_R, a); }
+    else { var b = jread(FAV_S).filter(function (x) { return +x !== +id; }); jwrite(FAV_S, b); }
+    favBody();
+  }
+  function favGo(kind, id) {
+    if (kind === 'r') {
+      var b = document.querySelector('#reciters [data-r="' + id + '"]');
+      if (b) b.click();
+      closeAll(); goTab('listen');
+      return;
+    }
+    var rid = curRec();
+    var r = recById(rid);
+    if (r && r.surahs && r.surahs.indexOf(+id) < 0) {
+      var msg = document.getElementById('m2fav-msg');
+      if (msg) { msg.textContent = '\u0627\u0644\u0633\u0648\u0631\u0629 \u062f\u064a \u0645\u0634 \u0645\u062a\u0627\u062d\u0629 \u0644\u0644\u0642\u0627\u0631\u0626 \u0627\u0644\u062d\u0627\u0644\u064a.'; msg.hidden = false; }
+      return;
+    }
+    closeAll(); goTab('listen');
+    setTimeout(function () { var c = document.querySelector('#grid [data-s="' + id + '"]'); if (c) c.click(); }, 400);
+  }
   function mount() {
     var ms = document.getElementById('moresec');
     if (!ms) return;
@@ -326,6 +416,14 @@ function mistCss() {
   document.addEventListener('click', function (e) {
     var ayb = e.target.closest('[data-ayah]');
     if (ayb) { e.preventDefault(); husPlay(ayb.getAttribute('data-ayah')); return; }
+    if (e.target.closest('[data-m2fav]')) { e.preventDefault(); if (open('m2fav')) favBody(); return; }
+    var fg = e.target.closest('[data-favgo]');
+    if (fg) { e.preventDefault(); var fgs = fg.getAttribute('data-favgo').split(':'); favGo(fgs[0], fgs[1]); return; }
+    var fd = e.target.closest('[data-favdel]');
+    if (fd) { e.preventDefault(); var fds = fd.getAttribute('data-favdel').split(':'); favDel(fds[0], fds[1]); return; }
+    if (e.target.closest('[data-favadd]')) { e.preventDefault(); favPick(); return; }
+    var fp = e.target.closest('[data-favpick]');
+    if (fp) { e.preventDefault(); favAddSurah(fp.getAttribute('data-favpick')); return; }
     if (e.target.closest('[data-m2mist]')) { e.preventDefault(); if (open('m2mist')) mistBody(); return; }
     if (e.target.closest('[data-m2radio]')) {
       e.preventDefault();
