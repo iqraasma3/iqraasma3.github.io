@@ -328,6 +328,9 @@ function mistCss() {
       '.qr-fv-t{flex:1 1 auto;min-width:0;font-weight:600}' +
       '.qr-fv-s{display:block;font-weight:400;font-size:12px;margin-top:2px;color:color-mix(in srgb,var(--ink,#141a24) 55%,transparent)}' +
       '.qr-fv-x{flex:0 0 auto;width:38px;height:38px;border-radius:12px;border:1px solid var(--line,#e1e7f1);background:var(--surf2,#f7f9fd);color:color-mix(in srgb,var(--ink,#141a24) 55%,transparent);font-size:16px;line-height:1;display:grid;place-items:center;cursor:pointer}' +
+      '.qr-q-n{flex:0 0 auto;width:22px;text-align:center;font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--ink,#141a24) 55%,transparent)}' +
+      '.qr-q-b{font-size:15px}' +
+      '.qr-q-add{color:var(--acc,#2f5fa8);font-size:17px}' +
       '.qr-off-rep{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:9px 13px;border-radius:999px;border:1px solid var(--g-brd,rgba(20,26,36,.09));background:var(--g-bg,rgba(255,255,255,.55));color:color-mix(in srgb,var(--ink,#141a24) 72%,transparent);font:inherit;font-size:13px;font-weight:600;cursor:pointer}' +
       '.qr-off-rep[aria-pressed="true"]{color:var(--acc,#2f5fa8);border-color:color-mix(in srgb,var(--acc,#2f5fa8) 45%,transparent);background:color-mix(in srgb,var(--acc,#2f5fa8) 12%,transparent)}' +
       '.qr-fv-add{width:100%;margin:12px 0 4px;padding:12px;border-radius:16px;border:1px dashed color-mix(in srgb,var(--acc,#2f5fa8) 40%,transparent);background:transparent;color:var(--acc,#2f5fa8);font:inherit;font-size:14px;font-weight:600;cursor:pointer}';
@@ -583,9 +586,28 @@ function mistCss() {
         html += '<div class="qr-fv-item"><button type="button" class="qr-fv-main" data-offplay="' + it.url + '">' +
           '<span class="qr-off-ic" aria-hidden="true">' + IC.play + '</span>' +
           '<span class="qr-fv-t">' + esc(it.su) + '<span class="qr-fv-s">' + esc(it.rec) + (it.size ? ' · ' + mbTxt(it.size) : '') + '</span></span></button>' +
+          '<button type="button" class="qr-fv-x qr-q-add" data-qadd="' + it.url + '" aria-label="ضيف للقائمة">\u002b</button>' +
           '<button type="button" class="qr-fv-x" data-offask="' + it.url + '">\u00d7</button></div>';
       }
       html += '<button type="button" class="qr-fv-add" data-offaskclear="1" style="border-style:solid;color:#b3261e;border-color:color-mix(in srgb,#b3261e 35%,transparent)">امسح كل التحميلات</button>';
+      var ql = qGet();
+      html += '<h2 class="qr-h2" style="margin:18px 0 8px;font-size:15.5px">قائمة التشغيل</h2>';
+      if (!ql.length) {
+        html += '<p class="qr-hs-ref">لسه القائمة فاضية. دوس \u002b جنب أي سورة محمّلة عشان تضيفها، وهتشتغل ورا بعضها بالترتيب.</p>';
+      } else {
+        html += '<p class="qr-dlsum" style="margin:0 0 8px">' + ar(ql.length) + ' سورة في القائمة · الترتيب من فوق لتحت</p>';
+        for (var qi2 = 0; qi2 < ql.length; qi2++) {
+          var qu = ql[qi2];
+          html += '<div class="qr-fv-item"><span class="qr-q-n">' + ar(qi2 + 1) + '</span>' +
+            '<button type="button" class="qr-fv-main" data-offplay="' + qu + '">' +
+            '<span class="qr-off-ic" aria-hidden="true">' + IC.play + '</span>' +
+            '<span class="qr-fv-t">' + esc(qLabel(qu)) + '</span></button>' +
+            '<button type="button" class="qr-fv-x qr-q-b" data-qup="' + qu + '" aria-label="فوق">\u2191</button>' +
+            '<button type="button" class="qr-fv-x qr-q-b" data-qdn="' + qu + '" aria-label="تحت">\u2193</button>' +
+            '<button type="button" class="qr-fv-x" data-qdel="' + qu + '" aria-label="شيل">\u00d7</button></div>';
+        }
+        html += '<button type="button" class="qr-fv-add" data-qstart="1" style="border-style:solid;color:var(--acc,#2f5fa8);border-color:color-mix(in srgb,var(--acc,#2f5fa8) 40%,transparent)">شغّل القائمة من الأول</button>';
+      }
     }
     b.innerHTML = html;
     paintRep();
@@ -604,6 +626,20 @@ function mistCss() {
     oRep = !oRep;
     try { localStorage.setItem('qr-ofrep.v1', oRep ? '1' : '0'); } catch (e1) {}
     paintRep();
+  }
+  var QK = 'qr-offq.v1';
+  function qGet() { try { var a = JSON.parse(localStorage.getItem(QK) || '[]'); return Object.prototype.toString.call(a) === '[object Array]' ? a : []; } catch (e) { return []; } }
+  function qSet(a) { try { localStorage.setItem(QK, JSON.stringify(a)); } catch (e) {} }
+  function qAdd(u) { var a = qGet(); if (a.indexOf(u) < 0) { a.push(u); qSet(a); } offBody(); }
+  function qDel(u) { var a = qGet(); var b = []; for (var i = 0; i < a.length; i++) { if (a[i] !== u) b.push(a[i]); } qSet(b); offBody(); }
+  function qMove(u, d) { var a = qGet(); var i = a.indexOf(u); if (i < 0) return; var j = i + d; if (j < 0 || j >= a.length) return; a.splice(i, 1); a.splice(j, 0, u); qSet(a); offBody(); }
+  function qNextOf(u) { var a = qGet(); var i = a.indexOf(u); if (i < 0 || i + 1 >= a.length) return null; return a[i + 1]; }
+  function qLabel(u) {
+    var mm = offMeta(u);
+    if (!mm) return u;
+    var S = window.SURAHS || [], nm = String(mm.sid);
+    for (var i = 0; i < S.length; i++) { if (+S[i].id === mm.sid) { nm = S[i].name; break; } }
+    return nm;
   }
   function offAskDel(u) {
     offItems().then(function (items) {
@@ -662,8 +698,10 @@ function mistCss() {
     a.addEventListener('play', function () { paintOff(); });
     a.addEventListener('pause', function () { paintOff(); });
     a.addEventListener('ended', function () {
-      if (oRep && oCur) { offPlay(oCur.rid + ':' + oCur.sid); }
-      else { paintOff(); }
+      if (oRep && oCur) { offPlay(oCur.rid + ':' + oCur.sid); return; }
+      var nx = oCur ? qNextOf(surUrl(oCur.rid, oCur.sid)) : null;
+      if (nx) { offPlay(nx); return; }
+      paintOff();
     });
   }
   function mount() {
@@ -695,6 +733,16 @@ function mistCss() {
     if (e.target.closest('[data-m2fav]')) { e.preventDefault(); if (open('m2fav')) favBody(); return; }
     if (e.target.closest('[data-m2off]')) { e.preventDefault(); if (open('m2off')) offBody(); return; }
     if (e.target.closest('[data-offrep]')) { e.preventDefault(); toggleRep(); return; }
+    var qa = e.target.closest('[data-qadd]');
+    if (qa) { e.preventDefault(); qAdd(qa.getAttribute('data-qadd')); return; }
+    var qd = e.target.closest('[data-qdel]');
+    if (qd) { e.preventDefault(); qDel(qd.getAttribute('data-qdel')); return; }
+    var qu2 = e.target.closest('[data-qup]');
+    if (qu2) { e.preventDefault(); qMove(qu2.getAttribute('data-qup'), -1); return; }
+    var qn2 = e.target.closest('[data-qdn]');
+    if (qn2) { e.preventDefault(); qMove(qn2.getAttribute('data-qdn'), 1); return; }
+    var qs = e.target.closest('[data-qstart]');
+    if (qs) { e.preventDefault(); var qq = qGet(); if (qq.length) { offPlay(qq[0]); } return; }
     var odg = e.target.closest('[data-offdelgo]');
     if (odg) { e.preventDefault(); dlDel(odg.getAttribute('data-offdelgo')); setTimeout(offBody, 600); return; }
     var ock = e.target.closest('[data-offclearok]');
