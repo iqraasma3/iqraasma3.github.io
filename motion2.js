@@ -62,6 +62,7 @@ function stop(){
   document.querySelectorAll('.m2r,.m2in').forEach(function(el){el.classList.remove('m2r','m2in');el.style.removeProperty('--m2d')});
 }
 function apply(on){
+  save(on);
   document.documentElement.dataset.motion2=on?'1':'';
   if(!on)document.documentElement.removeAttribute('data-motion2');
   if(on){inject();start()}else stop();
