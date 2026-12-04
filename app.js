@@ -632,6 +632,41 @@ function bookItem(id,n){
    :(SHARH[id].ready?'<p class="qr-note">لا يوجد شرح متاح لهذا الحديث.</p>':'<p class="qr-note">بيتم تحميل الشرح…</p>'))+
   '<p class="qr-hd-day">النص من مجموعة hadith-json المفتوحة (المأخوذة عن sunnah.com).</p>';
 }
+
+/* ---- font size control (A- / A+) for reading surfaces ---- */
+var FS_STEPS=[13,15,17.5,20];
+var fsState={hadith:store.get('more-fs-hadith.v1',1),qisas:store.get('more-fs-qisas.v1',1)};
+function fsKey(){return (moreView&&moreView.g==='qisas')?'qisas':'hadith'}
+function fsNow(){var k=fsKey(),v=fsState[k];if(!(v>=0&&v<FS_STEPS.length))v=1;return v}
+function fsApply(){var el=document.getElementById('moresec');if(el)el.setAttribute('data-fs',String(fsNow()))}
+function fsSet(d){var k=fsKey(),v=fsNow()+d;if(v<0)v=0;if(v>FS_STEPS.length-1)v=FS_STEPS.length-1;fsState[k]=v;try{store.set('more-fs-'+k+'.v1',v)}catch(e){}fsApply()}
+function fsBar(){
+ var v=fsNow(),lbl=['أصغر','صغير','كبير','أكبر'][v]||'صغير';
+ return '<div class="qr-fsbar" role="group" aria-label="تكبير الخط">'+
+  '<span class="qr-fsbar-l">حجم الخط</span>'+
+  '<button type="button" class="qr-fsbtn" id="fsminus" aria-label="تصغير الخط"'+(v===0?' disabled':'')+'>أ&minus;</button>'+
+  '<span class="qr-fsbar-v">'+lbl+'</span>'+
+  '<button type="button" class="qr-fsbtn" id="fsplus" aria-label="تكبير الخط"'+(v===FS_STEPS.length-1?' disabled':'')+'>أ+</button>'+
+  '</div>';
+}
+(function(){
+ var css=''+
+  '.qr-fsbar{display:flex;align-items:center;gap:8px;margin:10px 0 6px;flex-wrap:wrap}'+
+  '.qr-fsbar-l{font-size:12px;color:#8fa3c4}'+
+  '.qr-fsbar-v{font-size:12px;color:#cfe0ff;min-width:44px;text-align:center}'+
+  '.qr-fsbtn{font-family:inherit;font-size:15px;line-height:1;padding:7px 12px;border-radius:10px;border:1px solid rgba(120,160,220,.45);background:rgba(30,48,78,.75);color:#e8f1ff;cursor:pointer}'+
+  '.qr-fsbtn:disabled{opacity:.38;cursor:default}'+
+  '.qr-fsbtn:active{transform:translateY(1px)}'+
+  '#moresec[data-fs="0"] .qr-hd-t,#moresec[data-fs="0"] .qr-hd-e{font-size:13px!important;line-height:1.95!important}'+
+  '#moresec[data-fs="1"] .qr-hd-t,#moresec[data-fs="1"] .qr-hd-e{font-size:15px!important;line-height:2.05!important}'+
+  '#moresec[data-fs="2"] .qr-hd-t,#moresec[data-fs="2"] .qr-hd-e{font-size:17.5px!important;line-height:2.1!important}'+
+  '#moresec[data-fs="3"] .qr-hd-t,#moresec[data-fs="3"] .qr-hd-e{font-size:20px!important;line-height:2.15!important}'+
+  '#moresec .qr-hd-t,#moresec .qr-hd-e{overflow-wrap:anywhere;word-break:break-word;max-width:100%}';
+ var el=document.getElementById('qr-fscss');
+ if(!el){el=document.createElement('style');el.id='qr-fscss';document.head.appendChild(el)}
+ el.textContent=css;
+})();
+
 function moreBody(){
  if(moreView.v==='hub'){
   return '<div class="qr-row-h"><h2 class="qr-h2">المزيد</h2></div>'+
@@ -643,13 +678,13 @@ function moreBody(){
   return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+g.t+'</h2></div>'+
    '<p class="qr-note">'+g.d+'</p>'+
    '<div class="qr-mgrid">'+g.items.map(function(it){return mRow(it,'data-ms')}).join('')+'</div>'}
- if(moreView.v==='item'){const h=(window.MORE_DATA?.hadith?.items||[]).find(h=>h.id===moreView.h);return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">الحديث وشرحه</h2></div>'+hView(h)}
- if(moreView.v==='prop')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+esc(((MOREQASAS.prophets||[]).filter(function(x){return x.id===moreView.p})[0]||{}).t||'قصة')+'</h2></div>'+qaOne(moreView.p);
- if(moreView.v==='sah')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+esc(((MORESAHABA.sahaba||[]).filter(function(x){return x.id===moreView.s2})[0]||{}).t||'ترجمة')+'</h2></div>'+saOne(moreView.s2);
- if(moreView.v==='bk')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+esc((bookMeta(moreView.b)||{}).name||'الكتاب')+' — '+ar(moreView.n)+'</h2></div>'+bookItem(moreView.b,moreView.n);
+ if(moreView.v==='item'){const h=(window.MORE_DATA?.hadith?.items||[]).find(h=>h.id===moreView.h);return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">الحديث وشرحه</h2></div>'+fsBar()+hView(h)}
+ if(moreView.v==='prop')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+esc(((MOREQASAS.prophets||[]).filter(function(x){return x.id===moreView.p})[0]||{}).t||'قصة')+'</h2></div>'+fsBar()+qaOne(moreView.p);
+ if(moreView.v==='sah')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+esc(((MORESAHABA.sahaba||[]).filter(function(x){return x.id===moreView.s2})[0]||{}).t||'ترجمة')+'</h2></div>'+fsBar()+saOne(moreView.s2);
+ if(moreView.v==='bk')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+esc((bookMeta(moreView.b)||{}).name||'الكتاب')+' — '+ar(moreView.n)+'</h2></div>'+fsBar()+bookItem(moreView.b,moreView.n);
  if(moreView.v==='n40'){const nn=Number(moreView.n);if(!Number.isFinite(nn)||nn<=0){moreView={v:'sec',g:'ahadith',s:'t40'};return moreBody()}
-  return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">الحديث '+ar(nn)+'</h2></div>'+n40Item(nn)}
- if(moreView.v==='today')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">حديث اليوم</h2></div>'+hView();
+  return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">الحديث '+ar(nn)+'</h2></div>'+fsBar()+n40Item(nn)}
+ if(moreView.v==='today')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">حديث اليوم</h2></div>'+fsBar()+hView();
  const s=g.items.filter(function(x){return x.id===moreView.s})[0]||g.items[0];
  const head='<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+s.t+'</h2></div>';
  if(s.id==='hadithenc')return head+mhList();
@@ -660,12 +695,14 @@ function moreBody(){
  if(s.id==='bukhari'||s.id==='muslim'){if(!bookMeta(s.id))return head+qSoon('بيتم تجهيز الكتاب');bView.b=s.id;if(!BOOKS[s.id].started){BOOKS[s.id].started=1;bView.page=0;bView.q=''}return head+bookList(s.id)}
  return head+'<div class="qr-soonbox"><b>'+s.t+'</b><p>'+s.d+'</p><p style="margin-top:10px">القسم لسه بيتجهز، وهيتفتح بمصادره أول ما يخلص.</p></div>'}
 function renderMore(){const b=document.getElementById('morebody'),lk=document.getElementById('morelook');
- if(!b)return;b.innerHTML=moreBody();if(lk)lk.hidden=moreView.v!=='hub';
+ if(!b)return;b.innerHTML=moreBody();fsApply();if(lk)lk.hidden=moreView.v!=='hub';
  if(bSearchFocus){const bi=document.getElementById('bsearch');if(bi){bi.focus();try{bi.setSelectionRange(bi.value.length,bi.value.length)}catch(_){}}}}
 (function(){
  var ms=document.getElementById('moresec');if(!ms)return;
  ms.addEventListener('click',function(e){
   bSearchFocus=false;
+  if(e.target.closest('#fsminus')){fsSet(-1);renderMore();return}
+  if(e.target.closest('#fsplus')){fsSet(1);renderMore();return}
   var hi=e.target.closest('[data-mh]');if(hi){moreView={v:'item',h:hi.dataset.mh,bv:{v:'sec',g:'ahadith',s:moreView.s||'hadithenc'}};renderMore();window.scrollTo({top:0});return}
   var qp=e.target.closest('[data-qp]');if(qp){moreView={v:'prop',p:qp.dataset.qp};renderMore();window.scrollTo({top:0});return}
   var qs=e.target.closest('[data-qs]');if(qs){moreView={v:'sah',s2:qs.dataset.qs};renderMore();window.scrollTo({top:0});return}
