@@ -135,5 +135,5 @@ function paintHist(){
 }
 function init(){paintWaqt();paintHist()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-setInterval(paintWaqt,600000);
+setInterval(paintWaqt,600000);window.__waqtPaint=function(){paintWaqt();paintHist()};document.addEventListener('visibilitychange',function(){if(!document.hidden)paintWaqt()});
 })();
