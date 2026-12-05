@@ -15,7 +15,8 @@ function align(ayah,heard){var A=ayah.map(norm),H=heard.map(norm).filter(Boolean
  return ok}
 function css(){if(document.getElementById('mqcss'))return;var s=document.createElement('style');s.id='mqcss';s.textContent='.mq-p{margin:10px 0;padding:12px;border:1px solid var(--ds-hairline,#ccc);border-radius:14px;background:var(--qr-card,#fff);direction:rtl;text-align:right}.mq-p h4{margin:0 0 8px}.mq-w{font-size:1.35em;line-height:2.2;margin:8px 0}.mq-w span{padding:1px 6px;border-radius:8px;margin:0 2px;display:inline-block}.mq-ok{background:#d7f2de;color:#14532d}.mq-no{background:#fbd5d5;color:#7f1d1d}html[data-theme=dark] .mq-ok{background:#1f5a38;color:#e6ffee}html[data-theme=dark] .mq-no{background:#6b2226;color:#ffeaea}.mq-acc{font-weight:700;font-size:1.1em}.mq-p audio{width:100%;margin:6px 0}.mq-i{color:var(--ds-ink-2,#666);margin:6px 0}.mq-warn{background:#fff4d6;color:#6a4b00;padding:8px;border-radius:10px;margin:6px 0}html[data-theme=dark] .mq-warn{background:#4a3b12;color:#ffe9a8}';document.head.appendChild(s)}
 var cur=null;
-function stopAll(){if(cur){try{cur.rec&&cur.rec.stop()}catch(e){}try{cur.mr&&cur.mr.state!=='inactive'&&cur.mr.stop()}catch(e){}try{cur.stream&&cur.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}cur=null}}
+function endWatch(s){try{clearInterval(s.iv)}catch(e){}try{s.ac&&s.ac.close()}catch(e){}s.ac=null}
+function stopAll(){if(cur){cur.stopping=1;endWatch(cur);try{cur.rec&&cur.rec.stop()}catch(e){}try{cur.mr&&cur.mr.state!=='inactive'&&cur.mr.stop()}catch(e){}try{cur.stream&&cur.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}cur=null}}
 function panel(art){var p=art.querySelector('.mq-p');if(!p){p=document.createElement('div');p.className='mq-p';p.setAttribute('dir','rtl');art.appendChild(p)}return p}
 function getMode(){try{return sessionStorage.getItem('mqmode')}catch(e){return null}}
 function setMode(m){try{if(m)sessionStorage.setItem('mqmode',m);else sessionStorage.removeItem('mqmode')}catch(e){}}
@@ -27,13 +28,26 @@ function begin(art,btn){css();var p=panel(art);
  var mode=SR?getMode():'rec';
  if(!mode){notice(art,btn);return}
  run(art,btn,SR&&mode==='sr')}
+var SIL=6000;
+/* وقف تلقائي بعد ٦ ثواني سكوت: ما بيبدأ العدّ غير بعد ما الشخص يبدأ يتكلم */
+function watch(st,p,stopFn){st.lastVoice=0;st.voiced=false;var ac=null,an=null,buf=null,floor=0,fr=0;
+ st.heard=function(){st.lastVoice=Date.now();st.voiced=true};
+ try{var AC=window.AudioContext||window.webkitAudioContext;if(AC&&st.stream){ac=new AC();if(ac.resume)ac.resume();var src=ac.createMediaStreamSource(st.stream);an=ac.createAnalyser();an.fftSize=1024;src.connect(an);buf=new Float32Array(an.fftSize);st.ac=ac}}catch(e){an=null}
+ st.iv=setInterval(function(){if(cur!==st){endWatch(st);return}
+  if(an){an.getFloatTimeDomainData(buf);var s=0,i;for(i=0;i<buf.length;i++)s+=buf[i]*buf[i];var rms=Math.sqrt(s/buf.length);fr++;
+   if(fr<=5){floor=Math.min(0.04,Math.max(floor,rms))}else if(rms>Math.max(0.015,floor*2.5))st.heard()}
+  var m=p.querySelector('#mqsil');if(!m)return;
+  if(!st.voiced){m.textContent='مستني تبدأ كلامك...';return}
+  var sil=Date.now()-st.lastVoice;
+  if(sil>=SIL){endWatch(st);m.textContent='سكتّ ٦ ثواني، خلّصنا التسميع.';st.stopping=1;stopFn();return}
+  m.textContent=sil>=2000?'سكوت '+toAr(Math.floor(sil/1000))+' ث، هيقف بعد '+toAr(Math.ceil((SIL-sil)/1000))+' ث':'بنسمعك...'},100)}
 function run(art,btn,useSR){var p=panel(art);delete p.dataset.pend;
  var text=art.querySelector('.qr-ay-t').firstChild.textContent.trim(),aw=words(text),num=art.dataset.n;
  var st={art:art,btn:btn,transcript:'',chunks:[]};cur=st;btn.setAttribute('aria-pressed','true');btn.textContent='■ إيقاف';
- p.innerHTML='<h4>المقرئ الذكي · آية '+toAr(num)+'</h4><div class="mq-i" id="mqs">جاري تجهيز الميكروفون...</div><div id="mqr"></div><p class="qr-note">ملحوظة: التعرّف على الصوت تقريبي وممكن يغلط، خصوصاً مع التشكيل واللهجات. استخدمه كمساعد مش كحكم نهائي.</p>'+(SR?'<p class="qr-note"><button type="button" class="qr-chip" data-mqc="reopen">خصوصية الصوت وتغيير الاختيار</button></p>':'');
+ p.innerHTML='<h4>المقرئ الذكي · آية '+toAr(num)+'</h4><div class="mq-i" id="mqs">جاري تجهيز الميكروفون...</div><div class="mq-i" id="mqsil" role="status" aria-live="polite" style="font-weight:700"></div><div id="mqr"></div><p class="qr-note">ملحوظة: التعرّف على الصوت تقريبي وممكن يغلط، خصوصاً مع التشكيل واللهجات. استخدمه كمساعد مش كحكم نهائي.</p>'+(SR?'<p class="qr-note"><button type="button" class="qr-chip" data-mqc="reopen">خصوصية الصوت وتغيير الاختيار</button></p>':'');
  var status=p.querySelector('#mqs'),out=p.querySelector('#mqr');
  if(!SR)status.outerHTML='<div class="mq-warn">التعرّف على الصوت مش متاح في المتصفح ده (بعض متصفحات الأندرويد المدمجة). تقدر تسجّل صوتك وتسمعه جنب القارئ.</div>';
- function fin(){btn.setAttribute('aria-pressed','false');btn.innerHTML=MICJS;if(cur===st)cur=null;
+ function fin(){endWatch(st);var sl=p.querySelector('#mqsil');if(sl)sl.textContent='';btn.setAttribute('aria-pressed','false');btn.innerHTML=MICJS;if(cur===st)cur=null;
   var t=st.transcript.trim();
   var h='';
   if(useSR){if(t){var ok=align(aw,words(t)),g=ok.filter(Boolean).length,miss=aw.filter(function(_,i){return !ok[i]});
@@ -45,12 +59,12 @@ function run(art,btn,useSR){var p=panel(art);delete p.dataset.pend;
  var started=0,finished=0;function done(){if(finished)return;finished=1;fin()}
  function startRec(stream){
   if(stream&&window.MediaRecorder){try{var mr=new MediaRecorder(stream);st.mr=mr;st.mime=mr.mimeType;mr.ondataavailable=function(e){if(e.data&&e.data.size)st.chunks.push(e.data)};mr.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});if(!useSR)done()};mr.start()}catch(e){}}
-  if(useSR){var r=new SR();st.rec=r;r.lang='ar-SA';r.continuous=false;r.interimResults=true;
-   r.onresult=function(e){var s='';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript+' ';st.transcript=s;var m=p.querySelector('#mqs');if(m)m.textContent='سمعنا: '+s};
-   r.onerror=function(e){var m=p.querySelector('#mqs');if(m)m.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'مش مسموح باستخدام الميكروفون أو التعرّف على الصوت.':e.error==='no-speech'?'ما سمعتش صوت.':'حصل خطأ في التعرّف على الصوت ('+e.error+').'};
-   r.onend=function(){if(st.mr&&st.mr.state!=='inactive')try{st.mr.stop()}catch(e){}else if(stream)stream.getTracks().forEach(function(t){t.stop()});done()};
-   try{r.start();var m=p.querySelector('#mqs');if(m)m.textContent='اتفضل اتلُ الآية... 🎙'}catch(e){done()}}
-  else{var m2=p.querySelector('#mqs');if(m2)m2.textContent='بيسجّل... اضغط إيقاف لما تخلّص.'}}
+  if(useSR){var r=new SR();st.rec=r;r.lang='ar-SA';r.continuous=true;r.interimResults=true;st.base='';
+   r.onresult=function(e){var s=st.base||'';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript+' ';st.transcript=s;if(st.heard)st.heard();var m=p.querySelector('#mqs');if(m)m.textContent='سمعنا: '+s};
+   r.onerror=function(e){if(e.error!=='no-speech'&&e.error!=='aborted')st.noRestart=1;var m=p.querySelector('#mqs');if(m)m.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'مش مسموح باستخدام الميكروفون أو التعرّف على الصوت.':e.error==='no-speech'?'ما سمعتش صوت.':'حصل خطأ في التعرّف على الصوت ('+e.error+').'};
+   r.onend=function(){if(!st.stopping&&!st.noRestart&&cur===st){st.base=st.transcript;setTimeout(function(){if(cur!==st||st.stopping)return;try{r.start()}catch(x){st.noRestart=1;endWatch(st);try{if(st.mr&&st.mr.state!=='inactive')st.mr.stop();else done()}catch(y){done()}}},150);return}if(st.mr&&st.mr.state!=='inactive')try{st.mr.stop()}catch(e){}else if(stream)stream.getTracks().forEach(function(t){t.stop()});done()};
+   try{r.start();var m=p.querySelector('#mqs');if(m)m.textContent='اتفضل اتلُ الآية... 🎙 (بيقف لوحده لو سكتّ ٦ ثواني)';watch(st,p,function(){try{r.stop()}catch(e){}})}catch(e){done()}}
+  else{var m2=p.querySelector('#mqs');if(m2)m2.textContent='بيسجّل... بيقف لوحده لو سكتّ ٦ ثواني، أو اضغط إيقاف.';watch(st,p,function(){try{if(st.mr&&st.mr.state!=='inactive')st.mr.stop();else done()}catch(e){done()}})}}
  st.stream=null;
  if(MR){navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){if(cur!==st){s.getTracks().forEach(function(t){t.stop()});return}st.stream=s;startRec(s)}).catch(function(){var m=p.querySelector('#mqs');if(m)m.textContent='مش مسموح باستخدام الميكروفون. فعّل الإذن من إعدادات المتصفح.';btn.setAttribute('aria-pressed','false');btn.innerHTML=MICJS;cur=null})}
  else if(useSR)startRec(null);
