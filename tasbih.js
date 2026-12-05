@@ -170,3 +170,73 @@
   setInterval(mount, 800);
   mount();
 })();
+
+/* تحدي الحفظ — daily memorization goal. Local only (localStorage quran-hifzc.v1, covered by backup). */
+(function () {
+  var K = 'quran-hifzc.v1';
+  var AYC = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+  var TOTAL = 0; for (var q = 0; q < AYC.length; q++) TOTAL += AYC[q];
+  function ar(v) { var d = '٠١٢٣٤٥٦٧٨٩', s = '' + v, o = ''; for (var i = 0; i < s.length; i++) { var c = s.charAt(i); o += (c >= '0' && c <= '9') ? d.charAt(+c) : c; } return o; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ds(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function today() { return ds(new Date()); }
+  function ago(n) { var d = new Date(); d.setDate(d.getDate() - n); return ds(d); }
+  function load() { try { var o = JSON.parse(localStorage.getItem(K) || 'null'); if (o && o.s >= 1 && o.s <= 114 && o.a >= 1 && o.per >= 1) { o.log = o.log || {}; o.total = o.total || 0; return o; } } catch (e) {} return null; }
+  function save(o) { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} }
+  function sname(s) { try { return window.SURAHS[s - 1].name; } catch (e) { return 'سورة ' + ar(s); } }
+  var st = load(), sec = null, box = null;
+  function range() { var e = Math.min(st.a + st.per - 1, AYC[st.s - 1]); return { a: st.a, e: e, n: e - st.a + 1 }; }
+  function streak() { var n = 0, i = st.log[today()] ? 0 : 1; while (st.log[ago(i)]) { n++; i++; if (i > 3650) break; } return n; }
+  function render() {
+    if (!box) return;
+    var h = '';
+    if (!st) {
+      var opts = ''; for (var i = 1; i <= 114; i++) opts += '<option value="' + i + '">' + ar(i) + ' · ' + sname(i) + '</option>';
+      h = '<p class="qr-note">حدّد هدف يومي للحفظ (آية أو أكتر كل يوم)، وعلّم لما تخلّصه، والموقع يحسبلك الأيام المتتالية وتقدمك.</p>' +
+        '<div class="qr-tools"><label class="qr-lab">أبدأ من سورة<select class="qr-sel" id="hcS">' + opts + '</select></label>' +
+        '<label class="qr-lab">من آية رقم<input class="qr-num-in" id="hcA" type="number" min="1" value="1" inputmode="numeric"></label>' +
+        '<label class="qr-lab">الهدف كل يوم<select class="qr-sel" id="hcP"><option value="1">آية واحدة</option><option value="3">٣ آيات</option><option value="5">٥ آيات</option><option value="10">١٠ آيات</option></select></label></div>' +
+        '<div class="qr-actions"><button type="button" class="qr-chip qr-go" data-hc="start">ابدأ التحدي</button></div>';
+    } else if (st.s > 114) {
+      h = '<p class="qr-ans">ما شاء الله! خلّصت القرآن كله حفظ 🎉 تقبّل الله منك.</p><div class="qr-actions"><button type="button" class="qr-chip" data-hc="reset">ابدأ تحدي جديد</button></div>';
+    } else {
+      var r = range(), done = !!st.log[today()], pct = Math.min(100, Math.round(st.total / TOTAL * 100));
+      var dots = ''; for (var k = 13; k >= 0; k--) { var on = !!st.log[ago(k)]; dots += '<i style="width:14px;height:14px;border-radius:5px;display:inline-block;background:' + (on ? 'var(--acc)' : 'var(--line2)') + '"></i>'; }
+      h = '<p class="qr-ans" style="margin:6px 0">' + (done ? 'خلّصت هدف النهارده ✅. وردك بكرة:' : 'وردك النهارده:') + ' ' + sname(st.s) + ' · آية ' + ar(r.a) + (r.n > 1 ? ' إلى ' + ar(r.e) : '') + '</p>' +
+        '<div class="qr-actions" style="flex-wrap:wrap">' +
+        '<a class="qr-chip qr-go" href="?s=' + st.s + '&a=' + r.a + '" style="text-decoration:none;display:inline-flex;align-items:center">افتح للحفظ</a>' +
+        (done ? '<button type="button" class="qr-chip" data-hc="undo">رجّع التعليم</button>' : '<button type="button" class="qr-chip qr-go" data-hc="done">حفظتها ✓</button>') +
+        '</div>' +
+        '<div class="qr-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
+        '<p class="qr-tstat">حفظت ' + ar(st.total) + ' آية · ' + ar(streak()) + ' يوم متتالي</p>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:4px;margin:8px 0" aria-label="آخر ١٤ يوم">' + dots + '</div>' +
+        '<div class="qr-actions"><button type="button" class="qr-chip" data-hc="reset">إعادة ضبط التحدي</button></div>';
+    }
+    box.innerHTML = h;
+  }
+  function onClick(e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-hc]') : null; if (!b) return;
+    var a = b.getAttribute('data-hc');
+    if (a === 'start') {
+      var s = +document.getElementById('hcS').value || 1, x = Math.max(1, Math.min(AYC[s - 1], +document.getElementById('hcA').value || 1)), p = +document.getElementById('hcP').value || 1;
+      st = { s: s, a: x, per: p, log: {}, total: 0, undo: null, start: today() };
+    } else if (a === 'done' && st && !st.log[today()]) {
+      var r = range(); st.undo = { s: st.s, a: st.a, n: r.n, d: today() }; st.log[today()] = r.n; st.total += r.n;
+      var na = r.e + 1, ns = st.s; if (na > AYC[ns - 1]) { ns++; na = 1; } st.s = ns; st.a = na;
+    } else if (a === 'undo' && st && st.undo && st.undo.d === today()) {
+      st.s = st.undo.s; st.a = st.undo.a; st.total = Math.max(0, st.total - st.undo.n); delete st.log[today()]; st.undo = null;
+    } else if (a === 'reset') {
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'اضغط تاني للتأكيد'; return; } st = null; try { localStorage.removeItem(K); } catch (x) {}
+      render(); return;
+    }
+    if (st) save(st); render();
+  }
+  function init() {
+    var w = document.getElementById('wird'); if (!w || document.getElementById('hifzc')) return;
+    sec = document.createElement('section'); sec.className = 'qr-sec'; sec.id = 'hifzc'; sec.setAttribute('data-tabs', 'wird'); sec.setAttribute('aria-label', 'تحدي الحفظ');
+    sec.innerHTML = '<div class="qr-row-h"><h2 class="qr-h2">تحدي الحفظ اليومي</h2></div><div id="hcbox"></div>';
+    w.parentNode.insertBefore(sec, w); box = sec.querySelector('#hcbox');
+    sec.addEventListener('click', onClick); render();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
