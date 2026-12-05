@@ -248,7 +248,7 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function load() { var o = null; try { o = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {} o = o || {}; if (!/^\d\d:\d\d$/.test(o.m || '')) o.m = '05:00'; if (!/^\d\d:\d\d$/.test(o.e || '')) o.e = '17:00'; o.log = o.log || {}; o.notif = o.notif ? 1 : 0; return o; }
+  function load() { var o = null; try { o = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {} o = o || {}; if (!/^\d\d:\d\d$/.test(o.m || '')) o.m = '05:00'; if (!/^\d\d:\d\d$/.test(o.e || '')) o.e = '17:00'; o.log = o.log || {}; o.notif = o.notif ? 1 : 0; o.mute = (typeof o.mute === 'string') ? o.mute : ''; return o; }
   function save() { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} }
   var S = load(), sec = null, ov = null, run = null, timers = [];
   var NAMES = { m: 'أذكار الصباح', e: 'أذكار المساء' };
@@ -261,7 +261,9 @@
   function mins(t) { var x = t.split(':'); return +x[0] * 60 + +x[1]; }
   function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
   function done(p) { var l = S.log[today()]; return !!(l && l[p]); }
-  function due(p) { return !done(p) && nowMin() >= mins(S[p]); }
+  function muted() { return S.mute === 'all' || S.mute === today(); }
+  var mopen = false;
+  function due(p) { return !muted() && !done(p) && nowMin() >= mins(S[p]); }
   function fmt(t) { var h = +t.split(':')[0], m = t.split(':')[1], ap = h >= 12 ? 'م' : 'ص'; h = h % 12 || 12; return ar(h) + ':' + ar(m) + ' ' + ap; }
   function css() {
     if (document.getElementById('adcss')) return; var s = document.createElement('style'); s.id = 'adcss';
@@ -276,6 +278,9 @@
   function render() {
     if (!sec) return; var b = sec.querySelector('#adbox'); if (!b) return;
     var h = '';
+    if (muted()) h += '<div class="ad-r"><b>🔕 التنبيه مكتوم<small>' + (S.mute === 'all' ? 'لحد ما تشغّله تاني' : 'لباقي النهارده') + '</small></b><button type="button" class="qr-chip qr-go" data-ad="mu">شغّل التنبيه</button></div>';
+    else if (mopen) h += '<div class="ad-r" style="flex-wrap:wrap"><b>كتم التنبيه</b><button type="button" class="qr-chip" data-ad="mt">النهارده بس</button><button type="button" class="qr-chip" data-ad="ma">لحد ما أشغّله</button><button type="button" class="qr-chip" data-ad="mc">إلغاء</button></div>';
+    else h += '<div class="ad-r"><b>التنبيه شغّال</b><button type="button" class="qr-chip" data-ad="mq">🔕 كتم التنبيه</button></div>';
     ['m', 'e'].forEach(function (p) {
       var d = done(p), dd = due(p);
       h += '<div class="ad-r"><b' + (dd ? ' class="ad-due"' : '') + '>' + NAMES[p] + (d ? ' ✅' : '') + '<small>' + (d ? 'خلّصتها النهارده' : (dd ? 'حان وقتها · الساعة ' + fmt(S[p]) : 'تذكير الساعة ' + fmt(S[p]))) + '</small></b>' +
@@ -325,7 +330,7 @@
   }
   function notify(p) {
     try {
-      if (!S.notif || done(p) || typeof window.Notification !== 'function' || Notification.permission !== 'granted') return;
+      if (muted() || !S.notif || done(p) || typeof window.Notification !== 'function' || Notification.permission !== 'granted') return;
       var o = { body: 'حان وقت ' + NAMES[p] + '. افتح اسمع القرآن.', tag: 'ad-' + p + today(), icon: 'icon-192.png' };
       if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(function (r) { r.showNotification(NAMES[p], o); }).catch(function () { try { new Notification(NAMES[p], o); } catch (e) {} });
       else new Notification(NAMES[p], o);
@@ -341,6 +346,10 @@
   function onClick(e) {
     var b = e.target && e.target.closest ? e.target.closest('[data-ad]') : null; if (!b) return; var a = b.getAttribute('data-ad');
     if (a === 'm' || a === 'e') return start(a);
+    if (a === 'mq') { mopen = true; return render(); }
+    if (a === 'mc') { mopen = false; return render(); }
+    if (a === 'mt' || a === 'ma') { S.mute = a === 'ma' ? 'all' : today(); mopen = false; save(); return render(); }
+    if (a === 'mu') { S.mute = ''; save(); return render(); }
     if (a === 'notif') {
       if (S.notif) { S.notif = 0; save(); render(); return; }
       try { Notification.requestPermission().then(function (r) { S.notif = r === 'granted' ? 1 : 0; save(); render(); sched(); }); } catch (x) { Notification.requestPermission(function (r) { S.notif = r === 'granted' ? 1 : 0; save(); render(); sched(); }); }
