@@ -233,6 +233,18 @@ out.innerHTML=qres.slice(0,qlim).map(x=>`<article class="qr-hit"><div class="qr-
 $('qsearch').addEventListener('input',()=>{clearTimeout(qtimer);qtimer=setTimeout(runQ,250)});$('qsearch').addEventListener('focus',()=>{loadQ().catch(()=>{})},{once:true});
 $('qwhole').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');b.classList.toggle('is-on');runQ()};
 $('qmore').onclick=()=>{qlim+=30;renderQ(nq($('qsearch').value))};
+/* بحث داخل التفسير الميسر */
+let TFQ=null,tfqLim=20,tfqRes=[],tfqSeq=0;
+function loadTFQ(){if(TFQ)return Promise.resolve(TFQ);return getJ(API+'quran/ar.muyassar').then(d=>{if(TFQ)return TFQ;TFQ=[];d.data.surahs.forEach(su=>su.ayahs.forEach(x=>{const t=(x.text||'').trim();TFQ.push({s:su.number,n:x.numberInSurah,t,nt:nq(t)})}));return TFQ})}
+function tfqSnip(x,q){const toks=q.split(/\s+/).filter(Boolean),w=x.t.split(/\s+/);let i=w.findIndex(z=>{const n=nq(z);return toks.some(k=>n.includes(k))});if(i<0)i=0;const a=Math.max(0,i-12),b=Math.min(w.length,i+22);return(a>0?'… ':'')+w.slice(a,b).map(z=>{const n=nq(z);return toks.some(k=>n.includes(k))?'<mark>'+esc(z)+'</mark>':esc(z)}).join(' ')+(b<w.length?' …':'')}
+function tfqPaint(q){const box=$('qtf');if(!box)return;if(!q||q.length<2){box.innerHTML='';return}
+box.innerHTML='<div class="qr-tf-h" style="margin-top:18px">التفسير الميسر ('+ar(tfqRes.length)+' آية)</div>'+(tfqRes.length?tfqRes.slice(0,tfqLim).map(x=>'<article class="qr-hit"><div class="qr-hit-h">تفسير سورة '+esc(sur(x.s).name)+' · آية '+ar(x.n)+'</div><div class="qr-hit-t" style="font-size:17px">'+tfqSnip(x,q)+'</div><div class="qr-ay-b is-open"><button type="button" class="qr-mini qr-ico" data-tfgo="'+x.s+':'+x.n+'" aria-label="افتح في السورة" title="افتح في السورة">'+ico('open')+'</button></div></article>').join('')+(tfqRes.length>tfqLim?'<div class="qr-morewrap"><button type="button" class="qr-chip" id="tfqmore">عرض المزيد من التفسير</button></div>':''):'<p class="qr-note">مفيش تفسير فيه الكلمة دي.</p>')+'<p class="qr-hd-day" style="margin-top:14px">المصدر: التفسير الميسر (مجمع الملك فهد) — alquran.cloud. بيتحمّل مرة واحدة أول بحث (حوالي ٣ ميجا) وبعدها بيشتغل من غير نت.</p>'}
+function tfqRun(){const q=nq($('qsearch').value),seq=++tfqSeq,box=$('qtf');if(!box)return;if(q.length<2){box.innerHTML='';return}
+box.innerHTML='<p class="qr-note">بندوّر في التفسير…</p>';loadTFQ().then(()=>{if(seq!==tfqSeq)return;const whole=$('qwhole').getAttribute('aria-pressed')==='true';tfqRes=TFQ.filter(x=>whole?(' '+x.nt+' ').includes(' '+q+' '):x.nt.includes(q));tfqLim=20;tfqPaint(q)}).catch(()=>{if(seq===tfqSeq)box.innerHTML='<p class="qr-note">تعذّر تحميل التفسير للبحث. جرّب تاني.</p>'})}
+$('qsearch').addEventListener('input',()=>{clearTimeout(tfqT);tfqT=setTimeout(tfqRun,300)});let tfqT=0;
+$('qwhole').addEventListener('click',()=>setTimeout(tfqRun,0));
+$('qtf').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='tfqmore'){tfqLim+=20;tfqPaint(nq($('qsearch').value))}else if(t.dataset.tfgo){const [s,n]=t.dataset.tfgo.split(':').map(Number);openReader(s,n)}});
+
 $('qres').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.sp){const [s,n]=t.dataset.sp.split(':').map(Number);if(ap&&ap.s===s&&ap.n===n&&!ay.paused)stopAyah();else{tm=null;playAyah(s,n,'one')}}else if(t.dataset.go){const [s,n]=t.dataset.go.split(':').map(Number);openReader(s,n)}});
 
 /* ---- تمييز الآية أثناء التلاوة ---- */
