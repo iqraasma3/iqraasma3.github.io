@@ -301,7 +301,7 @@ function mistCss() {
   function hisnList() {
     var data = hsData();
     var b = document.getElementById('m2hisn-body');
-    if (!data.length) { b.innerHTML = '<p class="qr-hs-ref">بيتم تجهيز الأذكار…</p>'; return; }
+    if (!data.length) { b.innerHTML = '<p class="qr-hs-ref">بيتم تجهيز الأذكار…</p>'; if (!window.__hisnTried && window.__loadHisn) { window.__hisnTried = 1; window.__loadHisn(function () { window.__hisnTried = 0; if (window.HISN) hisnList(); else b.innerHTML = '<p class="qr-hs-ref">تعذّر تحميل الأذكار. تأكد من الاتصال.</p>'; }); } return; }
     b.innerHTML = '<input class="qr-hs-search" id="hss" type="search" placeholder="ابحث في الأبواب" aria-label="بحث في أبواب حصن المسلم" value="' + esc(hsQuery) + '">' +
       '<div id="hslist">' + hsListHtml() + '</div>' +
       '<div class="qr-hs-src"><b>حصن المسلم من أذكار الكتاب والسنة</b>تأليف د. سعيد بن علي بن وهف القحطاني — النص من الكتاب (طبعة دار العاصمة)، منقول من ملف مفتوح المصدر: asellam/HisnElMuslim برخصة MIT. كل ذكر معاه تخريجه زي ما في الكتاب.</div>';
