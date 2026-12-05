@@ -503,3 +503,9 @@ html[data-theme=dark]{--ink:#f0f4fa;--ink2:#a6b0c2;--ink3:#8a94a6;--line:#2b3543
 .qr-ay,.qr-ay-t,.qr-ay-tf,.qr-hit{min-width:0;max-width:100%}
 .qr-ay{overflow-x:clip}
 .qr-ay-tf,.qr-ay-tf *{overflow-wrap:anywhere}
+
+/* وضع الأداء الخفيف: أجهزة ضعيفة أو نت بطيء. من غير تمويه ولا خلفية متدرجة ثابتة، وحركات أقصر */
+html.qr-lite:root{--g-bg:color-mix(in srgb,var(--surf) 94%,transparent);--g-bg-sel:color-mix(in srgb,var(--surf) 97%,transparent);--g-bg2:color-mix(in srgb,var(--surf2) 95%,transparent)}
+.qr-lite *,.qr-lite *::before,.qr-lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.qr-lite body{background-image:none!important}
+.qr-lite *,.qr-lite *::before,.qr-lite *::after{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}
