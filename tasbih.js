@@ -325,6 +325,7 @@
   }
   function trim() { var ks = Object.keys(S.log).sort(); while (ks.length > 60) delete S.log[ks.shift()]; }
   function start(p) {
+    if (!window.HISN) { var bt = document.querySelector('[data-ad="' + p + '"]'); if (bt) bt.textContent = '...'; window.__loadHisn(function () { if (!window.HISN) { render(); return; } start(p); }); return; }
     var l = items(p); if (!l.length) return; css(); overlay();
     run = { p: p, list: l, i: 0, left: +l[0].n || 1 }; ov.hidden = false; step();
   }
@@ -366,3 +367,6 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* تحميل بيانات حصن المسلم عند الحاجة بس (كانت بتتحمّل مع كل فتحة) */
+window.__loadHisn=function(cb){if(window.HISN){if(cb)cb();return}var q=window.__hq=window.__hq||[];if(cb)q.push(cb);if(window.__hl)return;window.__hl=1;var s=document.createElement('script');s.src='hisn-data.js?v=1';var fin=function(){var a=q.splice(0);window.__hl=0;a.forEach(function(f){try{f()}catch(e){}})};s.onload=fin;s.onerror=fin;document.head.appendChild(s)};
