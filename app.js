@@ -1,3 +1,4 @@
+(function(){try{var c=navigator.connection||{},m=/Android (\d+)/.exec(navigator.userAgent||''),low=(m&&+m[1]<=9)||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||c.saveData||/2g|3g/.test(c.effectiveType||''),f=localStorage.getItem('quran-lite.v1');if(f==='1'||(f===null&&low))document.documentElement.classList.add('qr-lite')}catch(e){}})();
 (function(){
 const R=window.RECITERS,S=window.SURAHS,$=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(3,'0'),ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
@@ -911,7 +912,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],.qr-c
  setInterval(vis,1200);vis();
 })();
 function loadMoreData(){mLoad('MORE_DATA','more.js?v=29');mLoad('MORE40','more40.js?v=29')}
-setTimeout(function(){if(!window.MORE_DATA)loadMoreData()},4000);
+setTimeout(function(){try{var c=navigator.connection||{};if(c.saveData||/2g|3g/.test(c.effectiveType||''))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage('warm')}catch(e){}},20000);
 function moreBody(){
  if(moreView.v!=='hub'&&!window.MORE_DATA){loadMoreData();return '<div class="qr-soonbox"><b>المزيد</b><p>بيتم تحميل المحتوى…</p></div>'}
 
