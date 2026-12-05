@@ -304,7 +304,7 @@
       $('adtext').innerHTML = '<p style="margin-top:20%">تقبّل الله منك 🤍<br>خلّصت ' + NAMES[run.p] + '.</p>';
       $('adfoot').innerHTML = '<button type="button" class="ad-c" data-adx="fin">تمّ</button>'; return;
     }
-    $('adtext').innerHTML = esc(it.t) + (it.r ? '<small>' + esc(String(it.r).slice(0, 160)) + '</small>' : '');
+    $('adtext').innerHTML = esc(it.t) + (it.r ? '<small>' + esc(String(it.r).length > 140 ? String(it.r).slice(0, 140).replace(/\s+\S*$/, '') + '…' : String(it.r)) + '</small>' : '');
     $('adtext').scrollTop = 0;
     var left = run.left;
     $('adfoot').innerHTML = '<button type="button" class="ad-c" data-adx="tap">' + (left > 1 ? 'اضغط · باقي ' + ar(left) : 'تمّ ✓') + '</button><button type="button" class="ad-s" data-adx="skip">تخطّي</button>';
