@@ -104,11 +104,51 @@ function stopAyah(keepStat){ay.pause();clearTimeout(tmr);ap=null;if(!keepStat)tm
 function playAyah(s,n,mode,folder){if(mode==='one'||mode==='all')ayLeft=ayRep;if(!audio.paused)audio.pause();clearTimeout(tmr);ap={s,n,mode};const rt=(mode==='teach'&&tm&&tm.kind==='kids')?1:spd;ay.defaultPlaybackRate=rt;ay.src=ayUrl(folder||aFolder(),s,n);mediaAyah(s,n);ay.playbackRate=rt;ay.play().catch(()=>{});mark()}
 function mark(){document.querySelectorAll('[data-ap],[data-sp]').forEach(b=>{let s,n;if(b.dataset.ap){s=rd&&rd.s;n=+b.dataset.ap}else{[s,n]=b.dataset.sp.split(':').map(Number)}const on=ap&&ap.s===s&&ap.n===n&&!ay.paused;b.setAttribute('aria-pressed',!!on);if(b.classList.contains('qr-ico')){if(b.dataset.ap)b.innerHTML=ico(on?'pause':'play')}else{b.innerHTML=on?ico('pause')+' إيقاف':ico('play')+' استمع'}});
 document.querySelectorAll('.qr-ay').forEach(a=>{a.classList.toggle('is-on',!!(rd&&ap&&ap.s===rd.s&&+a.dataset.n===ap.n))});
-const st=$('tstat');if(st){st.textContent=tm?tm.msg||'':''}const pa=$('playall');if(pa)pa.innerHTML=(ap&&ap.mode==='all'&&!ay.paused)?ico('pause')+' إيقاف':ico('play')+' تشغيل الآيات بالترتيب'}
-ay.addEventListener('ended',()=>{if(!ap)return;const {s,n,mode}=ap;if((mode==='one'||mode==='all')&&ayRep!==0&&ayLeft!==0&&!plRun){if(ayLeft>0)ayLeft--;ay.currentTime=0;ay.play().catch(function(){});return}if(mode==='one'){ap=null;mark();return}
+const st=$('tstat');if(st){st.textContent=tm?tm.msg||'':''}const pa=$('playall');if(pa)pa.innerHTML=(ap&&ap.mode==='all'&&!ay.paused)?ico('pause')+' إيقاف':ico('play')+' تشغيل الآيات بالترتيب';hfPaint()}
+ay.addEventListener('ended',()=>{if(!ap)return;if(ap.mode==='hf'){hfEnded();return}const {s,n,mode}=ap;if((mode==='one'||mode==='all')&&ayRep!==0&&ayLeft!==0&&!plRun){if(ayLeft>0)ayLeft--;ay.currentTime=0;ay.play().catch(function(){});return}if(mode==='one'){ap=null;mark();return}
 const last=rd&&rd.s===s?rd.ayahs.length:0;
 if(mode==='all'){if(n<last){playAyah(s,n+1,'all');focusAy(n+1)}else{ap=null;mark()}return}
 if(mode==='teach'&&tm){if(tm.kind==='kids')return teachNext();tm.msg='ردد الآن بعد الشيخ…';mark();const gap=((ay.duration||4)/ay.playbackRate)*1200+1200;tmr=setTimeout(teachNext,gap)}});
+/* ===== تكرار الحفظ: مدى آيات + عدد مرات + وقفة، ومرتبط بوضع الحفظ ===== */
+var hf=null,hfSet=Object.assign({reps:5,pause:3,mode:'all'},store.get('quran-hifz-rep.v1',null)||{});
+function hfWait(){const p=hfSet.pause;if(p>=0)return p*1000;return Math.round(((ay.duration||4)/(ay.playbackRate||1))*1000)}
+function hfEl(n){return document.getElementById('ay-'+n)}
+function hfReveal(a,b){if(!window.__hzOn)return;for(let i=a;i<=b;i++){const e=hfEl(i);if(e)e.classList.add('is-rv')}}
+function hfPlay(n){if(!hf)return;hf.cur=n;hf.waiting=false;playAyah(hf.s,n,'hf');focusAy(n)}
+function hfAfter(fn){const w=hfWait();clearTimeout(tmr);if(w>0){hf.waiting=true;hfPaint();tmr=setTimeout(()=>{if(hf)fn()},w)}else fn()}
+function hfDone(){const h=hf;hf=null;ap=null;if(h)hfReveal(h.from,h.to);mark();toast('خلص التكرار ✓')}
+function hfEnded(){if(!hf)return;const reps=hfSet.reps;
+ if(hfSet.mode==='each'){
+  if(reps<0||hf.k<reps){hf.k++;hfAfter(()=>hfPlay(hf.cur))}
+  else{hfReveal(hf.cur,hf.cur);if(hf.cur<hf.to){hf.k=1;hfAfter(()=>hfPlay(hf.cur+1))}else hfDone()}
+ }else{
+  if(hf.cur<hf.to)hfPlay(hf.cur+1);
+  else if(reps<0||hf.round<reps){hf.round++;hfAfter(()=>hfPlay(hf.from))}
+  else hfDone()
+ }}
+function hfStart(){if(!rd||!rd.ayahs){toast('استنى الآيات تتحمّل الأول.');return}
+ const f=+$('hffrom').value,t=Math.max(f,+$('hfto').value);
+ if(window.__hzOn){for(let i=f;i<=t;i++){const e=hfEl(i);if(e)e.classList.remove('is-rv')}}
+ tm=null;hf={s:rd.s,from:f,to:t,cur:f,round:1,k:1,waiting:false};hfPlay(f)}
+function hfStop(){hf=null;stopAyah();hfPaint()}
+function hfBuild(){const p=$('hfpanel');if(!p||!rd||!rd.ayahs)return false;const N=rd.ayahs.length;
+ const opts=(v)=>Array.from({length:N},(_,i)=>`<option value="${i+1}"${i+1===v?' selected':''}>${ar(i+1)}</option>`).join('');
+ const f=Math.min(+(p.dataset.f||1),N),t=Math.min(Math.max(+(p.dataset.t||Math.min(5,N)),f),N);
+ p.innerHTML=`<div class="qr-tools"><label class="qr-lab">من آية<select class="qr-sel" id="hffrom">${opts(f)}</select></label><label class="qr-lab">إلى آية<select class="qr-sel" id="hfto">${opts(t)}</select></label>
+<label class="qr-lab">عدد التكرار<select class="qr-sel" id="hfreps">${selOpts([[3,'٣ مرات'],[5,'٥ مرات'],[10,'١٠ مرات'],[20,'٢٠ مرة'],[30,'٣٠ مرة'],[50,'٥٠ مرة'],[-1,'بلا نهاية']],hfSet.reps)}</select></label>
+<label class="qr-lab">وقفة بين التكرار<select class="qr-sel" id="hfpause">${selOpts([[0,'بدون وقفة'],[3,'٣ ثواني'],[5,'٥ ثواني'],[10,'١٠ ثواني'],[-1,'بقدر مدة الآية']],hfSet.pause)}</select></label>
+<label class="qr-lab">طريقة التكرار<select class="qr-sel" id="hfmode">${selOpts([['all','المدى كله ورا بعض'],['each','كل آية لوحدها']],hfSet.mode)}</select></label></div>
+<div class="qr-actions"><button type="button" class="qr-chip" id="hfgo">ابدأ التكرار</button></div><p class="qr-note" id="hfstat" role="status"></p>`;return true}
+function hfPaint(){if(hf&&!(ap&&ap.mode==='hf'))hf=null;const b=$('hfgo'),s=$('hfstat'),o=$('hfopen');if(o)o.setAttribute('aria-pressed',!!hf);if(!b)return;b.textContent=hf?'إيقاف التكرار':'ابدأ التكرار';
+ if(s){if(!hf)s.textContent=window.__hzOn?'وضع الحفظ شغال: الآيات بتتكشف بعد ما التكرار يخلص.':'تقدر تشغّل «وضع الحفظ» عشان الآيات تفضل مخفية لحد ما التكرار يخلص.';
+  else{const r=hfSet.reps<0?'بلا نهاية':ar(hfSet.reps);s.textContent=(hfSet.mode==='each'?'الآية '+ar(hf.cur)+' · المرة '+ar(hf.k)+' من '+r:'الدورة '+ar(hf.round)+' من '+r+' · الآية '+ar(hf.cur))+(hf.waiting?' · وقفة…':'')}}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#hfopen,#hfgo');if(!t)return;
+ if(t.id==='hfopen'){const p=$('hfpanel');if(!p)return;if(p.hidden){if(!rd||!rd.ayahs){toast('استنى الآيات تتحمّل الأول.');return}if(!p.innerHTML.trim()||p.dataset.s!==String(rd.s)){p.dataset.s=rd.s;p.dataset.f=1;p.dataset.t=5;hfBuild()}p.hidden=false;t.setAttribute('aria-expanded','true');hfPaint()}else{p.hidden=true;t.setAttribute('aria-expanded','false')}}
+ else if(t.id==='hfgo'){if(hf)hfStop();else hfStart();hfPaint()}});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id||t.id.indexOf('hf')!==0)return;
+ if(t.id==='hffrom'){const to=$('hfto');if(+to.value<+t.value)to.value=t.value;const p=$('hfpanel');if(p){p.dataset.f=t.value;p.dataset.t=to.value}}
+ else if(t.id==='hfto'){const f=$('hffrom');if(+f.value>+t.value)f.value=t.value;const p=$('hfpanel');if(p){p.dataset.f=f.value;p.dataset.t=t.value}}
+ else{if(t.id==='hfreps')hfSet.reps=+t.value;else if(t.id==='hfpause')hfSet.pause=+t.value;else if(t.id==='hfmode')hfSet.mode=t.value;store.set('quran-hifz-rep.v1',hfSet);hfPaint()}});
 ay.addEventListener('pause',mark);ay.addEventListener('play',()=>{mark();if(MS)navigator.mediaSession.playbackState='playing'});ay.addEventListener('pause',()=>{if(MS&&ap)navigator.mediaSession.playbackState='paused'});
 ay.addEventListener('error',()=>{const st=$('tstat');if(st&&ap)st.textContent='تعذّر تحميل صوت الآية. جرّب قارئ تاني.';ap=null;mark()});
 audio.addEventListener('play',()=>{if(ap||tm){stopAyah()}});
@@ -128,7 +168,7 @@ el.innerHTML=`<div class="qr-row-h"><h2 class="qr-h2">قراءة سورة ${esc(
 <label class="qr-lab">التفسير<select class="qr-sel" id="tfsel">${selOpts(TF,tfId)}</select></label>
 <label class="qr-lab">السرعة<select class="qr-sel" id="spd"><option value="1"${spd===1?' selected':''}>عادية</option><option value="0.75"${spd===0.75?' selected':''}>بطيئة ٠٫٧٥×</option><option value="0.6"${spd===0.6?' selected':''}>أبطأ ٠٫٦×</option></select></label></div>
 <div class="qr-tools qr-fontrow"><div class="qr-lab">حجم الخط<div class="qr-fsr"><button type="button" class="qr-chip" id="fsm" aria-label="تصغير الخط">أ−</button><input type="range" id="fsr" min="18" max="64" step="2" value="${fs}" aria-label="حجم الخط"><button type="button" class="qr-chip" id="fsp" aria-label="تكبير الخط">أ+</button><span class="qr-fsl" id="fslab">${ar(fs)}</span></div></div><label class="qr-lab">نوع الخط<select class="qr-sel" id="ffsel">${FF.map(x=>`<option value="${x[0]}"${x[0]===ff?' selected':''}>${esc(x[1])}</option>`).join('')}</select></label></div>
-<div class="qr-actions"><button type="button" class="qr-chip" id="playall">${ico('play')} تشغيل الآيات بالترتيب</button><button type="button" class="qr-chip" id="alltf" aria-pressed="false">عرض التفسير لكل الآيات</button><button type="button" class="qr-chip" id="hztog" aria-pressed="false">${ico('eye')} وضع الحفظ</button></div><div class="qr-hzctl" id="hzctl" hidden><button type="button" class="qr-chip" id="hzprev">→ السابق</button><button type="button" class="qr-chip" id="hznext">التالي ←</button><button type="button" class="qr-chip" id="hzall">اكشف الكل</button><span class="qr-hzstat" id="hzstat">اضغط على الآية عشان تظهر</span></div>
+<div class="qr-actions"><button type="button" class="qr-chip" id="playall">${ico('play')} تشغيل الآيات بالترتيب</button><button type="button" class="qr-chip" id="alltf" aria-pressed="false">عرض التفسير لكل الآيات</button><button type="button" class="qr-chip" id="hztog" aria-pressed="false">${ico('eye')} وضع الحفظ</button><button type="button" class="qr-chip" id="hfopen" aria-expanded="false" aria-pressed="false">↻ تكرار للحفظ</button></div><div class="qr-hfp" id="hfpanel" hidden></div><div class="qr-hzctl" id="hzctl" hidden><button type="button" class="qr-chip" id="hzprev">→ السابق</button><button type="button" class="qr-chip" id="hznext">التالي ←</button><button type="button" class="qr-chip" id="hzall">اكشف الكل</button><span class="qr-hzstat" id="hzstat">اضغط على الآية عشان تظهر</span></div>
 <div class="qr-tools"><label class="qr-lab">تكرار كل آية (للحفظ)<select class="qr-sel" id="ayrep" aria-label="تكرار الآية">${selOpts([[0,"بدون تكرار"],[2,"٣ مرات"],[4,"٥ مرات"],[9,"١٠ مرات"],[-1,"بلا نهاية"]],ayRep)}</select></label></div>
 <div id="roff" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0"><button type="button" class="qr-chip" id="dlbtn">⬇ تحميل السورة للاستماع أوفلاين</button><span class="qr-fsl" id="dlnote"></span></div>
 <p class="qr-note qr-hint">المس أي آية عشان تظهر أدواتها، واضغط مطوّل على أي أيقونة عشان تعرف وظيفتها.</p>
