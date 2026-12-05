@@ -151,7 +151,7 @@ bar=document.createElement('div');bar.className='qr-tgbar';bar.id='tgbar';bar.hi
 function now(){return Date.now()+off}
 function mmss(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60),x=s%60;return ar(m)+':'+ar(String(x).padStart(2,'0'))}
 function calib(){if(Date.now()-calibAt<60000)return;calibAt=Date.now();try{var t0=Date.now();fetch('robots.txt?tg='+t0,{method:'HEAD',cache:'no-store'}).then(function(r){var t1=Date.now(),h=r.headers.get('Date');if(!h||t1-t0>3000)return;var d=new Date(h).getTime()+500-(t0+t1)/2;off=Math.abs(d)>3000?d:0}).catch(function(){})}catch(e){}}
-function btn(act,txt,pri){return '<button type="button" class="qr-chip" data-tg="'+act+'"'+(pri?' style="border-color:var(--gold,#d9b45a)"':'')+'>'+txt+'</button>'}
+function btn(act,txt,pri){return '<button type="button" class="qr-chip" data-lt="'+act+'"'+(pri?' style="border-color:var(--gold,#d9b45a)"':'')+'>'+txt+'</button>'}
 function title(s,r){return 'سورة '+esc(Q.sname(s))+' بصوت '+esc(Q.rname(r))}
 function render(extra){
  if(host){bar.hidden=false;bar.innerHTML='<b>نسمع سوا</b>'+title(host.s,host.r)+'<div class="tg-s">الرابط بيبدأ السورة على جهازك وجهاز صاحبك في نفس اللحظة. اختار هتبدأوا بعد قد إيه، عشان صاحبك يلحق يفتح الرابط.</div><div class="tg-r"><select class="qr-sel" id="tgdelay" aria-label="البدء بعد"><option value="30">بعد ٣٠ ثانية</option><option value="60" selected>بعد دقيقة</option><option value="120">بعد دقيقتين</option><option value="300">بعد ٥ دقايق</option></select>'+btn('go','ابدأ وانسخ الرابط',1)+btn('cancel','إلغاء')+'</div>';return}
@@ -188,9 +188,9 @@ function tgText(p){return 'تعالى نسمع سوا سورة '+Q.sname(p.s)+' 
 function copyTxt(x){var ok=false;try{var ta=document.createElement('textarea');ta.value=x;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,x.length);ok=document.execCommand('copy');ta.remove()}catch(e){}
  if(!ok&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(x).catch(function(){});ok=true}
  Q.toast(ok?'اتنسخ الرابط ✓ ابعته لصاحبك.':'مقدرتش أنسخ الرابط. استخدم زرار واتساب.')}
-document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('#tgo,[data-tg]');if(!t)return;
+document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('#tgo,[data-lt]');if(!t)return;
  if(t.id==='tgo'){var c=Q.cur();if(!c){Q.toast('اختار سورة الأول.');return}calib();ses=ses&&ses.state==='live'?ses:null;host={s:c.surah,r:c.reciter};render();return}
- var a=t.getAttribute('data-tg');
+ var a=t.getAttribute('data-lt');
  if(a==='cancel'){host=null;render()}
  else if(a==='go'&&host){var dl=+(document.getElementById('tgdelay')||{}).value||60,p={s:host.s,r:host.r,t:now()+dl*1000};host=null;ses={s:p.s,r:p.r,t:p.t,state:'ask'};copyTxt(tgText(p));join()}
  else if(a==='join')join();
