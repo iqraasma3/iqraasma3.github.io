@@ -240,3 +240,120 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* أذكار اليوم — morning/evening athkar widget with in-app reminders. Data: window.HISN (hisn-data.js). Local only (quran-athkar.v1). */
+(function () {
+  var K = 'quran-athkar.v1';
+  function ar(v) { var d = '٠١٢٣٤٥٦٧٨٩', s = '' + v, o = ''; for (var i = 0; i < s.length; i++) { var c = s.charAt(i); o += (c >= '0' && c <= '9') ? d.charAt(+c) : c; } return o; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function load() { var o = null; try { o = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {} o = o || {}; if (!/^\d\d:\d\d$/.test(o.m || '')) o.m = '05:00'; if (!/^\d\d:\d\d$/.test(o.e || '')) o.e = '17:00'; o.log = o.log || {}; o.notif = o.notif ? 1 : 0; return o; }
+  function save() { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} }
+  var S = load(), sec = null, ov = null, run = null, timers = [];
+  var NAMES = { m: 'أذكار الصباح', e: 'أذكار المساء' };
+  function norm(s) { return String(s).replace(/[\u064B-\u0652\u0670\u0640]/g, ''); }
+  function items(p) {
+    var H = window.HISN || [], key = p === 'm' ? 'ذكار الصباح' : 'ذكار المساء';
+    for (var i = 0; i < H.length; i++) if (norm(H[i].c).indexOf(key) >= 0) return H[i].a || [];
+    return [];
+  }
+  function mins(t) { var x = t.split(':'); return +x[0] * 60 + +x[1]; }
+  function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  function done(p) { var l = S.log[today()]; return !!(l && l[p]); }
+  function due(p) { return !done(p) && nowMin() >= mins(S[p]); }
+  function fmt(t) { var h = +t.split(':')[0], m = t.split(':')[1], ap = h >= 12 ? 'م' : 'ص'; h = h % 12 || 12; return ar(h) + ':' + ar(m) + ' ' + ap; }
+  function css() {
+    if (document.getElementById('adcss')) return; var s = document.createElement('style'); s.id = 'adcss';
+    s.textContent = '.ad-r{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line2,#e8edf5)}.ad-r:first-of-type{border-top:0}.ad-r b{flex:1 1 auto;min-width:0}.ad-r small{display:block;font-weight:400;color:var(--ink2,#566);font-size:12px}' +
+      '.ad-due{color:var(--acc)}.ad-set{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.ad-set .qr-lab{flex:1 1 130px}' +
+      '.ad-ov{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;background:var(--bg,#f2f5fa);color:var(--ink,#141a24);padding:calc(10px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden}.ad-ov[hidden]{display:none}' +
+      '.ad-h{display:flex;align-items:center;gap:10px}.ad-h b{flex:1 1 auto;font-size:17px}.ad-x{width:40px;height:40px;border-radius:12px;border:1px solid var(--line,#e1e7f1);background:var(--surf2,#f7f9fd);color:var(--ink,#141a24);font-size:16px;cursor:pointer}' +
+      '.ad-t{flex:1 1 auto;min-height:0;overflow-y:auto;margin:12px 0;padding:6px 2px;font-size:22px;line-height:2.1;text-align:center;overflow-wrap:anywhere}.ad-t small{display:block;font-size:12px;line-height:1.6;color:var(--ink2,#566);margin-top:10px}' +
+      '.ad-b{display:flex;gap:10px;align-items:center}.ad-c{flex:1 1 auto;min-height:56px;border-radius:18px;border:0;background:var(--acc,#2f5fa8);color:var(--accInk,#fff);font-size:19px;font-weight:700;cursor:pointer}.ad-s{min-height:56px;padding:0 16px;border-radius:18px;border:1px solid var(--line,#e1e7f1);background:var(--surf2,#f7f9fd);color:var(--ink,#141a24);cursor:pointer}';
+    document.head.appendChild(s);
+  }
+  function render() {
+    if (!sec) return; var b = sec.querySelector('#adbox'); if (!b) return;
+    var h = '';
+    ['m', 'e'].forEach(function (p) {
+      var d = done(p), dd = due(p);
+      h += '<div class="ad-r"><b' + (dd ? ' class="ad-due"' : '') + '>' + NAMES[p] + (d ? ' ✅' : '') + '<small>' + (d ? 'خلّصتها النهارده' : (dd ? 'حان وقتها · الساعة ' + fmt(S[p]) : 'تذكير الساعة ' + fmt(S[p]))) + '</small></b>' +
+        '<button type="button" class="qr-chip' + (d ? '' : ' qr-go') + '" data-ad="' + p + '">' + (d ? 'اقرأها تاني' : 'ابدأ') + '</button></div>';
+    });
+    var canN = typeof window.Notification === 'function';
+    h += '<details class="ad-d"><summary class="qr-note" style="cursor:pointer;margin:6px 0">إعدادات التذكير</summary><div class="ad-set">' +
+      '<label class="qr-lab">الصباح<input class="qr-num-in" type="time" id="adtm" value="' + S.m + '"></label>' +
+      '<label class="qr-lab">المساء<input class="qr-num-in" type="time" id="adte" value="' + S.e + '"></label></div>' +
+      '<p class="qr-note">التذكير بيظهر هنا فوق لما تفتح الموقع بعد الميعاد.' + (canN ? ' والتنبيه بالإشعار شغّال بس والموقع مفتوح.' : '') + '</p>' +
+      (canN ? '<div class="qr-actions"><button type="button" class="qr-chip" data-ad="notif" aria-pressed="' + (S.notif ? 'true' : 'false') + '">' + (S.notif ? 'الإشعار شغّال ✓' : 'شغّل الإشعار') + '</button></div>' : '') + '</details>';
+    var det = b.querySelector('details'), open = det && det.open;
+    b.innerHTML = h; if (open) b.querySelector('details').open = true;
+  }
+  function overlay() {
+    if (ov) return ov; ov = document.createElement('div'); ov.className = 'ad-ov'; ov.hidden = true; ov.setAttribute('dir', 'rtl'); ov.setAttribute('role', 'dialog');
+    ov.innerHTML = '<div class="ad-h"><button type="button" class="ad-x" data-adx="x" aria-label="إغلاق">✕</button><b id="adhead"></b><span id="adprog" class="qr-count"></span></div><div class="qr-bar" role="progressbar"><i id="adbar" style="width:0%"></i></div><div class="ad-t" id="adtext"></div><div class="ad-b" id="adfoot"></div>';
+    document.body.appendChild(ov); ov.addEventListener('click', ovClick); return ov;
+  }
+  function step() {
+    var it = run.list[run.i], $ = function (id) { return ov.querySelector('#' + id); };
+    $('adhead').textContent = NAMES[run.p]; $('adprog').textContent = ar(Math.min(run.i + 1, run.list.length)) + ' / ' + ar(run.list.length);
+    $('adbar').style.width = Math.round(run.i / run.list.length * 100) + '%';
+    if (!it) {
+      $('adbar').style.width = '100%';
+      $('adtext').innerHTML = '<p style="margin-top:20%">تقبّل الله منك 🤍<br>خلّصت ' + NAMES[run.p] + '.</p>';
+      $('adfoot').innerHTML = '<button type="button" class="ad-c" data-adx="fin">تمّ</button>'; return;
+    }
+    $('adtext').innerHTML = esc(it.t) + (it.r ? '<small>' + esc(String(it.r).slice(0, 160)) + '</small>' : '');
+    $('adtext').scrollTop = 0;
+    var left = run.left;
+    $('adfoot').innerHTML = '<button type="button" class="ad-c" data-adx="tap">' + (left > 1 ? 'اضغط · باقي ' + ar(left) : 'تمّ ✓') + '</button><button type="button" class="ad-s" data-adx="skip">تخطّي</button>';
+  }
+  function ovClick(e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-adx]') : null; if (!b) return; var a = b.getAttribute('data-adx');
+    if (a === 'x') { ov.hidden = true; run = null; return; }
+    if (a === 'fin') { var t = today(); S.log[t] = S.log[t] || {}; S.log[t][run.p] = 1; trim(); save(); ov.hidden = true; run = null; render(); return; }
+    if (!run) return;
+    if (a === 'tap') { run.left--; if (run.left <= 0) { run.i++; run.left = run.list[run.i] ? (+run.list[run.i].n || 1) : 0; } }
+    else if (a === 'skip') { run.i++; run.left = run.list[run.i] ? (+run.list[run.i].n || 1) : 0; }
+    step();
+  }
+  function trim() { var ks = Object.keys(S.log).sort(); while (ks.length > 60) delete S.log[ks.shift()]; }
+  function start(p) {
+    var l = items(p); if (!l.length) return; css(); overlay();
+    run = { p: p, list: l, i: 0, left: +l[0].n || 1 }; ov.hidden = false; step();
+  }
+  function notify(p) {
+    try {
+      if (!S.notif || done(p) || typeof window.Notification !== 'function' || Notification.permission !== 'granted') return;
+      var o = { body: 'حان وقت ' + NAMES[p] + '. افتح اسمع القرآن.', tag: 'ad-' + p + today(), icon: 'icon-192.png' };
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(function (r) { r.showNotification(NAMES[p], o); }).catch(function () { try { new Notification(NAMES[p], o); } catch (e) {} });
+      else new Notification(NAMES[p], o);
+    } catch (e) {}
+  }
+  function sched() {
+    timers.forEach(clearTimeout); timers = [];
+    ['m', 'e'].forEach(function (p) {
+      var d = mins(S[p]) - nowMin(); if (d <= 0 || d > 1440) return;
+      timers.push(setTimeout(function () { notify(p); render(); }, d * 60000 - new Date().getSeconds() * 1000));
+    });
+  }
+  function onClick(e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-ad]') : null; if (!b) return; var a = b.getAttribute('data-ad');
+    if (a === 'm' || a === 'e') return start(a);
+    if (a === 'notif') {
+      if (S.notif) { S.notif = 0; save(); render(); return; }
+      try { Notification.requestPermission().then(function (r) { S.notif = r === 'granted' ? 1 : 0; save(); render(); sched(); }); } catch (x) { Notification.requestPermission(function (r) { S.notif = r === 'granted' ? 1 : 0; save(); render(); sched(); }); }
+    }
+  }
+  function init() {
+    var anchor = document.getElementById('dayaya'); if (!anchor || document.getElementById('adhkd')) return;
+    sec = document.createElement('section'); sec.className = 'qr-sec'; sec.id = 'adhkd'; sec.setAttribute('data-tabs', 'listen wird'); sec.setAttribute('aria-label', 'أذكار اليوم');
+    sec.innerHTML = '<div class="qr-row-h"><h2 class="qr-h2">أذكار اليوم</h2></div><div id="adbox"></div>';
+    anchor.parentNode.insertBefore(sec, anchor); css(); render(); sched();
+    sec.addEventListener('click', onClick);
+    sec.addEventListener('change', function (e) { var t = e.target; if (t && (t.id === 'adtm' || t.id === 'adte') && /^\d\d:\d\d$/.test(t.value)) { S[t.id === 'adtm' ? 'm' : 'e'] = t.value; save(); render(); sched(); } });
+    setInterval(render, 60000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
