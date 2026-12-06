@@ -1013,8 +1013,8 @@ function shelfCatView(i){
  return '<p class="qr-note">'+ar(books.length)+' كتاب\u064bا في \u00ab'+esc(c.c)+'\u00bb.</p>'+
   '<div class="qr-sgrid">'+cards+'</div>';
 }
-var SEERAH=[['sira_ibn_hisham','\u{1F4DC}','https://shamela.ws/book/23833','السيرة النبوية لابن هشام'],['zad_almaad','\u{1F33F}','https://shamela.ws/book/21713','زاد المعاد'],['bidaya','\u{1F3DB}\uFE0F'],['shamail','\u{1F319}','https://shamela.ws/book/13037','الشمائل المحمدية'],['dalail','\u2728','https://shamela.ws/book/7478','دلائل النبوة للبيهقي'],['uyun','\u{1F4D7}','https://shamela.ws/book/23653','عيون الأثر'],['shafa','\u{1F48E}'],['tabaqat','\u{1F4DA}','https://shamela.ws/book/1686','الطبقات الكبرى']];
-var LXLINKS=[['الأذكار للنووي','\u{1F4FF}','https://shamela.ws/book/1956'],['الكلم الطيب','\u{1F33C}','https://shamela.ws/book/21578'],['الوابل الصيب','\u{1F327}\uFE0F','https://shamela.ws/book/216']];
+var SEERAH=[['sira_ibn_hisham','\u{1F4DC}','https://shamela.ws/book/23833','السيرة النبوية لابن هشام'],['zad_almaad','\u{1F33F}','https://shamela.ws/book/21713','زاد المعاد'],['bidaya','\u{1F3DB}\uFE0F'],['shamail','\u{1F319}','https://shamela.ws/book/13037','الشمائل المحمدية'],['dalail','\u2728','https://shamela.ws/book/7478','دلائل النبوة للبيهقي'],['uyun','\u{1F4D7}','https://shamela.ws/book/23653','عيون الأثر'],['shafa','\u{1F48E}','https://shamela.ws/book/1753','الشفا بتعريف حقوق المصطفى'],['tabaqat','\u{1F4DA}','https://shamela.ws/book/1686','الطبقات الكبرى']];
+var LXLINKS=[['الشفا بتعريف حقوق المصطفى','\u{1F48E}','https://shamela.ws/book/1753'],['الأذكار للنووي','\u{1F4FF}','https://shamela.ws/book/1956'],['الكلم الطيب','\u{1F33C}','https://shamela.ws/book/21578'],['الوابل الصيب','\u{1F327}\uFE0F','https://shamela.ws/book/216']];
 function lxLinkCard(t,e,u){return '<a class="qr-sgc qr-sgl" href="'+esc(u)+'" target="_blank" rel="noopener"><span class="qr-sgc-e" aria-hidden="true">'+e+'</span><span class="qr-sgc-t">'+esc(t)+'</span><span class="qr-sgc-n">رابط خارجي \u2197 الشاملة</span></a>'}
 function seerahGrid(){
  lxEnsureIdx();
@@ -1108,7 +1108,7 @@ function lxList(s,isSira){lxEnsureIdx();if(LX.err)return lxFail();var b=lxBook(s
   '<input class="qr-search" id="lsearch" type="search" aria-label="ابحث في العناوين" placeholder="ابحث في عناوين الكتاب" value="'+esc(LX.q)+'">'+
   '<div id="lresults">'+lxRows(s)+'</div>'+lxSrc(b)}
 function lbBooks(){lxEnsureIdx();if(LX.err)return lxFail();if(!LX.idx)return lxLoading('المكتبة الإسلامية');
- var rows=LX.idx.filter(function(b){return b.s==='bidaya'||b.s==='shafa'}).map(function(b){return '<button type="button" class="qr-mcard qr-hlist" data-lb="'+b.s+'"><span class="qr-mt"><b>'+esc(b.t)+'</b><span>'+esc(b.a)+' — '+ar(lxNCh(b))+' عنوانًا</span></span></button>'}).join('')+'</div><div class="qr-sgrid" style="margin-top:10px">'+LXLINKS.map(function(x){return lxLinkCard(x[0],x[1],x[2])}).join('');
+ var rows=LX.idx.filter(function(b){return b.s==='bidaya'}).map(function(b){return '<button type="button" class="qr-mcard qr-hlist" data-lb="'+b.s+'"><span class="qr-mt"><b>'+esc(b.t)+'</b><span>'+esc(b.a)+' — '+ar(lxNCh(b))+' عنوانًا</span></span></button>'}).join('')+'</div><div class="qr-sgrid" style="margin-top:10px">'+LXLINKS.map(function(x){return lxLinkCard(x[0],x[1],x[2])}).join('');
  return '<p class="qr-note">كتب بنصها الكامل (متون قديمة من غير تحقيق حديث)، والباقي روابط خارجية على المكتبة الشاملة.</p><div class="qr-mgrid">'+rows+'</div>'}
 function lxCut(t,n){if(t.length<=n)return t;var k=t.indexOf('\n',n);return k<0?t:t.slice(0,k)}
 function lxChapter(){var s=moreView.s,i=moreView.i;lxEnsureIdx();if(LX.err)return lxFail();var b=lxBook(s);if(!b)return lxLoading('الكتاب');
