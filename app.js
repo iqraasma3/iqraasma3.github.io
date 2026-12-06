@@ -1025,7 +1025,7 @@ function renderMore(){try{mSaveLast()}catch(_){}const b=document.getElementById(
   var tp=e.target.closest('[data-tp]');
   if(tp){moreView={v:'topic',i:+tp.dataset.tp};renderMore();window.scrollTo({top:0});return}
   var ay=e.target.closest('[data-ay]');
-  if(ay){location.href=qlink(+ay.dataset.s,'',+ay.dataset.a);return}
+  if(ay){location.href=qlink(+ay.dataset.s,'',+ay.dataset.ay);return}
   var s=e.target.closest('[data-ms]');
   if(s){
    if(s.dataset.ms==='today')moreView={v:'today'};
