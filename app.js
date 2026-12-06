@@ -1047,6 +1047,7 @@ var LXF={sira_ibn_hisham:['6-lib-sira_ibn_hisham-1.json','7-lib-sira_ibn_hisham-
 var LX={idx:null,run:0,err:0,parts:{},q:'',lim:40,cl:6000,asma:null,arun:0,aerr:0,aq:''};
 function lxJson(f,ok,bad){fetch(f+'?v=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(ok).catch(bad)}
 function lxEnsureIdx(){if(LX.idx||LX.run)return;LX.run=1;lxJson('2-lib-index.json?v=3',function(j){LX.idx=j;LX.run=0;LX.err=0;renderMore()},function(){LX.run=0;LX.err=1;renderMore()})}
+function lxNCh(b){var n=0,l=null;for(var i=0;i<b.ch.length;i++){if(b.ch[i][0]!==l){n++;l=b.ch[i][0]}}return n}
 function lxBook(s){return (LX.idx||[]).filter(function(b){return b.s===s})[0]}
 function lxPart(s,k){var key=s+':'+k;if(LX.parts[key])return LX.parts[key];if(LX['r'+key])return null;LX['r'+key]=1;
  lxJson(LXF[s][k],function(j){LX.parts[key]=j.c;LX['r'+key]=0;renderMore()},function(){LX['r'+key]=0;LX['e'+key]=1;renderMore()});return null}
@@ -1060,11 +1061,11 @@ function lxRows(s){var b=lxBook(s);if(!b)return '';var q=mhNorm(LX.q.trim()),out
   (total>out.length?'<button type="button" class="qr-chip" id="lmore">عرض المزيد ('+ar(Math.min(40,total-out.length))+' من '+ar(total-out.length)+')</button>':'')}
 function lxSrc(b){return '<div class="qr-hd-src">المصدر: '+esc(b.t)+' — '+esc(b.a)+'<br>'+(b.ed?'الطبعة: '+esc(b.ed)+'<br>':'')+'<a href="'+esc(b.u)+'" target="_blank" rel="noopener">المكتبة الشاملة — '+esc(b.u.replace('https://',''))+' ↗</a><br>'+esc(b.lic)+'<br>النص من مكتبة «يوسف» المفتوحة: <a href="https://huggingface.co/datasets/Ahm20/yousuf-library" target="_blank" rel="noopener">huggingface.co/datasets/Ahm20/yousuf-library ↗</a></div>'}
 function lxList(s,isSira){lxEnsureIdx();if(LX.err)return lxFail();var b=lxBook(s);if(!b)return lxLoading(isSira?'السيرة النبوية':'الكتاب');
- return '<p class="qr-note">'+esc(b.t)+' — '+esc(b.a)+'. '+ar(b.ch.length)+' عنوانًا. العناوين من فهرس المكتبة الشاملة.</p>'+
+ return '<p class="qr-note">'+esc(b.t)+' — '+esc(b.a)+'. '+ar(lxNCh(b))+' عنوانًا. العناوين من فهرس المكتبة الشاملة.</p>'+
   '<input class="qr-search" id="lsearch" type="search" aria-label="ابحث في العناوين" placeholder="ابحث في عناوين الكتاب" value="'+esc(LX.q)+'">'+
   '<div id="lresults">'+lxRows(s)+'</div>'+lxSrc(b)}
 function lbBooks(){lxEnsureIdx();if(LX.err)return lxFail();if(!LX.idx)return lxLoading('المكتبة الإسلامية');
- var rows=LX.idx.filter(function(b){return b.s!=='sira_ibn_hisham'}).map(function(b){return '<button type="button" class="qr-mcard qr-hlist" data-lb="'+b.s+'"><span class="qr-mt"><b>'+esc(b.t)+'</b><span>'+esc(b.a)+' — '+ar(b.ch.length)+' عنوانًا</span></span></button>'}).join('');
+ var rows=LX.idx.filter(function(b){return b.s!=='sira_ibn_hisham'}).map(function(b){return '<button type="button" class="qr-mcard qr-hlist" data-lb="'+b.s+'"><span class="qr-mt"><b>'+esc(b.t)+'</b><span>'+esc(b.a)+' — '+ar(lxNCh(b))+' عنوانًا</span></span></button>'}).join('');
  return '<p class="qr-note">كتب كاملة بالنص من المكتبة الشاملة، مع مصدر كل كتاب وطبعته.</p><div class="qr-mgrid">'+rows+'</div>'}
 function lxCut(t,n){if(t.length<=n)return t;var k=t.indexOf('\n',n);return k<0?t:t.slice(0,k)}
 function lxChapter(){var s=moreView.s,i=moreView.i;lxEnsureIdx();if(LX.err)return lxFail();var b=lxBook(s);if(!b)return lxLoading('الكتاب');
