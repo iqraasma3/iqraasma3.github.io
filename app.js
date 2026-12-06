@@ -1061,7 +1061,7 @@ function lxRows(s){var b=lxBook(s);if(!b)return '';var q=mhNorm(LX.q.trim()),out
   (total>out.length?'<button type="button" class="qr-chip" id="lmore">عرض المزيد ('+ar(Math.min(40,total-out.length))+' من '+ar(total-out.length)+')</button>':'')}
 function lxSrc(b){return '<div class="qr-hd-src">المصدر: '+esc(b.t)+' — '+esc(b.a)+'<br>'+(b.ed?'الطبعة: '+esc(b.ed)+'<br>':'')+'<a href="'+esc(b.u)+'" target="_blank" rel="noopener">المكتبة الشاملة — '+esc(b.u.replace('https://',''))+' ↗</a><br>'+esc(b.lic)+'<br>النص من مكتبة «يوسف» المفتوحة: <a href="https://huggingface.co/datasets/Ahm20/yousuf-library" target="_blank" rel="noopener">huggingface.co/datasets/Ahm20/yousuf-library ↗</a></div>'}
 function lxList(s,isSira){lxEnsureIdx();if(LX.err)return lxFail();var b=lxBook(s);if(!b)return lxLoading(isSira?'السيرة النبوية':'الكتاب');
- return '<p class="qr-note">'+esc(b.t)+' — '+esc(b.a)+'. '+ar(lxNCh(b))+' عنوانًا. العناوين من فهرس المكتبة الشاملة.</p>'+
+ return '<p class="qr-note">'+esc(b.t)+' — '+esc(b.a)+'. '+ar(b.ch.length)+' صفحة. العناوين من فهرس المكتبة الشاملة.</p>'+
   '<input class="qr-search" id="lsearch" type="search" aria-label="ابحث في العناوين" placeholder="ابحث في عناوين الكتاب" value="'+esc(LX.q)+'">'+
   '<div id="lresults">'+lxRows(s)+'</div>'+lxSrc(b)}
 function lbBooks(){lxEnsureIdx();if(LX.err)return lxFail();if(!LX.idx)return lxLoading('المكتبة الإسلامية');
