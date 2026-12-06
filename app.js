@@ -997,9 +997,9 @@ function shelfView(){
  var cards=cats.map(function(c,i){
   return '<button type="button" class="qr-sgc" data-sc="'+i+'"><span class="qr-sgc-e" aria-hidden="true">'+(c.e||'\u{1F4DA}')+'</span>'+
    '<span class="qr-sgc-t">'+esc(c.c)+'</span><span class="qr-sgc-n">'+ar(c.n)+' كتاب \u00b7 '+ar(c.p)+' صفحة</span></button>'}).join('');
- return '<p class="qr-note">'+ar(tb)+' كتاب\u064bا في '+ar(cats.length)+' أبواب، تُفتح صفحة صفحة من غير تحميل المكتبة كلها.</p>'+
+ return '<p class="qr-note">'+ar(tb)+' كتاب\u064bا في '+ar(cats.length)+' أبواب. اللي عليه «رابط خارجي» بيفتح على المكتبة الشاملة، واللي من غير رابط نصه من متن قديم من غير تحقيق حديث.</p>'+
   '<div class="qr-sgrid">'+cards+'</div>'+
-  '<p class="qr-src" style="margin-top:12px">المتون في الملك العام، والمصدر والطبعة مذكوران داخل كل كتاب مع رابط التحقق.</p>';
+  '<p class="qr-src" style="margin-top:12px">المعروض هنا نص متن قديم من غير تحقيق حديث، والمصدر مذكور داخل الكتاب. الكتب المحققة حديثًا بنحط رابطها بس.</p>';
 }
 function shelfCatView(i){
  shelfCatLoad(i);
@@ -1007,23 +1007,27 @@ function shelfCatView(i){
  var books=(LX.catd||{})[i];
  if(!books)return LX.cate?lxFail():lxLoading(c.c||'الكتب');
  var cards=books.map(function(b){
+  if(b.lk)return lxLinkCard(b.t,b.e||'\u{1F4D7}',b.u);
   return '<button type="button" class="qr-sgc" data-lb="'+b.s+'"><span class="qr-sgc-e" aria-hidden="true">'+(b.e||'\u{1F4D7}')+'</span>'+
    '<span class="qr-sgc-t">'+esc(b.t)+'</span><span class="qr-sgc-n">'+ar(b.ch.length)+' صفحة</span></button>'}).join('');
- return '<p class="qr-note">'+ar(books.length)+' كتاب\u064bا في \u00ab'+esc(c.c)+'\u00bb، والمجموع '+ar(c.p)+' صفحة.</p>'+
+ return '<p class="qr-note">'+ar(books.length)+' كتاب\u064bا في \u00ab'+esc(c.c)+'\u00bb.</p>'+
   '<div class="qr-sgrid">'+cards+'</div>';
 }
-var SEERAH=[['sira_ibn_hisham','📜'],['zad_almaad','🌿'],['bidaya','🏛️'],['shamail','🌙'],['dalail','✨'],['uyun','📗'],['shafa','💎'],['tabaqat','📚']];
+var SEERAH=[['sira_ibn_hisham','\u{1F4DC}','https://shamela.ws/book/23833','السيرة النبوية لابن هشام'],['zad_almaad','\u{1F33F}','https://shamela.ws/book/21713','زاد المعاد'],['bidaya','\u{1F3DB}\uFE0F'],['shamail','\u{1F319}','https://shamela.ws/book/13037','الشمائل المحمدية'],['dalail','\u2728','https://shamela.ws/book/7478','دلائل النبوة للبيهقي'],['uyun','\u{1F4D7}','https://shamela.ws/book/23653','عيون الأثر'],['shafa','\u{1F48E}'],['tabaqat','\u{1F4DA}','https://shamela.ws/book/1686','الطبقات الكبرى']];
+var LXLINKS=[['الأذكار للنووي','\u{1F4FF}','https://shamela.ws/book/1956'],['الكلم الطيب','\u{1F33C}','https://shamela.ws/book/21578'],['الوابل الصيب','\u{1F327}\uFE0F','https://shamela.ws/book/216']];
+function lxLinkCard(t,e,u){return '<a class="qr-sgc qr-sgl" href="'+esc(u)+'" target="_blank" rel="noopener"><span class="qr-sgc-e" aria-hidden="true">'+e+'</span><span class="qr-sgc-t">'+esc(t)+'</span><span class="qr-sgc-n">رابط خارجي \u2197 الشاملة</span></a>'}
 function seerahGrid(){
  lxEnsureIdx();
  var idx=LX.idx||[],cards=SEERAH.map(function(x){
+  if(x[2])return lxLinkCard(x[3],x[1],x[2]);
   var b=idx.filter(function(y){return y.s===x[0]})[0];
   var n=b&&b.ch?b.ch.length:0;
   return '<button type="button" class="qr-sgc" data-lb="'+x[0]+'"><span class="qr-sgc-e" aria-hidden="true">'+x[1]+'</span>'+
-   '<span class="qr-sgc-t">'+esc(b?b.t:(x[0]==='sira_ibn_hisham'?'السيرة النبوية لابن هشام':'زاد المعاد'))+'</span>'+
-   '<span class="qr-sgc-n">'+(n?ar(n)+' باب':'…')+'</span></button>'}).join('');
- return '<p class="qr-note">'+ar(SEERAH.length)+' كتب سيرة من المصادر التراثية، تُفتح بابًا بابًا من غير تحميل الموقع كله.</p>'+
+   '<span class="qr-sgc-t">'+esc(b?b.t:'')+'</span>'+
+   '<span class="qr-sgc-n">'+(n?ar(n)+' باب':'\u2026')+'</span></button>'}).join('');
+ return '<p class="qr-note">'+ar(SEERAH.length)+' كتب سيرة. الكتب اللي عليها «رابط خارجي» بتفتح على المكتبة الشاملة، لأن طبعاتها محققة حديثًا ومش بنعرضها هنا.</p>'+
   '<div class="qr-sgrid">'+cards+'</div>'+
-  '<p class="qr-src" style="margin-top:12px">النصوص من متون في الملك العام، والمصدر مذكور داخل كل كتاب مع الطبعة ورابط التحقق.</p>';
+  '<p class="qr-src" style="margin-top:12px">اللي بيتعرض هنا نص متن قديم من غير تحقيق حديث، والمصدر والطبعة مذكوران داخل الكتاب.</p>';
 }
 function renderMore(){try{mSaveLast()}catch(_){}const b=document.getElementById('morebody'),lk=document.getElementById('morelook');
  if(!b)return;b.innerHTML=moreBody();fsApply();
@@ -1082,10 +1086,10 @@ function renderMore(){try{mSaveLast()}catch(_){}const b=document.getElementById(
  if(document.body.dataset.tab==='more')renderMore();
 })();
 /* ---- library / sira / asma (sourced text, loaded on demand) ---- */
-var LXF={sira_ibn_hisham:['6-lib-sira_ibn_hisham-1.json','7-lib-sira_ibn_hisham-2.json','8-lib-sira_ibn_hisham-3.json'],zad_almaad:['9-lib-zad_almaad-1.json','10-lib-zad_almaad-2.json','11-lib-zad_almaad-3.json','12-lib-zad_almaad-4.json','13-lib-zad_almaad-5.json'],bidaya:['21-14-lib-bidaya-1.json','22-15-lib-bidaya-2.json','23-16-lib-bidaya-3.json','24-17-lib-bidaya-4.json','25-18-lib-bidaya-5.json','26-19-lib-bidaya-6.json','27-20-lib-bidaya-7.json','28-21-lib-bidaya-8.json','29-22-lib-bidaya-9.json','30-23-lib-bidaya-10.json'],shamail:['24-lib-shamail-1.json'],shafa:['11-15-lib-shafa-1.json'],tabaqat:['12-20-lib-tabaqat-1.json','13-21-lib-tabaqat-2.json','14-22-lib-tabaqat-3.json','15-23-lib-tabaqat-4.json'],dalail:['8-32-lib-dalail-1.json','9-33-lib-dalail-2.json','10-34-lib-dalail-3.json','11-35-lib-dalail-4.json','12-36-lib-dalail-5.json'],uyun:['13-37-lib-uyun-1.json','14-38-lib-uyun-2.json'],kalim_tayyib:['3-lib-kalim_tayyib-1.json'],wabil_sayyib:['4-lib-wabil_sayyib-1.json'],adhkar_nawawi:['5-lib-adhkar_nawawi-1.json'],umd:['1-16-shelf-umd-1.json'],adab:['2-17-shelf-adab-1.json'],riyad:['23-30-shelf-riyad-1.json'],bulugh:['24-31-shelf-bulugh-1.json'],arbain:['25-32-shelf-arbain-1.json'],zuhd:['26-33-shelf-zuhd-1.json','40-34-shelf-zuhd-2.json'],wjiz:['41-34-shelf-wjiz-1.json'],sifat:['44-35-shelf-sifat-1.json'],jalalayn:['46-ja1.json','35-37-shelf-jalalayn-2.json'],itqan:['36-37-shelf-itqan-1.json','37-38-shelf-itqan-2.json'],tadhkira:['38-38-shelf-tadhkira-1.json','39-39-shelf-tadhkira-2.json']};
+var LXF={bidaya:['8-bidaya-p1.json','22-15-lib-bidaya-2.json','23-16-lib-bidaya-3.json','24-17-lib-bidaya-4.json','25-18-lib-bidaya-5.json','26-19-lib-bidaya-6.json','27-20-lib-bidaya-7.json','28-21-lib-bidaya-8.json','29-22-lib-bidaya-9.json','30-23-lib-bidaya-10.json'],jalalayn:['46-ja1.json','35-37-shelf-jalalayn-2.json']};
 var LX={idx:null,sidx:null,srun:0,serr:0,scats:null,spool:null,catd:{},catr:{},cate:0,run:0,err:0,parts:{},q:'',lim:40,cl:6000,asma:null,arun:0,aerr:0,aq:''};
 function lxJson(f,ok,bad){fetch(f.indexOf('?')<0?f+'?v=1':f).then(function(r){if(!r.ok)throw 0;return r.json()}).then(ok).catch(bad)}
-function lxEnsureIdx(){if(LX.idx||LX.run)return;LX.run=1;lxJson('2-lib-index.json?v=7',function(j){LX.idx=j;LX.run=0;LX.err=0;renderMore()},function(){LX.run=0;LX.err=1;renderMore()})}
+function lxEnsureIdx(){if(LX.idx||LX.run)return;LX.run=1;lxJson('9-2-lib-index.json',function(j){LX.idx=j;LX.run=0;LX.err=0;renderMore()},function(){LX.run=0;LX.err=1;renderMore()})}
 function lxNCh(b){var n=0,l=null;for(var i=0;i<b.ch.length;i++){if(b.ch[i][0]!==l){n++;l=b.ch[i][0]}}return n}
 function lxBook(s){return (LX.idx||[]).concat(LX.spool||[]).filter(function(b){return b.s===s})[0]}
 function lxPart(s,k){var key=s+':'+k;if(LX.parts[key])return LX.parts[key];if(LX['r'+key])return null;LX['r'+key]=1;
@@ -1104,8 +1108,8 @@ function lxList(s,isSira){lxEnsureIdx();if(LX.err)return lxFail();var b=lxBook(s
   '<input class="qr-search" id="lsearch" type="search" aria-label="ابحث في العناوين" placeholder="ابحث في عناوين الكتاب" value="'+esc(LX.q)+'">'+
   '<div id="lresults">'+lxRows(s)+'</div>'+lxSrc(b)}
 function lbBooks(){lxEnsureIdx();if(LX.err)return lxFail();if(!LX.idx)return lxLoading('المكتبة الإسلامية');
- var rows=LX.idx.filter(function(b){return b.s!=='sira_ibn_hisham'}).map(function(b){return '<button type="button" class="qr-mcard qr-hlist" data-lb="'+b.s+'"><span class="qr-mt"><b>'+esc(b.t)+'</b><span>'+esc(b.a)+' — '+ar(lxNCh(b))+' عنوانًا</span></span></button>'}).join('');
- return '<p class="qr-note">كتب كاملة بالنص من المكتبة الشاملة، مع مصدر كل كتاب وطبعته.</p><div class="qr-mgrid">'+rows+'</div>'}
+ var rows=LX.idx.filter(function(b){return b.s==='bidaya'||b.s==='shafa'}).map(function(b){return '<button type="button" class="qr-mcard qr-hlist" data-lb="'+b.s+'"><span class="qr-mt"><b>'+esc(b.t)+'</b><span>'+esc(b.a)+' — '+ar(lxNCh(b))+' عنوانًا</span></span></button>'}).join('')+'</div><div class="qr-sgrid" style="margin-top:10px">'+LXLINKS.map(function(x){return lxLinkCard(x[0],x[1],x[2])}).join('');
+ return '<p class="qr-note">كتب بنصها الكامل (متون قديمة من غير تحقيق حديث)، والباقي روابط خارجية على المكتبة الشاملة.</p><div class="qr-mgrid">'+rows+'</div>'}
 function lxCut(t,n){if(t.length<=n)return t;var k=t.indexOf('\n',n);return k<0?t:t.slice(0,k)}
 function lxChapter(){var s=moreView.s,i=moreView.i;lxEnsureIdx();if(LX.err)return lxFail();var b=lxBook(s);if(!b)return lxLoading('الكتاب');
  var ch=b.ch[i];if(!ch)return lxFail();var k=ch[1],part=lxPart(s,k);
@@ -1136,7 +1140,7 @@ function lxView(){var v=moreView.v;
  if(v==='asmaone')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">الاسم وشرحه</h2></div>'+asmaOne();
  if(v==='lbl'){var b=lxBook(moreView.s);return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+esc(b?b.t:'الكتاب')+'</h2></div>'+lxList(moreView.s)}
  var b2=lxBook(moreView.s);return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+esc(b2?b2.t:'الكتاب')+'</h2></div>'+lxChapter()}
-(function(){var st=document.createElement('style');st.textContent='.qr-lbody p,.qr-hd-e p{margin:0 0 .8em}.qr-lnav{display:flex;justify-content:space-between;gap:8px;margin:12px 0}.qr-lbody{white-space:normal}';document.head.appendChild(st);
+(function(){var st=document.createElement('style');st.textContent='.qr-lbody p,.qr-hd-e p{margin:0 0 .8em}.qr-lnav{display:flex;justify-content:space-between;gap:8px;margin:12px 0}.qr-lbody{white-space:normal}';document.head.appendChild(st);var st2=document.createElement('style');st2.textContent='a.qr-sgl{text-decoration:none}a.qr-sgl .qr-sgc-n{background:rgba(233,201,126,.12);border-color:rgba(233,201,126,.3);color:#e9c97e}';document.head.appendChild(st2);
  var ms=document.getElementById('moresec');if(!ms)return;
  ms.addEventListener('click',function(e){
   var an=e.target.closest('[data-an]');if(an){moreView={v:'asmaone',n:+an.dataset.an};renderMore();window.scrollTo({top:0});return}
