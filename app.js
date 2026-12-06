@@ -1023,7 +1023,7 @@ function seerahGrid(){
   var b=idx.filter(function(y){return y.s===x[0]})[0];
   var n=b&&b.ch?b.ch.length:0;
   return '<button type="button" class="qr-sgc" data-lb="'+x[0]+'"><span class="qr-sgc-e" aria-hidden="true">'+x[1]+'</span>'+
-   '<span class="qr-sgc-t">'+esc(b?b.t:'')+'</span>'+
+   '<span class="qr-sgc-t">'+esc(b?b.t:'البداية والنهاية')+'</span>'+
    '<span class="qr-sgc-n">'+(n?ar(n)+' باب':'\u2026')+'</span></button>'}).join('');
  return '<p class="qr-note">'+ar(SEERAH.length)+' كتب سيرة. الكتب اللي عليها «رابط خارجي» بتفتح على المكتبة الشاملة، لأن طبعاتها محققة حديثًا ومش بنعرضها هنا.</p>'+
   '<div class="qr-sgrid">'+cards+'</div>'+
