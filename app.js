@@ -973,7 +973,7 @@ function topicView(i){
   '<p class="qr-note">'+(t.c>t.a.length?ar(t.a.length)+'+ آية من '+ar(t.c):ar(t.a.length)+' آية')+'. دوس على أي آية تفتحها في المصحف.</p>'+
   '<div class="qr-mgrid">'+rows+'</div>';
 }
-var SEERAH=[['sira_ibn_hisham','📜'],['zad_almaad','🌿'],['bidaya','🏛️'],['shamail','🌙'],['dalail','✨'],['uyun','📗']];
+var SEERAH=[['sira_ibn_hisham','📜'],['zad_almaad','🌿'],['bidaya','🏛️'],['shamail','🌙'],['dalail','✨'],['uyun','📗'],['shafa','💎'],['tabaqat','📚']];
 function seerahGrid(){
  lxEnsureIdx();
  var idx=LX.idx||[],cards=SEERAH.map(function(x){
@@ -1043,10 +1043,10 @@ function renderMore(){try{mSaveLast()}catch(_){}const b=document.getElementById(
  if(document.body.dataset.tab==='more')renderMore();
 })();
 /* ---- library / sira / asma (sourced text, loaded on demand) ---- */
-var LXF={sira_ibn_hisham:['6-lib-sira_ibn_hisham-1.json','7-lib-sira_ibn_hisham-2.json','8-lib-sira_ibn_hisham-3.json'],zad_almaad:['9-lib-zad_almaad-1.json','10-lib-zad_almaad-2.json','11-lib-zad_almaad-3.json','12-lib-zad_almaad-4.json','13-lib-zad_almaad-5.json'],bidaya:['21-14-lib-bidaya-1.json','22-15-lib-bidaya-2.json','23-16-lib-bidaya-3.json','24-17-lib-bidaya-4.json','25-18-lib-bidaya-5.json','26-19-lib-bidaya-6.json','27-20-lib-bidaya-7.json','28-21-lib-bidaya-8.json','29-22-lib-bidaya-9.json','30-23-lib-bidaya-10.json'],shamail:['24-lib-shamail-1.json'],dalail:['8-32-lib-dalail-1.json','9-33-lib-dalail-2.json','10-34-lib-dalail-3.json','11-35-lib-dalail-4.json','12-36-lib-dalail-5.json'],uyun:['13-37-lib-uyun-1.json','14-38-lib-uyun-2.json'],kalim_tayyib:['3-lib-kalim_tayyib-1.json'],wabil_sayyib:['4-lib-wabil_sayyib-1.json'],adhkar_nawawi:['5-lib-adhkar_nawawi-1.json']};
+var LXF={sira_ibn_hisham:['6-lib-sira_ibn_hisham-1.json','7-lib-sira_ibn_hisham-2.json','8-lib-sira_ibn_hisham-3.json'],zad_almaad:['9-lib-zad_almaad-1.json','10-lib-zad_almaad-2.json','11-lib-zad_almaad-3.json','12-lib-zad_almaad-4.json','13-lib-zad_almaad-5.json'],bidaya:['21-14-lib-bidaya-1.json','22-15-lib-bidaya-2.json','23-16-lib-bidaya-3.json','24-17-lib-bidaya-4.json','25-18-lib-bidaya-5.json','26-19-lib-bidaya-6.json','27-20-lib-bidaya-7.json','28-21-lib-bidaya-8.json','29-22-lib-bidaya-9.json','30-23-lib-bidaya-10.json'],shamail:['24-lib-shamail-1.json'],shafa:['11-15-lib-shafa-1.json'],tabaqat:['12-20-lib-tabaqat-1.json','13-21-lib-tabaqat-2.json','14-22-lib-tabaqat-3.json','15-23-lib-tabaqat-4.json'],dalail:['8-32-lib-dalail-1.json','9-33-lib-dalail-2.json','10-34-lib-dalail-3.json','11-35-lib-dalail-4.json','12-36-lib-dalail-5.json'],uyun:['13-37-lib-uyun-1.json','14-38-lib-uyun-2.json'],kalim_tayyib:['3-lib-kalim_tayyib-1.json'],wabil_sayyib:['4-lib-wabil_sayyib-1.json'],adhkar_nawawi:['5-lib-adhkar_nawawi-1.json']};
 var LX={idx:null,run:0,err:0,parts:{},q:'',lim:40,cl:6000,asma:null,arun:0,aerr:0,aq:''};
 function lxJson(f,ok,bad){fetch(f+'?v=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(ok).catch(bad)}
-function lxEnsureIdx(){if(LX.idx||LX.run)return;LX.run=1;lxJson('2-lib-index.json?v=6',function(j){LX.idx=j;LX.run=0;LX.err=0;renderMore()},function(){LX.run=0;LX.err=1;renderMore()})}
+function lxEnsureIdx(){if(LX.idx||LX.run)return;LX.run=1;lxJson('2-lib-index.json?v=7',function(j){LX.idx=j;LX.run=0;LX.err=0;renderMore()},function(){LX.run=0;LX.err=1;renderMore()})}
 function lxNCh(b){var n=0,l=null;for(var i=0;i<b.ch.length;i++){if(b.ch[i][0]!==l){n++;l=b.ch[i][0]}}return n}
 function lxBook(s){return (LX.idx||[]).filter(function(b){return b.s===s})[0]}
 function lxPart(s,k){var key=s+':'+k;if(LX.parts[key])return LX.parts[key];if(LX['r'+key])return null;LX['r'+key]=1;
@@ -1059,7 +1059,7 @@ function lxRows(s){var b=lxBook(s);if(!b)return '';var q=mhNorm(LX.q.trim()),out
   if(out.length<LX.lim)out.push('<button type="button" class="qr-mcard qr-hlist" data-lc="'+i+'" data-ls="'+s+'"><span class="qr-mt"><b>'+esc(t)+'</b></span></button>')}
  return (q?'<p class="qr-note" role="status">'+ar(total)+' نتيجة</p>':'')+(out.length?'<div class="qr-mgrid">'+out.join('')+'</div>':'<p class="qr-empty">مفيش عنوان مطابق.</p>')+
   (total>out.length?'<button type="button" class="qr-chip" id="lmore">عرض المزيد ('+ar(Math.min(40,total-out.length))+' من '+ar(total-out.length)+')</button>':'')}
-function lxSrc(b){return '<div class="qr-hd-src">المصدر: '+esc(b.t)+' — '+esc(b.a)+'<br>'+(b.ed?'الطبعة: '+esc(b.ed)+'<br>':'')+'<a href="'+esc(b.u)+'" target="_blank" rel="noopener">المكتبة الشاملة — '+esc(b.u.replace('https://',''))+' ↗</a><br>'+esc(b.lic)+'<br>'+((b.s==='shamail')?'النص من مجموعة Shamela4 المفتوحة: <a href="https://huggingface.co/datasets/AuthenticIlm/Shamela4_Full_DB" target="_blank" rel="noopener">huggingface.co/datasets/AuthenticIlm/Shamela4_Full_DB ↗</a>':'النص من مكتبة «يوسف» المفتوحة: <a href="https://huggingface.co/datasets/Ahm20/yousuf-library" target="_blank" rel="noopener">huggingface.co/datasets/Ahm20/yousuf-library ↗</a>')+'</div>'}
+function lxSrc(b){return '<div class="qr-hd-src">المصدر: '+esc(b.t)+' — '+esc(b.a)+'<br>'+(b.ed?'الطبعة: '+esc(b.ed)+'<br>':'')+'<a href="'+esc(b.u)+'" target="_blank" rel="noopener">المكتبة الشاملة — '+esc(b.u.replace('https://',''))+' ↗</a><br>'+esc(b.lic)+'<br>'+((b.s==='shamail'||b.s==='shafa'||b.s==='tabaqat')?'النص من مجموعة Shamela4 المفتوحة: <a href="https://huggingface.co/datasets/AuthenticIlm/Shamela4_Full_DB" target="_blank" rel="noopener">huggingface.co/datasets/AuthenticIlm/Shamela4_Full_DB ↗</a>':'النص من مكتبة «يوسف» المفتوحة: <a href="https://huggingface.co/datasets/Ahm20/yousuf-library" target="_blank" rel="noopener">huggingface.co/datasets/Ahm20/yousuf-library ↗</a>')+'</div>'}
 function lxList(s,isSira){lxEnsureIdx();if(LX.err)return lxFail();var b=lxBook(s);if(!b)return lxLoading(isSira?'السيرة النبوية':'الكتاب');
  return '<p class="qr-note">'+esc(b.t)+' — '+esc(b.a)+'. '+ar(b.ch.length)+' صفحة. العناوين من فهرس المكتبة الشاملة.</p>'+
   '<input class="qr-search" id="lsearch" type="search" aria-label="ابحث في العناوين" placeholder="ابحث في عناوين الكتاب" value="'+esc(LX.q)+'">'+
