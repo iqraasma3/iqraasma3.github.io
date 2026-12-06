@@ -911,7 +911,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],.qr-c
  q('qmx').onclick=function(e){e.stopPropagation();if(Q.close)Q.close();vis()};
  setInterval(vis,1200);vis();
 })();
-function loadMoreData(){mLoad('MORE_DATA','more.js?v=29');mLoad('MORE40','more40.js?v=30')}
+function loadMoreData(){mLoad('MORE_DATA','more.js?v=29');mLoad('MORE40','more40.js?v=31')}
 setTimeout(function(){try{var c=navigator.connection||{};if(c.saveData||/2g|3g/.test(c.effectiveType||''))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage('warm')}catch(e){}},20000);
 function moreBody(){
  if(moreView.v!=='hub'&&!window.MORE_DATA){loadMoreData();return '<div class="qr-soonbox"><b>المزيد</b><p>بيتم تحميل المحتوى…</p></div>'}
@@ -951,7 +951,7 @@ function moreBody(){
  if(s.id==='sahaba')return head+saList();
  if(s.id==='bukhari'||s.id==='muslim'){if(!bookMeta(s.id))return head+qSoon('بيتم تجهيز الكتاب');bView.b=s.id;if(!BOOKS[s.id].started){BOOKS[s.id].started=1;bView.page=0;bView.q=''}return head+bookList(s.id)}
  return head+'<div class="qr-soonbox"><b>'+s.t+'</b><p>'+s.d+'</p><p style="margin-top:10px">القسم لسه بيتجهز، وهيتفتح بمصادره أول ما يخلص.</p></div>'}
-function topicsLoad(){mLoad('MORE40','more40.js?v=30')}
+function topicsLoad(){mLoad('MORE40','more40.js?v=31')}
 function topicsView(){
  if(!window.QTOPICS){topicsLoad();
   return '<div class="qr-soonbox"><b>تصفح الآيات حسب الموضوع</b><p>بيتم تحميل المواضيع…</p></div>'}
