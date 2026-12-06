@@ -996,7 +996,7 @@ function shelfView(){
  cats.forEach(function(c){tb+=c.n;tp+=c.p});
  var cards=cats.map(function(c,i){
   return '<button type="button" class="qr-sgc" data-sc="'+i+'"><span class="qr-sgc-e" aria-hidden="true">'+(c.e||'\u{1F4DA}')+'</span>'+
-   '<span class="qr-sgc-t">'+esc(c.c)+'</span><span class="qr-sgc-n">'+ar(c.n)+' كتاب \u00b7 '+ar(c.p)+' صفحة</span></button>'}).join('');
+   '<span class="qr-sgc-t">'+esc(c.c)+'</span><span class="qr-sgc-n">'+ar(c.n)+' كتاب'+(c.p?' \u00b7 '+ar(c.p)+' صفحة':' \u00b7 روابط')+'</span></button>'}).join('');
  return '<p class="qr-note">'+ar(tb)+' كتاب\u064bا في '+ar(cats.length)+' أبواب. اللي عليه «رابط خارجي» بيفتح على المكتبة الشاملة، واللي من غير رابط نصه من متن قديم من غير تحقيق حديث.</p>'+
   '<div class="qr-sgrid">'+cards+'</div>'+
   '<p class="qr-src" style="margin-top:12px">المعروض هنا نص متن قديم من غير تحقيق حديث، والمصدر مذكور داخل الكتاب. الكتب المحققة حديثًا بنحط رابطها بس.</p>';
@@ -1102,7 +1102,7 @@ function lxRows(s){var b=lxBook(s);if(!b)return '';var q=mhNorm(LX.q.trim()),out
   if(out.length<LX.lim)out.push('<button type="button" class="qr-mcard qr-hlist" data-lc="'+i+'" data-ls="'+s+'"><span class="qr-mt"><b>'+esc(t)+'</b></span></button>')}
  return (q?'<p class="qr-note" role="status">'+ar(total)+' نتيجة</p>':'')+(out.length?'<div class="qr-mgrid">'+out.join('')+'</div>':'<p class="qr-empty">مفيش عنوان مطابق.</p>')+
   (total>out.length?'<button type="button" class="qr-chip" id="lmore">عرض المزيد ('+ar(Math.min(40,total-out.length))+' من '+ar(total-out.length)+')</button>':'')}
-function lxSrc(b){return '<div class="qr-hd-src">المصدر: '+esc(b.t)+' — '+esc(b.a)+'<br>'+(b.ed?'الطبعة: '+esc(b.ed)+'<br>':'')+'<a href="'+esc(b.u)+'" target="_blank" rel="noopener">المكتبة الشاملة — '+esc(b.u.replace('https://',''))+' ↗</a><br>'+esc(b.lic)+'<br>'+((b.sh||b.s==='shamail'||b.s==='shafa'||b.s==='tabaqat')?'النص من مجموعة Shamela4 المفتوحة: <a href="https://huggingface.co/datasets/AuthenticIlm/Shamela4_Full_DB" target="_blank" rel="noopener">huggingface.co/datasets/AuthenticIlm/Shamela4_Full_DB ↗</a>':'النص من مكتبة «يوسف» المفتوحة: <a href="https://huggingface.co/datasets/Ahm20/yousuf-library" target="_blank" rel="noopener">huggingface.co/datasets/Ahm20/yousuf-library ↗</a>')+'</div>'}
+function lxSrc(b){return '<div class="qr-hd-src">المصدر: '+esc(b.t)+' — '+esc(b.a)+'<br>'+(b.ed?'الطبعة: '+esc(b.ed)+'<br>':'')+'<a href="'+esc(b.u)+'" target="_blank" rel="noopener">المكتبة الشاملة — '+esc(b.u.replace('https://',''))+' ↗</a><br>'+'المتن في الملك العام. النص الرقمي مأخوذ من المكتبة الشاملة بدون تحقيق أو حواشي حديثة.'+'<br>'+((b.sh||b.s==='shamail'||b.s==='shafa'||b.s==='tabaqat')?'النص من مجموعة Shamela4 المفتوحة: <a href="https://huggingface.co/datasets/AuthenticIlm/Shamela4_Full_DB" target="_blank" rel="noopener">huggingface.co/datasets/AuthenticIlm/Shamela4_Full_DB ↗</a>':'النص من مكتبة «يوسف» المفتوحة: <a href="https://huggingface.co/datasets/Ahm20/yousuf-library" target="_blank" rel="noopener">huggingface.co/datasets/Ahm20/yousuf-library ↗</a>')+'</div>'}
 function lxList(s,isSira){lxEnsureIdx();if(LX.err)return lxFail();var b=lxBook(s);if(!b)return lxLoading(isSira?'السيرة النبوية':'الكتاب');
  return '<p class="qr-note">'+esc(b.t)+' — '+esc(b.a)+'. '+ar(b.ch.length)+' صفحة. العناوين من فهرس المكتبة الشاملة.</p>'+
   '<input class="qr-search" id="lsearch" type="search" aria-label="ابحث في العناوين" placeholder="ابحث في عناوين الكتاب" value="'+esc(LX.q)+'">'+
