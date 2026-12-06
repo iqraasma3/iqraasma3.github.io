@@ -639,9 +639,7 @@ const MORE_GROUPS=[
  {id:'qisas',t:'القصص',d:'قصص الأنبياء وقصص الصحابة',ic:'star',items:[
    {id:'anbiya',t:'قصص الأنبياء',d:'قصص مرتبة ومقسمة',ic:'star'},
    {id:'sahaba',t:'قصص الصحابة',d:'مكتبة لشخصيات الصحابة',ic:'users'}]},
- {id:'sira',t:'السيرة والشمائل',d:'حياة الرسول ﷺ وصفاته وأخلاقه',ic:'mosque',items:[
-   {id:'sira',t:'السيرة النبوية',d:'حياة الرسول ﷺ وأهم الأحداث',ic:'mosque'},
-   {id:'shamail',t:'شمائل الرسول ﷺ',d:'صفاته وأخلاقه وسيرته',ic:'gem'}]},
+ {id:'sira',t:'السيرة النبوية',d:'كتب السيرة والشمائل من المصادر التراثية',ic:'mosque',grid:1,items:[]},
  {id:'library',t:'المكتبة',d:'كتب وفتاوى وأسماء الله الحسنى',ic:'lamp',items:[
    {id:'libbooks',t:'المكتبة الإسلامية',d:'كتب العقيدة والفقه والتفسير والحديث',ic:'lamp'},
    {id:'asma',t:'أسماء الله الحسنى',d:'الأسماء ومعانيها وشروحاتها',ic:'heart'},
@@ -924,6 +922,7 @@ function moreBody(){
    '<div class="qr-mgrid">'+MORE_GROUPS.map(function(g){return mRow(g,'data-mg')}).join('')+'</div>'}
  const g=MORE_GROUPS.filter(function(x){return x.id===moreView.g})[0]||MORE_GROUPS[0];
  if(moreView.v==='group'){
+  if(g.grid)return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+g.t+'</h2></div>'+seerahGrid();
   return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+g.t+'</h2></div>'+
    '<p class="qr-note">'+g.d+'</p>'+
    '<div class="qr-mgrid">'+g.items.map(function(it){return mRow(it,'data-ms')}).join('')+'</div>'}
@@ -949,6 +948,19 @@ function moreBody(){
  if(s.id==='sahaba')return head+saList();
  if(s.id==='bukhari'||s.id==='muslim'){if(!bookMeta(s.id))return head+qSoon('بيتم تجهيز الكتاب');bView.b=s.id;if(!BOOKS[s.id].started){BOOKS[s.id].started=1;bView.page=0;bView.q=''}return head+bookList(s.id)}
  return head+'<div class="qr-soonbox"><b>'+s.t+'</b><p>'+s.d+'</p><p style="margin-top:10px">القسم لسه بيتجهز، وهيتفتح بمصادره أول ما يخلص.</p></div>'}
+var SEERAH=[['sira_ibn_hisham','📜'],['zad_almaad','🌿']];
+function seerahGrid(){
+ lxEnsureIdx();
+ var idx=LX.idx||[],cards=SEERAH.map(function(x){
+  var b=idx.filter(function(y){return y.s===x[0]})[0];
+  var n=b&&b.ch?b.ch.length:0;
+  return '<button type="button" class="qr-sgc" data-lb="'+x[0]+'"><span class="qr-sgc-e" aria-hidden="true">'+x[1]+'</span>'+
+   '<span class="qr-sgc-t">'+esc(b?b.t:(x[0]==='sira_ibn_hisham'?'السيرة النبوية لابن هشام':'زاد المعاد'))+'</span>'+
+   '<span class="qr-sgc-n">'+(n?ar(n)+' باب':'…')+'</span></button>'}).join('');
+ return '<p class="qr-note">'+ar(SEERAH.length)+' كتب سيرة من المصادر التراثية، تُفتح بابًا بابًا من غير تحميل الموقع كله.</p>'+
+  '<div class="qr-sgrid">'+cards+'</div>'+
+  '<p class="qr-src" style="margin-top:12px">النصوص من متون في الملك العام، والمصدر مذكور داخل كل كتاب مع الطبعة ورابط التحقق.</p>';
+}
 function renderMore(){try{mSaveLast()}catch(_){}const b=document.getElementById('morebody'),lk=document.getElementById('morelook');
  if(!b)return;b.innerHTML=moreBody();fsApply();if(lk)lk.hidden=moreView.v!=='hub';
  if(bSearchFocus){const bi=document.getElementById('bsearch');if(bi){bi.focus();try{bi.setSelectionRange(bi.value.length,bi.value.length)}catch(_){}}}}
