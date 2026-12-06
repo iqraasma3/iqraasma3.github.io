@@ -510,3 +510,4 @@ html.qr-lite:root{--g-bg:color-mix(in srgb,var(--surf) 96%,transparent);--g-bg-s
 .qr-lite *,.qr-lite *::before,.qr-lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.qr-lite body{background-image:none!important}
 .qr-lite *,.qr-lite *::before,.qr-lite *::after{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}
+.qr-tf-txt{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.95;max-width:100%}
