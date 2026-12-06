@@ -955,11 +955,17 @@ function moreBody(){
  if(s.id==='bukhari'||s.id==='muslim'){if(!bookMeta(s.id))return head+qSoon('بيتم تجهيز الكتاب');bView.b=s.id;if(!BOOKS[s.id].started){BOOKS[s.id].started=1;bView.page=0;bView.q=''}return head+bookList(s.id)}
  return head+'<div class="qr-soonbox"><b>'+s.t+'</b><p>'+s.d+'</p><p style="margin-top:10px">القسم لسه بيتجهز، وهيتفتح بمصادره أول ما يخلص.</p></div>'}
 function topicsLoad(){mLoad('MORE40','more40.js?v=32')}
+/* أيقونات Fluent 3D (MIT) — مجموعة واحدة، ولو الصورة فشلت بترجع الإيموجي النص */
+var ECDN='https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/';
+var EMAP={'🔥':'Fire/3D/fire_3d.png','🏞':'National park/3D/national_park_3d.png','🌅':'Sunrise/3D/sunrise_3d.png','💍':'Ring/3D/ring_3d.png','🤲':'Palms up together/Default/3D/palms_up_together_3d_default.png','🌾':'Sheaf of rice/3D/sheaf_of_rice_3d.png','🌱':'Seedling/3D/seedling_3d.png','☀':'Sun/3D/sun_3d.png','💚':'Green heart/3D/green_heart_3d.png','🔗':'Link/3D/link_3d.png','❤':'Red heart/3D/red_heart_3d.png','🕯':'Candle/3D/candle_3d.png','🏆':'Trophy/3D/trophy_3d.png','🕊':'Dove/3D/dove_3d.png','🪙':'Coin/3D/coin_3d.png','🌷':'Tulip/3D/tulip_3d.png','⚓':'Anchor/3D/anchor_3d.png','🍂':'Fallen leaf/3D/fallen_leaf_3d.png','📖':'Open book/3D/open_book_3d.png','💫':'Dizzy/3D/dizzy_3d.png','📗':'Green book/3D/green_book_3d.png','👑':'Crown/3D/crown_3d.png','🤍':'White heart/3D/white_heart_3d.png','🛡':'Shield/3D/shield_3d.png','📿':'Prayer beads/3D/prayer_beads_3d.png','🌙':'Crescent moon/3D/crescent_moon_3d.png','⚖':'Balance scale/3D/balance_scale_3d.png','📜':'Scroll/3D/scroll_3d.png','📚':'Books/3D/books_3d.png','🏵':'Rosette/3D/rosette_3d.png','🕌':'Mosque/3D/mosque_3d.png','🏅':'Sports medal/3D/sports_medal_3d.png','💧':'Droplet/3D/droplet_3d.png','📘':'Blue book/3D/blue_book_3d.png','🕋':'Kaaba/3D/kaaba_3d.png','🖋':'Fountain pen/3D/fountain_pen_3d.png','⭐':'Star/3D/star_3d.png','🌿':'Herb/3D/herb_3d.png','🏛':'Classical building/3D/classical_building_3d.png','✨':'Sparkles/3D/sparkles_3d.png','💎':'Gem stone/3D/gem_stone_3d.png','🌼':'Blossom/3D/blossom_3d.png','🌧':'Cloud with rain/3D/cloud_with_rain_3d.png'};
+function eic(e,cls){var g=e||'',k=g.replace(/\uFE0F/g,''),p=EMAP[k];cls=cls||'qr-sgc-e';
+ if(!p)return '<span class="'+cls+'" aria-hidden="true">'+g+'</span>';
+ return '<span class="'+cls+'" aria-hidden="true" data-g="'+g+'"><img class="qr-em" src="'+ECDN+p.replace(/ /g,'%20')+'" alt="" width="26" height="26" loading="lazy" decoding="async" onerror="var s=this.parentNode;this.remove();s.textContent=s.getAttribute(\'data-g\')||\'\'"></span>'}
 function topicsView(){
  if(!window.QTOPICS){topicsLoad();
   return '<div class="qr-soonbox"><b>تصفح الآيات حسب الموضوع</b><p>بيتم تحميل المواضيع…</p></div>'}
  var T=window.QTOPICS,cards=T.map(function(t,i){
-  return '<button type="button" class="qr-sgc" data-tp="'+i+'"><span class="qr-sgc-e" aria-hidden="true">'+t.e+'</span>'+
+  return '<button type="button" class="qr-sgc" data-tp="'+i+'">'+eic(t.e)+''+
    '<span class="qr-sgc-t">'+esc(t.t)+'</span><span class="qr-sgc-n">'+ar(t.a.length)+(t.c>t.a.length?'+':'')+' آية</span></button>'}).join('');
  return '<p class="qr-note">'+ar(T.length)+' موضوعًا، والعدد اللي تحت كل موضوع محسوب من نص المصحف عندنا.</p>'+
   '<div class="qr-sgrid">'+cards+'</div>'+
@@ -995,7 +1001,7 @@ function shelfView(){
  var cats=LX.scats,tb=0,tp=0;
  cats.forEach(function(c){tb+=c.n;tp+=c.p});
  var cards=cats.map(function(c,i){
-  return '<button type="button" class="qr-sgc" data-sc="'+i+'"><span class="qr-sgc-e" aria-hidden="true">'+(c.e||'\u{1F4DA}')+'</span>'+
+  return '<button type="button" class="qr-sgc" data-sc="'+i+'">'+eic(c.e||'\u{1F4DA}')+''+
    '<span class="qr-sgc-t">'+esc(c.c)+'</span><span class="qr-sgc-n">'+ar(c.n)+' كتاب'+(c.p?' \u00b7 '+ar(c.p)+' صفحة':' \u00b7 روابط')+'</span></button>'}).join('');
  return '<p class="qr-note">'+ar(tb)+' كتاب\u064bا في '+ar(cats.length)+' أبواب. اللي عليه «رابط خارجي» بيفتح على المكتبة الشاملة، واللي من غير رابط نصه من متن قديم من غير تحقيق حديث.</p>'+
   '<div class="qr-sgrid">'+cards+'</div>'+
@@ -1008,21 +1014,21 @@ function shelfCatView(i){
  if(!books)return LX.cate?lxFail():lxLoading(c.c||'الكتب');
  var cards=books.map(function(b){
   if(b.lk)return lxLinkCard(b.t,b.e||'\u{1F4D7}',b.u);
-  return '<button type="button" class="qr-sgc" data-lb="'+b.s+'"><span class="qr-sgc-e" aria-hidden="true">'+(b.e||'\u{1F4D7}')+'</span>'+
+  return '<button type="button" class="qr-sgc" data-lb="'+b.s+'">'+eic(b.e||'\u{1F4D7}')+''+
    '<span class="qr-sgc-t">'+esc(b.t)+'</span><span class="qr-sgc-n">'+ar(b.ch.length)+' صفحة</span></button>'}).join('');
  return '<p class="qr-note">'+ar(books.length)+' كتاب\u064bا في \u00ab'+esc(c.c)+'\u00bb.</p>'+
   '<div class="qr-sgrid">'+cards+'</div>';
 }
 var SEERAH=[['sira_ibn_hisham','\u{1F4DC}','https://shamela.ws/book/23833','السيرة النبوية لابن هشام'],['zad_almaad','\u{1F33F}','https://shamela.ws/book/21713','زاد المعاد'],['bidaya','\u{1F3DB}\uFE0F'],['shamail','\u{1F319}','https://shamela.ws/book/13037','الشمائل المحمدية'],['dalail','\u2728','https://shamela.ws/book/7478','دلائل النبوة للبيهقي'],['uyun','\u{1F4D7}','https://shamela.ws/book/23653','عيون الأثر'],['shafa','\u{1F48E}','https://shamela.ws/book/1753','الشفا بتعريف حقوق المصطفى'],['tabaqat','\u{1F4DA}','https://shamela.ws/book/1686','الطبقات الكبرى']];
 var LXLINKS=[['الشفا بتعريف حقوق المصطفى','\u{1F48E}','https://shamela.ws/book/1753'],['الأذكار للنووي','\u{1F4FF}','https://shamela.ws/book/1956'],['الكلم الطيب','\u{1F33C}','https://shamela.ws/book/21578'],['الوابل الصيب','\u{1F327}\uFE0F','https://shamela.ws/book/216']];
-function lxLinkCard(t,e,u){return '<a class="qr-sgc qr-sgl" href="'+esc(u)+'" target="_blank" rel="noopener"><span class="qr-sgc-e" aria-hidden="true">'+e+'</span><span class="qr-sgc-t">'+esc(t)+'</span><span class="qr-sgc-n">رابط خارجي \u2197 الشاملة</span></a>'}
+function lxLinkCard(t,e,u){return '<a class="qr-sgc qr-sgl" href="'+esc(u)+'" target="_blank" rel="noopener">'+eic(e)+'<span class="qr-sgc-t">'+esc(t)+'</span><span class="qr-sgc-n">رابط خارجي \u2197 الشاملة</span></a>'}
 function seerahGrid(){
  lxEnsureIdx();
  var idx=LX.idx||[],cards=SEERAH.map(function(x){
   if(x[2])return lxLinkCard(x[3],x[1],x[2]);
   var b=idx.filter(function(y){return y.s===x[0]})[0];
   var n=b&&b.ch?b.ch.length:0;
-  return '<button type="button" class="qr-sgc" data-lb="'+x[0]+'"><span class="qr-sgc-e" aria-hidden="true">'+x[1]+'</span>'+
+  return '<button type="button" class="qr-sgc" data-lb="'+x[0]+'">'+eic(x[1])+''+
    '<span class="qr-sgc-t">'+esc(b?b.t:'البداية والنهاية')+'</span>'+
    '<span class="qr-sgc-n">'+(n?ar(n)+' باب':'\u2026')+'</span></button>'}).join('');
  return '<p class="qr-note">'+ar(SEERAH.length)+' كتب سيرة. الكتب اللي عليها «رابط خارجي» بتفتح على المكتبة الشاملة، لأن طبعاتها محققة حديثًا ومش بنعرضها هنا.</p>'+
