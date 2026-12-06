@@ -640,13 +640,14 @@ const MORE_GROUPS=[
    {id:'anbiya',t:'قصص الأنبياء',d:'قصص مرتبة ومقسمة',ic:'star'},
    {id:'sahaba',t:'قصص الصحابة',d:'مكتبة لشخصيات الصحابة',ic:'users'}]},
  {id:'sira',t:'السيرة النبوية',d:'كتب السيرة والشمائل من المصادر التراثية',ic:'mosque',grid:1,items:[]},
+ {id:'topics',t:'تصفح الآيات حسب الموضوع',d:'آيات مصنفة بالموضوع، تفتح على طول في المصحف',ic:'gem',topics:1,items:[]},
  {id:'library',t:'المكتبة',d:'كتب وفتاوى وأسماء الله الحسنى',ic:'lamp',items:[
    {id:'libbooks',t:'المكتبة الإسلامية',d:'كتب العقيدة والفقه والتفسير والحديث',ic:'lamp'},
    {id:'asma',t:'أسماء الله الحسنى',d:'الأسماء ومعانيها وشروحاتها',ic:'heart'},
    {id:'fatawa',t:'موسوعة الفتاوى',d:'فتاوى مصنفة حسب الموضوع مع مصادرها',ic:'scale'}]}
 ];
 const MORE_TODAY={id:'today',t:'حديث اليوم',d:'حديث صحيح مع شرحه ومصدره',ic:'sun'};
-const MORE_READY={asma:1,libbooks:1,sira:1,today:1,hadithenc:1,t40:1,sharh:1,anbiya:1,sahaba:1,bukhari:1,muslim:1};
+const MORE_READY={topics:1,asma:1,libbooks:1,sira:1,today:1,hadithenc:1,t40:1,sharh:1,anbiya:1,sahaba:1,bukhari:1,muslim:1};
 let moreView={v:'hub'};
 const mIcon=id=>'<span class="qr-mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(MI[id]||MI.book)+'</svg></span>';
 const mBack=()=>'<button type="button" class="qr-ico" id="mback" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+MI.back+'</svg></button>';
@@ -923,6 +924,7 @@ function moreBody(){
  const g=MORE_GROUPS.filter(function(x){return x.id===moreView.g})[0]||MORE_GROUPS[0];
  if(moreView.v==='group'){
   if(g.grid)return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+g.t+'</h2></div>'+seerahGrid();
+  if(g.topics)return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+g.t+'</h2></div>'+topicsView();
   return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+g.t+'</h2></div>'+
    '<p class="qr-note">'+g.d+'</p>'+
    '<div class="qr-mgrid">'+g.items.map(function(it){return mRow(it,'data-ms')}).join('')+'</div>'}
@@ -933,6 +935,7 @@ function moreBody(){
  if(moreView.v==='bk')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+esc((bookMeta(moreView.b)||{}).name||'الكتاب')+' — '+ar(moreView.n)+'</h2></div>'+fsBar()+bookItem(moreView.b,moreView.n);
  if(moreView.v==='n40'){const nn=Number(moreView.n);if(!Number.isFinite(nn)||nn<=0){moreView={v:'sec',g:'ahadith',s:'t40'};return moreBody()}
   return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">الحديث '+ar(nn)+'</h2></div>'+fsBar()+n40Item(nn)}
+ if(moreView.v==='topic')return topicView(moreView.i);
  if(moreView.v==='today')return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">حديث اليوم</h2></div>'+fsBar()+hView();
  const s=g.items.filter(function(x){return x.id===moreView.s})[0]||g.items[0];
  const head='<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+s.t+'</h2></div>';
@@ -948,6 +951,36 @@ function moreBody(){
  if(s.id==='sahaba')return head+saList();
  if(s.id==='bukhari'||s.id==='muslim'){if(!bookMeta(s.id))return head+qSoon('بيتم تجهيز الكتاب');bView.b=s.id;if(!BOOKS[s.id].started){BOOKS[s.id].started=1;bView.page=0;bView.q=''}return head+bookList(s.id)}
  return head+'<div class="qr-soonbox"><b>'+s.t+'</b><p>'+s.d+'</p><p style="margin-top:10px">القسم لسه بيتجهز، وهيتفتح بمصادره أول ما يخلص.</p></div>'}
+function topicsLoad(){
+ if(window.QTOPICS)return;
+ if(window.__qtopBusy)return;
+ window.__qtopBusy=1;
+ var s=document.createElement('script');s.src='topics.js?v=1';
+ s.onload=function(){window.__qtopBusy=0;renderMore()};
+ s.onerror=function(){window.__qtopBusy=0;var b=document.getElementById('morebody');if(b)b.innerHTML='<div class="qr-soonbox"><b>تصفح الآيات حسب الموضوع</b><p>تعذّر تحميل المواضيع. جرّب تفتح الصفحة تاني.</p></div>'};
+ document.head.appendChild(s);
+}
+function topicsView(){
+ if(!window.QTOPICS){topicsLoad();
+  return '<div class="qr-soonbox"><b>تصفح الآيات حسب الموضوع</b><p>بيتم تحميل المواضيع…</p></div>'}
+ var T=window.QTOPICS,cards=T.map(function(t,i){
+  return '<button type="button" class="qr-sgc" data-tp="'+i+'"><span class="qr-sgc-e" aria-hidden="true">'+t.e+'</span>'+
+   '<span class="qr-sgc-t">'+esc(t.t)+'</span><span class="qr-sgc-n">'+ar(t.a.length)+' آية</span></button>'}).join('');
+ return '<p class="qr-note">'+ar(T.length)+' موضوعًا، والعدد اللي تحت كل موضوع محسوب من نص المصحف عندنا.</p>'+
+  '<div class="qr-sgrid">'+cards+'</div>'+
+  '<p class="qr-src" style="margin-top:12px">دوس على أي موضوع تشوف آياته، ودوس على أي آية تفتحها في المصحف.</p>';
+}
+function topicView(i){
+ var T=window.QTOPICS;if(!T)return topicsView();
+ var t=T[i];if(!t)return topicsView();
+ var rows=t.a.map(function(x){
+  return '<button type="button" class="qr-mcard" data-ay="'+x[1]+'" data-s="'+x[0]+'">'+
+   '<span class="qr-mi" style="font-size:17px">'+t.e+'</span>'+
+   '<span class="qr-mt"><b>سورة '+esc((window.QSURA&&QSURA[x[0]-1])||x[0])+' — آية '+ar(x[1])+'</b><span>'+esc(x[2])+'…</span></span></button>'}).join('');
+ return '<div class="qr-mhead">'+mBack()+'<h2 class="qr-h2">'+t.e+' '+esc(t.t)+'</h2></div>'+
+  '<p class="qr-note">'+ar(t.a.length)+' آية. دوس على أي آية تفتحها في المصحف.</p>'+
+  '<div class="qr-mgrid">'+rows+'</div>';
+}
 var SEERAH=[['sira_ibn_hisham','📜'],['zad_almaad','🌿']];
 function seerahGrid(){
  lxEnsureIdx();
@@ -962,7 +995,9 @@ function seerahGrid(){
   '<p class="qr-src" style="margin-top:12px">النصوص من متون في الملك العام، والمصدر مذكور داخل كل كتاب مع الطبعة ورابط التحقق.</p>';
 }
 function renderMore(){try{mSaveLast()}catch(_){}const b=document.getElementById('morebody'),lk=document.getElementById('morelook');
- if(!b)return;b.innerHTML=moreBody();fsApply();if(lk)lk.hidden=moreView.v!=='hub';
+ if(!b)return;b.innerHTML=moreBody();fsApply();
+ if(moreView.v!=='hub'){var _m=document.getElementById('m2sec'),_b2=document.getElementById('bksec');if(_m)_m.remove();if(_b2)_b2.remove()}
+ if(!window.__hubObs){window.__hubObs=new MutationObserver(function(){if(moreView.v==='hub')return;var _x=document.getElementById('m2sec'),_y=document.getElementById('bksec');if(_x)_x.remove();if(_y)_y.remove()});window.__hubObs.observe(b,{childList:true})}if(lk)lk.hidden=moreView.v!=='hub';
  if(bSearchFocus){const bi=document.getElementById('bsearch');if(bi){bi.focus();try{bi.setSelectionRange(bi.value.length,bi.value.length)}catch(_){}}}}
 (function(){
  var ms=document.getElementById('moresec');if(!ms)return;
@@ -986,6 +1021,7 @@ function renderMore(){try{mSaveLast()}catch(_){}const b=document.getElementById(
   if(back){
    if(moreView.v==='item')moreView=moreView.bv||{v:'sec',g:'ahadith',s:'hadithenc'};
    else if(moreView.v==='n40')moreView={v:'sec',g:'ahadith',s:'t40'};
+   else if(moreView.v==='topic')moreView={v:'group',g:'topics'};
    else if(moreView.v==='prop')moreView={v:'sec',g:'qisas',s:'anbiya'};
    else if(moreView.v==='sah')moreView={v:'sec',g:'qisas',s:'sahaba'};
    else if(moreView.v==='bk')moreView={v:'sec',g:'ahadith',s:moreView.b};
@@ -994,6 +1030,10 @@ function renderMore(){try{mSaveLast()}catch(_){}const b=document.getElementById(
    renderMore();window.scrollTo({top:0});return}
   var g=e.target.closest('[data-mg]');
   if(g){moreView={v:'group',g:g.dataset.mg};renderMore();window.scrollTo({top:0});return}
+  var tp=e.target.closest('[data-tp]');
+  if(tp){moreView={v:'topic',i:+tp.dataset.tp};renderMore();window.scrollTo({top:0});return}
+  var ay=e.target.closest('[data-ay]');
+  if(ay){location.href=qlink(+ay.dataset.s,'',+ay.dataset.a);return}
   var s=e.target.closest('[data-ms]');
   if(s){
    if(s.dataset.ms==='today')moreView={v:'today'};
