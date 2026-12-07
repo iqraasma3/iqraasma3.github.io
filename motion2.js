@@ -1,4 +1,4 @@
-/* ===== تعديل حركة 2 — وضع الحركة الناعمة لكل الموقع =====
+/* ===== حركة سلسة — وضع الحركة الناعمة لكل الموقع =====
    كل الحركة في الملف ده بس، وبتشتغل بس لما html[data-motion2="1"] يكون موجود.
    الوضع العادي لا يتأثر نهائيًا، وإيقاف الوضع يشيل كل أثر فورًا.
    لحذف الميزة نهائيًا: احذف الملف وسطر السكربت من index.html وسطر SHELL من sw.js. */
@@ -83,7 +83,7 @@ function build(){
   inject();
   var d=document.createElement('div');
   d.className='qr-sec';d.id='m2sec';
-  d.innerHTML='<div class="qr-row-h"><h2 class="qr-h2">تعديل حركة 2</h2></div>'
+  d.innerHTML='<div class="qr-row-h"><h2 class="qr-h2">حركة سلسة</h2></div>'
   +'<p class="qr-note">وضع حركة ناعم لكل الموقع: الأقسام والبطاقات والآيات تظهر بسلاسة وأنت بتنزل في الصفحة، ولمسة حركة هادية في الواجهة. التصميم العادي زي ما هو بالظبط — لو قلت «ارجع للعادي» بيرجع فورًا من الزرار ده من غير أي أثر.</p>'
   +'<div class="qr-actions"><button type="button" class="qr-chip" id="m2tog" aria-pressed="false"></button></div>';
   var bk=$('bksec');
