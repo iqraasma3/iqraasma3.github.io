@@ -24,12 +24,12 @@ The OpenITI RELEASE corpus (https://github.com/OpenITI/RELEASE) is the source fo
 | دلائل النبوة | البيهقي (458 هـ) | متن (سجل OpenITI Shamela0007478) | OpenITI/Shamela | OpenITI milestone tokens | Hosted 2026-12-07 with an open caveat — see "Editor matter still inside two texts" below |
 | الشفا بتعريف حقوق المصطفى | القاضي عياض (544 هـ) | متن (سجل OpenITI Shamela0023645) | OpenITI/Shamela | OpenITI milestone tokens | Hosted 2026-12-07 with an open caveat — see "Editor matter still inside two texts" below |
 
-## Editor matter still inside two texts (found 2026-12-07, not yet fixed)
+## Editor matter stripped on 2026-12-07
 
-- دلائل النبوة: the file still contains the modern editor's closing note (signed by the editor, dated 1405 هـ) and his bibliography of sources at the end of the text.
-- الشفا: the file still contains the editors' introduction ending, their تقاريظ, and the TOC lines that name the محققين.
+- دلائل النبوة: the first 56 pages of the text were the modern editor's front matter (publisher and author header, his study, the manuscript descriptions, his closing note dated 1405 هـ, and his bibliography of sources). All 56 were removed from the first part file, so the text now opens with the author's own first chapter. The chapter list was rebuilt to match (740 titles became 684).
+- الشفا: one page of the editors' introduction was removed from the text (their opening address, the تقاريظ, and the TOC lines naming the محققين). The text now opens with the author's own مقدمة. The chapter list dropped that entry (172 titles became 171).
 
-Both are separable blocks (whole pages), so the fix is to drop those pages from the part files and re-upload, not to take the books off hosting. Until that is done, the shelf card's line "بلا تحقيق أو حواشي حديثة" is not accurate for these two books.
+Both were whole pages, so nothing of the matn was touched. After the change the shelf card's line "بلا تحقيق أو حواشي حديثة" is accurate for both books.
 
 ## Removed from hosting (link to shamela.ws only)
 
