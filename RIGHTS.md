@@ -1,7 +1,7 @@
 # Rights record for hosted classical texts
 
 Site: https://iqraasma3.github.io/  (maintained by Adam)
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 
 ## Policy
 
@@ -15,17 +15,17 @@ Digital text source: Shamela4_Full_DB (https://huggingface.co/datasets/Authentic
 |---|---|---|---|---|---|
 | البداية والنهاية | ابن كثير (774 هـ) | مطبعة السعادة، القاهرة، 1348-1358 هـ (no modern editor; Shamela id 23708) | yousuf-library / Shamela4 | First 3 pages of vol. 1 replaced by a placeholder (title page, bookseller quotation, publisher note). Footnotes already absent in the data. | Hosted |
 | تفسير الجلالين | المحلي (864 هـ) والسيوطي (911 هـ) | دار الحديث، القاهرة (no editor named; Shamela id 12876) | Shamela4 | Nothing needed: text starts at سورة الفاتحة, no front matter, no footnotes. Checked first and last pages and every page matching editor words (all are tajweed/grammar uses of "تحقيق"). | Hosted |
+| زاد المعاد في هدي خير العباد | ابن القيم (751 هـ) | مؤسسة الرسالة، بيروت — مكتبة المنار الإسلامية، الكويت (OpenITI Shamela0021713) | OpenITI/Shamela | Page markers kept as ج/ص, chapter headings from the source index, no footnotes or editor matter in the data | Hosted 2026-12-07 — see the note below on this edition |
+| الشفا بتعريف حقوق المصطفى | القاضي عياض (544 هـ) | دار الفيحاء، عمان (OpenITI Shamela0023645) | OpenITI/Shamela | No publisher foreword, no biography section, no hashiya in the data | Hosted 2026-12-07 (replaces the removed دار الفكر 1988 edition) |
 
 ## Removed from hosting (link to shamela.ws only)
 
 | Book | Author (death) | Edition | Reason |
 |---|---|---|---|
 | السيرة النبوية لابن هشام | 213 هـ | ت السقا والإبياري وشلبي، الحلبي 1955 | Modern editors (d. 1969, 1993) |
-| زاد المعاد | ابن القيم 751 هـ | ت شعيب وعبد القادر الأرنؤوط، الرسالة | Modern tahqiq and takhrij |
 | الشمائل المحمدية | الترمذي 279 هـ | ت الجليمي | Modern editor |
 | دلائل النبوة | البيهقي 458 هـ | ت قلعجي، دار الكتب العلمية 1985 | Modern editor |
 | عيون الأثر | ابن سيد الناس 734 هـ | تعليق إبراهيم رمضان، دار القلم 1993 | Modern editor notes |
-| الشفا | القاضي عياض 544 هـ | دار الفكر 1988, with a notice that reprint rights belong to the publisher, and a publisher foreword and biography | Publisher rights notice and modern added matter |
 | الطبقات الكبرى | ابن سعد 230 هـ | ت محمد عبد القادر عطا، العلمية 1990 | Modern editor |
 | الأذكار | النووي 676 هـ | ت الأرنؤوط | Modern editor |
 | الكلم الطيب | ابن تيمية 728 هـ | ت الجميلي | Modern editor |
@@ -47,3 +47,7 @@ Also prepared and never published: تفسير السعدي (d. 1376 هـ), ال�
 
 - yousuf-library (https://huggingface.co/datasets/Ahm20/yousuf-library) states the classical texts are public domain and that footnotes of modern editions were removed. It does not grant a redistribution licence, so it is treated the same as Shamela4.
 - Removed files were deleted from the repository HEAD on 2026-12-06. They remain in earlier git history. Removal request contact: the site owner.
+
+## Note on زاد المعاد (2026-12-07)
+
+The hosted text comes from OpenITI record Shamela0021713, whose edition line names مؤسسة الرسالة، بيروت — مكتبة المنار الإسلامية، الكويت. That is the same publisher family as the ت شعيب وعبد القادر الأرنؤوط edition that was removed earlier. The data carries no footnotes or editor front matter, but the text itself may be the collated text of that tahqiq. This is recorded here as an open question rather than a settled decision: either accept it as matn with the notes removed, or take زاد المعاد back off hosting until a plain edition is found.
