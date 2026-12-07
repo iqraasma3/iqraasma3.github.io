@@ -1,3 +1,0 @@
-/* book texts hosted from OpenITI/Shamela: parts + honest source line */
-try{Object.assign(LXF,{"zad":["1-zad.p1.json","2-zad.p2.json","17-zad.p3.json"],"riyad":["13-riyad.p1.json"],"adhkar":["14-adhkar.p1.json"],"shafa":["15-shifa.p1.json"],"tabaqat":["18-tabaqat.p1.json","19-tabaqat.p2.json","20-tabaqat.p3.json"],"dalail":["10-dalail.p1.json","11-dalail.p2.json","12-dalail.p3.json"]});}catch(e){}
-try{lxSrc=function(b){var u=String(b.u||'');return '<div class="qr-hd-src">المصدر: '+esc(b.t)+' — '+esc(b.a)+'<br>'+(b.ed?'الطبعة: '+esc(b.ed)+'<br>':'')+'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(b.src||'المصدر')+' — '+esc(u.replace('https://',''))+' ↗</a><br>'+esc(b.lic||'متن في الملك العام.')+'</div>'};}catch(e){}
