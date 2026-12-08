@@ -94,9 +94,13 @@ h1{margin:0;font-size:40px;font-weight:900;line-height:1.15;
 .foot a{color:#b8a36a;text-decoration:none}
 #mute{position:absolute;z-index:12;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:12px;
   width:42px;height:42px;border-radius:50%;border:1px solid rgba(233,196,106,.28);
-  background:rgba(255,255,255,.06);color:#e8ddc6;font-size:17px;
+  background:rgba(255,255,255,.06);color:#e8ddc6;
   display:flex;align-items:center;justify-content:center;cursor:pointer;
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#mute svg{width:20px;height:20px;display:block}
+#mute .icoff{display:none}
+#mute.muted .icon{display:none}
+#mute.muted .icoff{display:block}
 </style>
 </head>
 <body>
@@ -147,7 +151,10 @@ h1{margin:0;font-size:40px;font-weight:900;line-height:1.15;
     </div>
   </section>
 
-  <button id="mute" type="button" aria-label="الصوت">🔊</button>
+  <button id="mute" type="button" aria-label="الصوت">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M16 9.2a4 4 0 010 5.6M18.6 6.6a7.6 7.6 0 010 10.8"/></svg>
+    <svg class="icoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M16.4 9.6l4.6 4.8M21 9.6l-4.6 4.8"/></svg>
+  </button>
 </div>
 
 <script>
@@ -242,7 +249,7 @@ function loadPrefs(){
   }catch(e){}
   elBest.textContent = G.best;
   elStartBest.textContent = G.best;
-  btnMute.textContent = muted ? '🔇' : '🔊';
+  btnMute.className = muted ? 'muted' : '';
 }
 function saveBest(){
   try{ localStorage.setItem(BEST_KEY, String(G.best)); }catch(e){}
@@ -746,7 +753,7 @@ btnAgain.addEventListener('click', function(){ startGame(); });
 btnMute.addEventListener('click', function(){
   muted = !muted;
   try{ localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); }catch(e){}
-  btnMute.textContent = muted ? '🔇' : '🔊';
+  btnMute.className = muted ? 'muted' : '';
   if(!muted) audioInit();
 });
 
