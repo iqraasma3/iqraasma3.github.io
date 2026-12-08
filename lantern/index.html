@@ -30,7 +30,8 @@ body{
 canvas#cv{position:absolute;inset:0;display:block;width:100%;height:100%}
 
 /* ---------- HUD ---------- */
-#hud{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0;z-index:5;pointer-events:none}
+#hud{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0;z-index:5;pointer-events:none;transition:opacity .3s ease}
+#hud.off{opacity:0}
 .row{display:flex;align-items:center;gap:8px}
 .chip{
   display:flex;align-items:baseline;gap:6px;
@@ -41,9 +42,9 @@ canvas#cv{position:absolute;inset:0;display:block;width:100%;height:100%}
 }
 .chip .lbl{font-size:11px;color:#c8b892;font-weight:700}
 .chip b{font-size:20px;font-weight:900;color:var(--gold2);line-height:1;font-variant-numeric:tabular-nums}
-#hearts{margin-inline-start:auto;display:flex;gap:5px;font-size:19px;line-height:1;filter:drop-shadow(0 0 6px rgba(233,196,106,.45))}
-#hearts i{font-style:normal;transition:transform .2s,opacity .2s;color:var(--gold2)}
-#hearts i.off{opacity:.22;transform:scale(.8);color:#8a8fa3}
+#hearts{margin-inline-start:auto;display:flex;gap:6px;filter:drop-shadow(0 0 7px rgba(233,196,106,.45))}
+#hearts i{font-style:normal;display:block;line-height:0;color:var(--gold2);transition:transform .22s ease,opacity .22s ease,color .22s ease}
+#hearts i.off{opacity:.2;transform:scale(.78);color:#8b90a4;filter:grayscale(1)}
 #timebar{margin-top:9px;height:7px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;border:1px solid rgba(233,196,106,.18)}
 #timebar-fill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#ffd97a,#e9a13f);transition:width .12s linear}
 #timebar-fill.low{background:linear-gradient(90deg,#ff9a7a,#e0574f)}
@@ -83,7 +84,8 @@ h1{margin:0;font-size:31px;font-weight:900;line-height:1.25;
 .legend{display:flex;flex-direction:column;gap:8px;margin:16px 0 4px;text-align:start}
 .legend div{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#ded4bf;
   background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:8px 12px}
-.legend span.ic{font-size:17px;width:22px;text-align:center;filter:drop-shadow(0 0 6px rgba(233,196,106,.5))}
+.legend span.ic{width:22px;display:flex;align-items:center;justify-content:center;color:var(--gold2);filter:drop-shadow(0 0 6px rgba(233,196,106,.45))}
+.legend span.ic.danger{color:#e8847c;filter:drop-shadow(0 0 6px rgba(224,87,79,.4))}
 .btn{
   -webkit-appearance:none;appearance:none;border:0;cursor:pointer;
   width:100%;margin-top:18px;padding:16px 18px;border-radius:18px;
@@ -128,7 +130,11 @@ h1{margin:0;font-size:31px;font-weight:900;line-height:1.25;
     <div class="row">
       <div class="chip"><span class="lbl">النقط</span><b id="score">0</b></div>
       <div class="chip"><span class="lbl">الأفضل</span><b id="best">0</b></div>
-      <div id="hearts"><i>♥</i><i>♥</i><i>♥</i></div>
+      <div id="hearts">
+        <i><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 21s-7.4-4.6-9.4-9.1C1.1 8.4 3.3 4.6 6.9 4.6c2 0 3.7 1.1 4.6 2.7l.5.9.5-.9c.9-1.6 2.6-2.7 4.6-2.7 3.6 0 5.8 3.8 4.3 7.3C19.4 16.4 12 21 12 21z" fill="currentColor"/></svg></i>
+        <i><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 21s-7.4-4.6-9.4-9.1C1.1 8.4 3.3 4.6 6.9 4.6c2 0 3.7 1.1 4.6 2.7l.5.9.5-.9c.9-1.6 2.6-2.7 4.6-2.7 3.6 0 5.8 3.8 4.3 7.3C19.4 16.4 12 21 12 21z" fill="currentColor"/></svg></i>
+        <i><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 21s-7.4-4.6-9.4-9.1C1.1 8.4 3.3 4.6 6.9 4.6c2 0 3.7 1.1 4.6 2.7l.5.9.5-.9c.9-1.6 2.6-2.7 4.6-2.7 3.6 0 5.8 3.8 4.3 7.3C19.4 16.4 12 21 12 21z" fill="currentColor"/></svg></i>
+      </div>
     </div>
     <div id="timebar"><div id="timebar-fill"></div></div>
   </div>
@@ -141,9 +147,9 @@ h1{margin:0;font-size:31px;font-weight:900;line-height:1.25;
       <h1>صيّاد الفوانيس</h1>
       <p class="sub">اضغط الفوانيس الذهبية قبل ما تطير،<br>وابعد عن القنابل. كل ما تلم بسرعة، نقطك تتضاعف.</p>
       <div class="legend">
-        <div><span class="ic">🏮</span><span>فانوس ذهبي = نقطة</span></div>
-        <div><span class="ic">⭐</span><span>نجمة = ٥ نقط</span></div>
-        <div><span class="ic">💥</span><span>قنبلة = قلب راح</span></div>
+        <div><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="8" height="11" rx="3.2"/><path d="M9.6 3.2h4.8M12 3.2V6M10 17h4M12 17v3"/><circle cx="12" cy="11.4" r="1.5" fill="currentColor" stroke="none"/></svg></span><span>فانوس ذهبي = نقطة</span></div>
+        <div><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.9-5.2 2.9 1-5.9L3.5 9.4l5.9-.8z"/></svg></span><span>نجمة = ٥ نقط</span></div>
+        <div><span class="ic danger"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="14.4" r="5.6"/><path d="M15.4 10l1.5-1.5M17.2 5.4c1.1.2 1.9 1 2.1 2.1"/></svg></span><span>قنبلة = قلب راح</span></div>
       </div>
       <button class="btn pulse" id="startBtn" type="button">يلا نلعب</button>
       <p class="foot">من صاحب <a href="https://iqraasma3.github.io/" target="_blank" rel="noopener">اقرأ واسمع</a></p>
@@ -176,6 +182,7 @@ var app = doc.getElementById('app');
 var cv  = doc.getElementById('cv');
 var ctx = cv.getContext('2d');
 
+var elHud     = doc.getElementById('hud');
 var elScore   = doc.getElementById('score');
 var elBest    = doc.getElementById('best');
 var elHearts  = doc.getElementById('hearts');
@@ -220,6 +227,7 @@ var G = {
   floats: [],
   shake: 0,
   flash: 0,
+  ripples: [],
   taps: []
 };
 
@@ -330,7 +338,7 @@ function buildSkyline(){
   c.width = Math.max(1, Math.round(W));
   c.height = Math.round(sh);
   var g = c.getContext('2d');
-  g.fillStyle = '#050912';
+  g.fillStyle = '#0a1226';
   // ground
   g.fillRect(0, sh - 14, c.width, 14);
   var x = -10;
@@ -343,13 +351,13 @@ function buildSkyline(){
     g.fillRect(x, top, w, h + 14);
     // windows
     if(rnd(k * 5.3) > 0.45){
-      g.fillStyle = 'rgba(233,196,106,0.16)';
+      g.fillStyle = 'rgba(233,196,106,0.26)';
       for(var wy = top + 8; wy < sh - 22; wy += 13){
         for(var wx = x + 6; wx < x + w - 6; wx += 11){
           if(rnd(wx + wy + k) > 0.62) g.fillRect(wx, wy, 3, 5);
         }
       }
-      g.fillStyle = '#050912';
+      g.fillStyle = '#0a1226';
     }
     // occasional dome
     if(rnd(k * 2.7) > 0.82){
@@ -608,6 +616,7 @@ function startGame(){
   elCombo.className = '';
   scrStart.className = 'screen hidden';
   scrEnd.className = 'screen hidden';
+  elHud.className = '';
   sfxStart();
 }
 function endGame(){
@@ -620,6 +629,7 @@ function endGame(){
   elFinalCombo.textContent = G.maxCombo;
   elRank.textContent = rankFor(G.score) + (isBest && G.score > 0 ? ' · رقم قياسي جديد' : '');
   scrEnd.className = 'screen';
+  elHud.className = 'off';
   sfxEnd();
   buzz(30);
 }
@@ -632,7 +642,7 @@ function catchItem(it, idx){
     updateHearts();
     elCombo.className = '';
     burst(it.x, it.y, 'rgba(224,87,79,0.95)', 16, 1.2);
-    floatText(it.x, it.y, '💥', '#ff8f86');
+    floatText(it.x, it.y, '−♥', '#ff8f86');
     sfxBomb();
     buzz([0, 55]);
     if(G.hearts <= 0){ endGame(); }
@@ -660,6 +670,8 @@ function catchItem(it, idx){
 
 function handleTap(cx, cy){
   if(!G.running) return;
+  G.ripples.push({ x: cx, y: cy, life: 1 });
+  if(G.ripples.length > 6) G.ripples.shift();
   var hit = -1, bestD = 1e9;
   for(var i = 0; i < G.items.length; i++){
     var it = G.items[i];
@@ -694,6 +706,10 @@ function update(dt){
     f.life -= dt * 1.1;
     if(f.life <= 0){ G.floats.splice(i, 1); continue; }
     f.y -= 46 * dt;
+  }
+  for(i = G.ripples.length - 1; i >= 0; i--){
+    G.ripples[i].life -= dt * 2.2;
+    if(G.ripples[i].life <= 0) G.ripples.splice(i, 1);
   }
 
   if(!G.running) return;
@@ -767,6 +783,16 @@ function render(){
     ctx.globalAlpha = a;
     ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
     ctx.globalAlpha = 1;
+  }
+
+  for(i = 0; i < G.ripples.length; i++){
+    var rp = G.ripples[i];
+    var k = 1 - rp.life;
+    ctx.beginPath();
+    ctx.arc(rp.x, rp.y, 8 + k * 42, 0, 6.2832);
+    ctx.strokeStyle = 'rgba(255,225,150,' + (0.32 * rp.life).toFixed(3) + ')';
+    ctx.lineWidth = 2;
+    ctx.stroke();
   }
 
   for(i = 0; i < G.floats.length; i++){
@@ -864,6 +890,7 @@ window.__lantern = {
 
 /* ---------------- boot ---------------- */
 loadPrefs();
+elHud.className = 'off';
 resize();
 requestAnimationFrame(frame);
 
