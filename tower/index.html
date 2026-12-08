@@ -38,7 +38,7 @@ canvas#cv{position:absolute;inset:0;display:block;width:100%;height:100%}
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .chip .lbl{font-size:11px;color:#c8b892;font-weight:700}
 .chip b{font-size:20px;font-weight:900;color:var(--gold2);line-height:1;font-variant-numeric:tabular-nums}
-#rankChip{margin-inline-start:auto;font-size:12px;font-weight:900;color:#0d1226;
+#rankChip{margin-inline-start:auto;flex-shrink:0;white-space:nowrap;font-size:12px;font-weight:900;color:#0d1226;
   background:linear-gradient(180deg,#ffe6a8,#e9c46a);padding:6px 12px;border-radius:99px;
   box-shadow:0 6px 16px rgba(233,196,106,.28)}
 #combo{position:absolute;top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;
@@ -384,6 +384,7 @@ function gameOver(){
   elStartNext.textContent = nextLine(G.best);
   scrEnd.className = 'screen';
   elHud.className = 'off';
+  elCombo.className = '';
   sfxOver();
   buzz(60);
 }
@@ -462,7 +463,14 @@ function drop(){
   G.topIndex++;
   G.height++;
   elScore.textContent = G.height;
-  elRankChip.textContent = rankInfo(G.height).name;
+  var before = elRankChip.textContent;
+  var rk = rankInfo(G.height).name;
+  elRankChip.textContent = rk;
+  if(before !== rk && G.height > 0){
+    G.floats.push({ x: W / 2, y: anchorY() - BH * 2.2, txt: 'ترتيب جديد: ' + rk, life: 1.2, c: '#ffe9b0' });
+    G.perfectGlow = 1;
+    tone(660, 0.3, 'sine', 0.10);
+  }
   sfxLand(G.height, perfect);
   if(!perfect) buzz(8);
   spawnMoving();
