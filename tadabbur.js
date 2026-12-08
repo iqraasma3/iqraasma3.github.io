@@ -95,7 +95,10 @@
     if (!ST.wrap) return;
     var a = ST.list[ST.i];
     if (!a) return;
-    ST.wrap.querySelector('.td-txt').textContent = a.t;
+    var tx = ST.wrap.querySelector('.td-txt');
+    tx.textContent = a.t;
+    tx.classList.toggle('td-long', a.t.length > 240 && a.t.length <= 600);
+    tx.classList.toggle('td-xlong', a.t.length > 600);
     ST.wrap.querySelector('.td-no').textContent = '﴿' + arNum(a.n) + '﴾';
     ST.wrap.querySelector('.td-meta').textContent = ST.surah + ' · آية ' + arNum(a.n) + ' من ' + arNum(ST.list.length);
   }
@@ -207,9 +210,11 @@
       '@keyframes tdIn{to{opacity:1}}',
       '.td-x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:14px;background:rgba(255,255,255,.06);',
       'border:1px solid rgba(212,183,124,.28);color:#e9dfc7;width:40px;height:40px;border-radius:50%;font-size:16px;line-height:1}',
-      '.td-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;max-width:620px;gap:18px}',
+      '.td-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;max-width:620px;gap:18px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:54px 2px 6px}',
       '.td-no{font-size:clamp(15px,4.2vw,20px);color:#d4b77c;letter-spacing:.02em}',
-      '.td-txt{font-size:clamp(28px,9.2vw,58px);line-height:1.95;color:#f6f1e5;text-shadow:0 1px 0 rgba(0,0,0,.25)}',
+      '.td-txt{font-size:clamp(28px,9.2vw,58px);line-height:1.95;color:#f6f1e5;text-shadow:0 1px 0 rgba(0,0,0,.25);margin:auto 0}',
+      '.td-txt.td-long{font-size:clamp(19px,5.6vw,30px);line-height:1.85}',
+      '.td-txt.td-xlong{font-size:clamp(16px,4.6vw,24px);line-height:1.8}',
       '.td-bar{display:flex;align-items:center;gap:14px;margin-top:8px}',
       '.td-b{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid rgba(212,183,124,.35);',
       'color:#e9dfc7;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center}',
