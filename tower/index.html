@@ -121,7 +121,7 @@ h1{margin:0;font-size:40px;font-weight:900;line-height:1.15;
       <div class="legend">
         <div><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="4" y="13" width="16" height="6" rx="1.6"/><rect x="7" y="7" width="11" height="6" rx="1.6"/><path d="M12 3.2v2.2"/></svg></span><span>الضغطة في الوقت الصح = البرج يفضل عريض</span></div>
         <div><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v18M7 8l5-5 5 5"/></svg></span><span>كل ما تعلى، السرعة تزيد</span></div>
-        <div><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.8-5.1 2.8 1-5.7-4.1-4 5.7-.8z"/></svg></span><span>ضغطات مظبوطة ورا بعض بتزود الكومبو (لحد ×٥)</span></div>
+        <div><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.8-5.1 2.8 1-5.7-4.1-4 5.7-.8z"/></svg></span><span>ضغطات مظبوطة ورا بعض بتزود الكومبو</span></div>
       </div>
       <div class="meta">
         <div>أفضل ارتفاع<b id="startBest">0</b></div>
@@ -632,17 +632,17 @@ function drawScene(){
   if(b0){
     var y0 = ay + G.camY + BH;
     if(y0 < H){
-      var pg = ctx.createLinearGradient(0, y0, 0, H);
-      pg.addColorStop(0, 'rgba(233,196,106,0.16)');
-      pg.addColorStop(0.35, 'rgba(20,32,66,0.55)');
-      pg.addColorStop(1, 'rgba(6,10,24,0.9)');
+      var pg = ctx.createLinearGradient(0, y0, 0, Math.min(H, y0 + 260));
+      pg.addColorStop(0, 'rgba(233,196,106,0.14)');
+      pg.addColorStop(0.4, 'rgba(24,38,74,0.45)');
+      pg.addColorStop(1, 'rgba(6,10,24,0)');
       ctx.fillStyle = pg;
-      ctx.fillRect(b0.x - 12, y0, b0.w + 24, H - y0);
-      ctx.strokeStyle = 'rgba(233,196,106,0.45)';
+      ctx.fillRect(b0.x + 4, y0, Math.max(0, b0.w - 8), Math.min(H - y0, 260));
+      ctx.strokeStyle = 'rgba(233,196,106,0.35)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(b0.x - 12, y0 + 0.5);
-      ctx.lineTo(b0.x + b0.w + 12, y0 + 0.5);
+      ctx.moveTo(b0.x + 4, y0 + 0.5);
+      ctx.lineTo(b0.x + b0.w - 4, y0 + 0.5);
       ctx.stroke();
     }
   }
