@@ -234,4 +234,27 @@ document.addEventListener('click',function(e){
   var txt=tEl?(tEl.firstChild?tEl.firstChild.textContent:'').trim():'';
   open({s:+b.dataset.s,n:+b.dataset.vid,name:b.dataset.name,text:txt});
 },true);
+
+/* إضافة زر الفيديو لأدوات كل آية داخل صفحة القراءة */
+var FILM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="5.6" width="12.2" height="12.8" rx="2.4"/><path d="M15.6 10.4l5-2.9v9l-5-2.9z"/></svg>';
+function addFilmBtns(){
+  var rows=document.querySelectorAll('#reader .qr-ay-b');
+  for(var i=0;i<rows.length;i++){
+    var row=rows[i];
+    if(row.querySelector('[data-vid]'))continue;
+    var img=row.querySelector('[data-img]');if(!img)continue;
+    var b=document.createElement('button');
+    b.type='button';b.className='qr-mini qr-ico';
+    b.setAttribute('data-vid',img.getAttribute('data-img'));
+    b.setAttribute('data-s',img.getAttribute('data-s'));
+    b.setAttribute('data-name',img.getAttribute('data-name'));
+    b.setAttribute('aria-label','فيديو ستوري');b.title='فيديو ستوري';b.innerHTML=FILM;
+    row.appendChild(b);
+  }
+}
+(function(){
+  var r=document.getElementById('reader');if(!r)return;
+  try{new MutationObserver(addFilmBtns).observe(r,{childList:true,subtree:true})}catch(e){}
+  addFilmBtns();
+})();
 })();
