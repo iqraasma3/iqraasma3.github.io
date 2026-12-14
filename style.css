@@ -522,3 +522,7 @@ html.qr-lite body{background-image:none!important}
 .qr-gic-i{display:inline-block;vertical-align:-.18em;color:#e9c97e}
 .qr-sgc-t{font-size:14px;font-weight:700;color:#e9c97e;line-height:1.5;overflow-wrap:anywhere}
 .qr-sgc-n{justify-self:start;font-size:11.5px;color:#a9b7cc;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
+
+/* fix: mini-player clears bottom nav; floating tadabbur button clears mini-player */
+.qr-mp{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+body:has(.qr-mp.is-on) .td-fab{bottom:calc(134px + env(safe-area-inset-bottom,0px))}
