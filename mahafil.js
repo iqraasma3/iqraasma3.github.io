@@ -28,7 +28,7 @@
   ].join('');
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function ar(v){ var d='٠١٢٣٤٥٦٧٨٩', s=''+v, o=''; for (var i=0;i<s.length;i++){ var c=s.charAt(i); o += (c>='0'&&c<='9')?d.charAt(+c):c; } return o; }
-  function dur(sec){ if(!sec) return ''; var m=Math.floor(sec/60), h=Math.floor(m/60); m=m%60; return h? ar(h)+':'+ar(('0'+m).slice(-2))+' س' : ar(m)+' د'; }
+  function dur(sec){ if(!sec) return ''; var t=Math.floor(sec), h=Math.floor(t/3600), m=Math.floor(t%3600/60), ss=t%60; if(h) return ar(h)+':'+ar(('0'+m).slice(-2))+' س'; return ar(m)+':'+ar(('0'+ss).slice(-2)); }
   function css(){ if(document.getElementById('mh-css')) return; var s=document.createElement('style'); s.id='mh-css'; s.textContent=CSS; document.head.appendChild(s); }
   var au=null, curEl=null, curKey='';
   function stop(){ if(au){ try{au.pause();}catch(e){} au=null; } if(curEl){ var i=curEl.querySelector('.mh-p'); if(i) i.innerHTML=IC.play; curEl.classList.remove('on'); } curEl=null; curKey=''; }
