@@ -526,3 +526,101 @@ html.qr-lite body{background-image:none!important}
 /* fix: mini-player clears bottom nav; floating tadabbur button clears mini-player */
 .qr-mp{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 body:has(.qr-mp.is-on) .td-fab{bottom:calc(134px + env(safe-area-inset-bottom,0px))}
+
+/* ==================== polish pass · v57 ====================
+   Refinements only: type scale, spacing rhythm, surface depth,
+   one accent (gold hairline + ayah tint), states, one motion moment. */
+
+/* ---- browser surfaces ---- */
+::selection{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit}
+:focus-visible{outline:2px solid color-mix(in srgb,var(--acc) 70%,transparent);outline-offset:3px}
+html{scrollbar-color:color-mix(in srgb,var(--ink3) 45%,transparent) transparent;scrollbar-width:thin}
+
+/* ---- header: deeper navy, gold hairline, clearer type ladder ---- */
+.qr-head{padding:44px 18px 24px;border-radius:0 0 24px 24px;
+  background:radial-gradient(115% 135% at 50% -35%,rgba(255,255,255,.16),transparent 60%),var(--hdr);
+  box-shadow:inset 0 -1px 0 rgba(212,170,96,.32),0 18px 32px -28px rgba(11,24,45,.65)}
+.qr-bismillah{font-size:15.5px;color:rgba(255,255,255,.66);margin-bottom:7px}
+.qr-title{font-size:29px;font-weight:700;line-height:1.3;text-wrap:balance}
+.qr-sub{margin-top:8px;font-size:12.5px;line-height:1.7;color:rgba(255,255,255,.7);text-wrap:pretty}
+.qr-theme,.qr-sleep{top:14px;height:34px;border-color:rgba(255,255,255,.16);
+  background:rgba(255,255,255,.08);font-size:12px;transition:background-color .16s ease,border-color .16s ease}
+.qr-theme:hover,.qr-sleep:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28)}
+.qr-theme{left:14px;width:34px;font-size:15px}
+.qr-sleep{right:14px;padding:0 11px;gap:5px}
+
+/* ---- cards: layered depth instead of a flat drop shadow ---- */
+.qr-sec{padding:15px 16px;border-radius:18px;
+  box-shadow:0 1px 2px rgba(16,24,40,.045),0 18px 34px -28px rgba(16,24,40,.4)}
+.qr-sec>.qr-row-h{padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--line2)}
+.qr-h2{font-size:16px;font-weight:700;line-height:1.45}
+.qr-note{font-size:13px;line-height:1.8;max-width:68ch}
+.qr-count,.qr-day-src,.qr-ay-no{font-variant-numeric:tabular-nums}
+
+/* ---- empty player reads as a slot, not a gap ---- */
+#pbody:has(>.qr-idle){display:grid;place-items:center;padding:24px 16px;
+  border:1px dashed color-mix(in srgb,var(--ink) 14%,transparent);border-radius:16px;
+  background:color-mix(in srgb,var(--surf2) 72%,transparent)}
+.qr-idle{display:flex;flex-direction:column;align-items:center;gap:9px;margin:0;padding:0;
+  font-size:12.5px;line-height:1.7;color:var(--ink2);text-align:center}
+.qr-idle svg{width:24px;height:24px;fill:none;stroke:var(--gold);stroke-width:1.5;
+  stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+
+/* ---- adhkar rows: label + time on one side, action on the other ---- */
+#adbox{display:grid;gap:0}
+#adbox .ad-r{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 0;border-top:1px solid var(--line2);min-width:0}
+#adbox .ad-r:first-child{border-top:0;padding-top:2px}
+#adbox .ad-r>b{display:grid;gap:3px;min-width:0;font-size:13.5px;font-weight:600;color:var(--ink)}
+#adbox .ad-r b small{font-size:11.5px;font-weight:500;color:var(--ink3)}
+#adbox .ad-r .qr-chip{flex:none;min-height:34px;padding:0 13px;font-size:12.5px}
+#adbox .ad-r .qr-chip.qr-go{box-shadow:0 8px 16px -12px color-mix(in srgb,var(--acc) 90%,transparent)}
+#adbox .ad-d{border-top:1px solid var(--line2);padding-top:2px}
+#adbox .ad-d>summary{color:var(--acc);font-size:12.5px;font-weight:600}
+
+/* ---- ayah of the day: a whisper of gold, quieter tafsir ---- */
+.qr-daycard{padding:16px;border-radius:16px;
+  border-color:color-mix(in srgb,var(--gold) 24%,var(--line));
+  background:color-mix(in srgb,var(--surf2) 94%,var(--gold) 4%);
+  transition:border-color .18s ease,background-color .18s ease}
+.qr-daycard:hover,.qr-daycard:focus-visible{border-color:color-mix(in srgb,var(--gold) 46%,var(--line))}
+.qr-day-tf{font-size:12.5px;line-height:1.9;color:var(--ink2)}
+
+/* ---- controls: visible states, single primary per row ---- */
+.qr-chip{transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease}
+.qr-chip:not(.qr-go):not([aria-pressed=true]):hover{border-color:color-mix(in srgb,var(--ink) 16%,var(--line));background:var(--surf)}
+.qr-chip.qr-go:hover{background:color-mix(in srgb,var(--acc) 88%,#000)}
+.qr-actions:last-child{margin-bottom:0}
+.qr-actions:has(>.qr-chip:only-child)>.qr-chip{flex:1}
+.qr-search,.qr-sel,.qr-num-in{transition:border-color .16s ease,box-shadow .16s ease}
+.qr-search:focus,.qr-sel:focus,.qr-num-in:focus{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 12%,transparent);outline:0}
+.qr-tabs button{transition:background-color .18s ease,color .18s ease}
+.qr-tabs button[aria-current=page]{background:color-mix(in srgb,var(--accSoft) 85%,transparent)}
+
+/* ---- one motion moment: panels settle in on tab change ---- */
+@keyframes qr-rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+main.qr>section[data-tabs]:not([hidden]),main.qr>div[data-tabs]:not([hidden]){
+  animation:qr-rise .28s cubic-bezier(.16,1,.3,1) both}
+
+/* ---- dark theme keeps its own depth ---- */
+html[data-theme=dark] .qr-sec{box-shadow:0 1px 2px rgba(0,0,0,.3),0 18px 34px -28px rgba(0,0,0,.7)}
+html[data-theme=dark] .qr-head{box-shadow:inset 0 -1px 0 rgba(212,170,96,.28),0 18px 32px -28px rgba(0,0,0,.8)}
+html[data-theme=dark] .qr-daycard{background:color-mix(in srgb,var(--surf2) 94%,var(--gold) 6%)}
+html[data-theme=dark] #pbody:has(>.qr-idle){border-color:color-mix(in srgb,var(--ink) 18%,transparent)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* wide screens: keep the column at a comfortable measure */
+@media (min-width:900px){
+  .qr{max-width:820px;gap:18px}
+  .qr-sec{padding:18px 20px}
+}
+#adbox .ad-r .qr-chip{min-height:38px}
+@media (min-width:900px){
+  #adbox .ad-r{justify-content:flex-start;gap:16px}
+}
+#adbox .ad-r>b{flex:0 1 auto}
